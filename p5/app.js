@@ -25,7 +25,7 @@ const gap = (a, b) => Math.round((dateOf(b) - dateOf(a)) / 864e5);
 const nice = k => `${SHORT[k.slice(0, 2)]} ${+k.slice(2)}`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 26);
-const free = k => dateOf(k).getDay() === 0 || OFF[k] || (k >= '0721' && k <= '0831') || k === '0319';
+const free = k => dateOf(k).getDay() === 0 || OFF[k] || [['0409', '0410'], ['0609', '0610'], ['0721', '0831'], ['0907', '0912'], ['1025', '1026'], ['1119', '1123'], ['1224', '1224'], ['0319', '0319']].some(([a, b]) => k >= a && k <= b);
 
 /* Extra icons on the same 24 by 24 grid as the shared set. */
 Object.assign(GLYPHS, (() => {
@@ -54,23 +54,26 @@ Object.assign(GLYPHS, (() => {
     spike: F('M12 1 14 8 21 4 17 10.5 23 13 16 14.5 18 21 12.5 16 8 23 8.5 15.5 1 15 7 11 3 5 9.5 8.5Z'),
     storm: L('M4 4 8 9M11 3 15 8M18 4 21 8') + F('M13 9 7 16H11L9 22 17 13.5H13L15 9Z'),
     pollen: GLYPHS.Star, hot: GLYPHS.Fire, flu: L('M8 3H16V7H8ZM9.5 7V13L7 21H17L14.5 13V7'),
+    calendar: L('M3 6H21V21H3ZM3 11H21M8 3V7M16 3V7'),
+    disk: L('M4 4H17L20 7V20H4ZM8 4V9H15V4M8 20V14H16V20'),
     note: F('M9 3 20 1V15A3.6 3 0 1 1 17.5 12.2V6L11.5 7.2V18A3.6 3 0 1 1 9 15.2Z')
   };
 })());
 const ICON = { story: 'mask', buy: 'bag', class: 'school', exam: 'exam', book: 'book', star: 'Star', boss: 'spike', req: 'quest', palace: 'mask', mementos: 'rail', drink: 'can', tv: 'tv', talk: 'Expression', phone: 'phone', tip: 'bang', go: 'pin', game: 'pad', tool: 'wrench', food: 'food', plant: 'leaf', job: 'job', free: 'clear', velvet: 'chair', gem: 'gem', card: 'bang', bath: 'steam', yen: 'yen', cup: 'cup', fish: 'fish', ears: 'ears', film: 'movie', reaper: 'skull', key: 'Hierophant' };
 
 /* Cut-out lettering: every letter gets its own face, size and tilt, always the same for the same word. */
-const FACES = 'abcda';
 function cut(text, cls = '') {
+  let boxed = 0;
+  const FACES = cls === 'plain' ? 'abdab' : 'abcda', most = cls === 'plain' ? 3 : 4;
   let h = [...text].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
   const roll = n => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 12) % n; };
   let last = '';
   const word = w => `<span>${[...w].map((c, i) => {
     let f = FACES[roll(5)];
-    if (f === last) f = FACES[(FACES.indexOf(f) + 1) % 4];
+    if (f === last) f = FACES[(FACES.indexOf(f) + 1) % most];
     last = f;
-    const up = i === 0 || roll(5) < 3, box = i && roll(6) === 0 ? ' x' : '';
-    return `<i class="${f}${box}" style="--r:${roll(13) - 6}deg;--z:${(i === 0 ? 118 : 86 + roll(26)) / 100}">${up ? c.toUpperCase() : c.toLowerCase()}</i>`;
+    const plain = cls === 'plain', up = i === 0 || roll(5) < 3 && !plain, box = i && roll(plain ? 9 : 6) === 0 && (!plain || !boxed++) ? ' x' : '';
+    return `<i class="${f}${box}" style="--r:${plain ? roll(7) - 3 : roll(13) - 6}deg;--z:${(plain ? i === 0 ? 112 : 97 + roll(9) : i === 0 ? 118 : 86 + roll(26)) / 100}">${up ? c.toUpperCase() : c.toLowerCase()}</i>`;
   }).join('')}</span>`;
   return `<span class="cut ${cls}" aria-hidden="true">${esc(text).split(' ').map(word).join(' ')}</span><span class="sr">${esc(text)}</span>`;
 }
@@ -112,8 +115,9 @@ function cell(d, s) {
   const a = st.find(z => z.k === 'auto') || st.find(z => z.k === 'conf');
   if (a) return ['auto', nameOf(a.a), a.a, a.r || ''];
   const r = REST.map(k => st.findLast(z => z.k === k)).find(Boolean);
-  return r ? ['rest', PLAIN[r.k], ICON[r.k], ''] : st.length ? ['tale', 'Story', 'mask', ''] : ['', '', '', ''];
+  return r ? ['rest', PLAIN[r.k], ICON[r.k], ''] : st.length ? ['tale', '', '', ''] : ['', '', '', ''];
 }
+const big = d => (d.st.find(z => z.s === 'd' && z.k === 'conf' && z.a !== 'Strength') || d.st.find(z => z.s === 'd' && z.k === 'auto') || d.st.find(z => z.s === 'd' && z.k === 'conf')).a;
 function shade() {
   document.documentElement.classList.toggle('blind', blind);
   document.documentElement.classList.toggle('ended', ended());
@@ -128,28 +132,24 @@ function drawGrid() {
     const all = days.filter(d => d.k.startsWith(m)), done = all.filter(d => S.day[d.k]).length;
     return `<button data-m="${m}" aria-pressed="${m === month}" aria-label="${n}, ${done} of ${all.length} days done" style="--w:${done / all.length * 100}%">${SHORT[m]}</button>`;
   }).join('');
-  $('grid').innerHTML = '<span></span>'.repeat(dateOf(list[0].k).getDay()) + list.map((d, n) => {
+  const lead = dateOf(list[0].k).getDay();
+  $('grid').style.setProperty('--rows', Math.ceil((lead + list.length) / 7));
+  $('grid').innerHTML = '<span></span>'.repeat(lead) + list.map((d, n) => {
     const w = dateOf(d.k).getDay(), red = w === 0 || OFF[d.k], tone = red ? 'sun' : w === 6 ? 'sat' : '';
     if (!near(d.k)) return `<button class="day shut ${tone}" data-k="${d.k}" aria-pressed="${d.k === cur}" aria-label="${WEEK[w]} ${nice(d.k)}, locked"><b class="n">${+d.k.slice(2)}</b>${LOCK}</button>`;
     const [kd, nd, id, rd] = cell(d, 'd'), [ke, ne, ie, re] = cell(d, 'e'), ra = raOf(d.k), hard = ra.some(x => x.g === 'miss'), q = newReq(d).length, due = palace.find(p => p.due === d.k);
     const label = `${WEEK[w]} ${nice(d.k)}, ${nd}${rd ? ' ' + rd : ''}${ne ? ', evening ' + ne + (re ? ' ' + re : '') : ''}${q ? ', new request' : ''}${due ? ', Palace deadline' : ''}${ra.length ? ', trophy' : ''}${S.day[d.k] ? ', done' : ''}`;
     return `<button class="day ${kd} ${tone} ${S.day[d.k] ? 'past' : ''}" data-k="${d.k}" aria-pressed="${d.k === cur}" aria-label="${esc(label)}">
-      <b class="n">${+d.k.slice(2)}</b><span class="mk">${q ? glyph('quest') : ''}${due ? glyph('bang', 'due') : ''}${ra.length ? `<i class="cupm ${hard ? 'hard' : ''} ${ra.every(x => S.ra[x.id]) ? 'got' : ''}"></i>` : ''}</span>
-      ${nd ? `<span class="l">${glyph(id, /conf|auto/.test(kd) || nd.length > 7 ? 'ci' : '')}<span class="${nd.length > 7 ? 'lg' : ''}">${nd}</span>${rd ? `<b>${rd}</b>` : ''}</span>` : ''}${ne ? `<span class="e ${ke}">${glyph(ie, /conf|auto/.test(ke) || ne.length > 7 ? 'ci' : '')}<span class="${ne.length > 7 ? 'lg' : ''}">${ne}</span>${re ? `<b>${re}</b>` : ''}</span>` : ''}</button>`;
+      <span class="top"><b class="n">${+d.k.slice(2)}</b><span class="mk">${q ? glyph('quest') : ''}${due ? glyph('bang', 'due') : ''}${ra.length ? `<i class="cupm ${hard ? 'hard' : ''} ${ra.every(x => S.ra[x.id]) ? 'got' : ''}"></i>` : ''}</span>${/conf|auto/.test(kd) ? head(big(d)) : id ? glyph(id, 'does') : ''}</span>
+      ${nd ? `<span class="l ${nd.length > (rd === 10 ? 5 : rd ? 6 : 7) ? (nd.length > 7 ? 'lg xl' : 'lg') : ''}"><b>${nd}</b>${rd ? `<em>${rd}</em>` : ''}</span>` : ''}${ne ? `<span class="e ${ne.length > (re === 10 ? 5 : re ? 6 : 7) ? (ne.length > 7 ? 'lg xl' : 'lg') : ''}"><b>${ne}</b>${re ? `<em>${re}</em>` : ''}</span>` : ''}</button>`;
   }).join('');
 }
 
 const box = (g, key, inner, cls = '') => `<label class="step ${cls}"><input type="checkbox" data-g="${g}" data-key="${key}" ${S[g][key] ? 'checked' : ''}><span>${inner}</span></label>`;
 const card = a => { const i = ARCANA.indexOf(a); return `<i class="tarot" style="--x:${i % 7};--y:${Math.floor(i / 7)}" aria-hidden="true"></i>`; };
 const WHO = { Fool: 'igor', Magician: 'morgana', Priestess: 'makoto', Empress: 'haru', Emperor: 'yusuke', Hierophant: 'sojiro', Lovers: 'ann', Chariot: 'ryuji', Justice: 'akechi', Hermit: 'futaba', Fortune: 'chihaya', Strength: 'twins', 'Hanged Man': 'iwai', Death: 'takemi', Temperance: 'kawakami', Devil: 'ohya', Tower: 'shinya', Star: 'hifumi', Moon: 'mishima', Sun: 'yoshida', Judgement: 'sae' };
-/* Clothes: 1 summer uniform, 2 winter uniform, 3 summer casual, 4 winter casual. */
-const WEAR = { ryuji: '1234', ann: '1234', yusuke: '1234', makoto: '1234', haru: '1234', hifumi: '1244', mishima: '1244', futaba: '3434', akechi: '1233' };
-function face(a, k, z) {
-  const w = WHO[a], warm = k >= '0601' && k < '1001', n = free(k) ? warm ? 2 : 3 : warm ? 0 : 1;
-  if (a === 'Fool' || a === 'Tower') return `<img class="fig ink" src="ui/c-${w}.webp" alt="" loading="lazy">`;
-  const key = WEAR[w] ? w + WEAR[w][n] : a === 'Strength' ? 'caroline' : a === 'Temperance' && z.how ? 'kawakamiM' : w;
-  return `<img class="fig" src="ui/b-${key}.webp" alt="" loading="lazy">`;
-}
+const face = a => `<span class="art"><img src="ui/c-${WHO[a]}.webp" alt="" loading="lazy"></span>`;
+const head = a => { const i = ARCANA.indexOf(a); return `<i class="head2" style="--x:${i % 7};--y:${Math.floor(i / 7)}"></i>`; };
 const stars = r => `<i class="stars" style="--n:${r}" aria-hidden="true"></i>`;
 const dating = a => !!S.love[a];
 const heart = a => `<button class="heart" data-love="${a}" aria-pressed="${dating(a)}">${glyph('Lovers')}${dating(a) ? 'Dating' : 'Date'} ${conf[a].n}</button>`;
@@ -166,11 +166,11 @@ function choices(z) {
 }
 function linkHtml(d, z, i) {
   const c = conf[z.a], id = `${d.k}-${slug(z.a)}${z.r || 'x' + i}`;
-  if (z.k === 'auto') return `<div class="co self">${face(z.a, d.k, z)}${card(z.a)}<p class="nm"><b>${esc(c.n)}</b></p><p class="ar">${z.a}${stars(z.r)}</p><p class="rk">Rank<b>${z.r === 10 ? 'Max' : z.r}</b></p><p class="by">Happens by itself.</p></div>`;
+  if (z.k === 'auto') return `<div class="co self">${face(z.a)}${card(z.a)}<p class="nm"><b>${esc(c.n)}</b></p><p class="ar">${z.a}${stars(z.r)}</p><p class="rk">Rank<b>${z.r === 10 ? 'Max' : z.r}</b></p><p class="by">Happens by itself.</p></div>`;
   const show = z.a === 'Strength' ? twins.find(t => t[0] === z.r) : null, rom = (z.ans || []).some(x => x && x.rom);
   const at = z.at === 'x' ? '' : show ? 'Any Velvet Room door' : z.how ? HOW[z.how] : z.movie ? 'Out together' : z.at ? (z.at === 'your room' ? 'Your room' : z.at) : c.at.split('. ')[0];
   const line = [z.r ? '' : 'No rank today, but it brings the next one closer', z.gift ? `Give the ${z.gift}` : '', gains(z.g)].filter(Boolean).join('. ');
-  return `<div class="co">${face(z.a, d.k, z)}<label class="tick"><input type="checkbox" data-g="step" data-key="${id}" ${S.step[id] ? 'checked' : ''} aria-label="${esc(c.n)}${z.r ? ', rank ' + z.r : ''} done"></label>
+  return `<div class="co">${face(z.a)}<label class="tick"><input type="checkbox" data-g="step" data-key="${id}" ${S.step[id] ? 'checked' : ''} aria-label="${esc(c.n)}${z.r ? ', rank ' + z.r : ''} done"></label>
     ${card(z.a)}<p class="nm"><b>${esc(c.n)}</b></p><p class="ar">${z.a}${z.r ? stars(z.r) : ''}</p><p class="rk">${z.r ? `Rank<b>${z.r === 10 ? 'Max' : z.r}</b>` : '<b class="hang">Hang Out</b>'}</p>
     <p class="by">${at ? esc(at) + '.' : ''}${line ? ` ${esc(line)}.` : ''}</p>
     ${z.t ? `<p class="by">${esc(z.t)}</p>` : ''}${choices(z)}
@@ -188,7 +188,10 @@ const hits = (name, list, cls) => list.length ? `<p class="hits ${cls}"><b>${nam
 const bossKey = b => 'b' + (b.k || 'x') + slug(b.n);
 const seen = b => spoil || !b.k || shown.has(bossKey(b)) || shown.has('d' + b.k);
 const bossTag = b => `<p class="tag"><span>${esc(b.at)}</span><span>Level ${b.lv}</span><span>${esc(b.hp)}</span></p>`;
-const team = p => { const l = ['Ryuji', 'Morgana', 'Ann', 'Yusuke', 'Makoto', 'Haru', 'Akechi'].filter(n => p.includes(n)).sort((x, y) => p.indexOf(x) - p.indexOf(y)); return `<p class="team"><b>Bring</b>${l.map(n => `<span><img src="ui/f-${n.toLowerCase()}.webp" alt="" width="150" height="150" loading="lazy">${n}</span>`).join(p.includes(' or ') ? (l.length > 2 ? '' : 'or') : '') || esc(p[0].toUpperCase() + p.slice(1))}${p.includes(' or ') ? `<em>${esc(p[0].toUpperCase() + p.slice(1))}</em>` : ''}</p>`; };
+const team = p => {
+  const at = n => p.indexOf(n), l = ['Ryuji', 'Morgana', 'Ann', 'Yusuke', 'Makoto', 'Haru', 'Akechi'].filter(n => at(n) >= 0).sort((x, y) => at(x) - at(y));
+  return `<div class="team"><b>Bring</b>${l.map((n, i) => `${i && / or /.test(p.slice(at(l[i - 1]), at(n))) ? '<i>or</i>' : ''}<span class="t-${n.toLowerCase()}"><img src="ui/h-${n.toLowerCase()}.svg" alt="" loading="lazy"><em>${n}</em></span>`).join('') || `<span class="any">${esc(p[0].toUpperCase() + p.slice(1))}</span>`}</div>`;
+};
 const bossInfo = b => `${hits('Weak To', b.w, 'weak')}${hits('Avoid', b.x, 'bad')}${team(b.p)}<p>${esc(b.t)}</p>`;
 const spoilSwitch = () => `<button class="switch" data-spoil role="switch" aria-checked="${spoil}"><i></i>Boss Spoilers</button>`;
 const badge = x => `<div class="badge ${S.ra[x.id] ? 'got' : ''}">${icon(x)}<div><h4>${esc(x.n)}</h4><p><b>${esc(x.d)}</b></p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}${box('ra', x.id, 'Earned')}</div></div>`;
@@ -207,7 +210,7 @@ function sign(s, was) {
 function drawHud() {
   const d = byKey[cur], w = dateOf(cur).getDay(), tone = w === 0 || OFF[cur] ? 'sun' : w === 6 ? 'sat' : '', x = d.x || ['', ''];
   const p = near(cur) && palace.find(p => cur >= p.o && cur <= p.due && cur > '0400'), left = p && gap(cur, p.due), then = p && (cur > p.win ? 'The treasure is already yours.' : cur === p.win ? 'Today is the day.' : cur > p.card ? `The treasure is next, on ${nice(p.win)}.` : cur === p.card ? 'Send the calling card today.' : `The calling card goes out on ${nice(p.card)}.`);
-  $('date').innerHTML = `<p class="dt"><b class="m">${+cur.slice(0, 2)}</b><i></i><b class="d">${+cur.slice(2)}</b></p><p class="wd ${tone}">${cut(WEEK[w])}</p><p class="sky">${glyph(x[0] || x[1] || 'clear')}<span>${x[0] || x[1] ? x[0] === x[1] || !x[1] ? WEATHER[x[0]] : x[0] ? `${WEATHER[x[0]]}, then ${WEATHER[x[1]].toLowerCase()}` : `${WEATHER[x[1]]} in the evening` : 'Clear'}${OFF[cur] ? `. ${OFF[cur]}` : ''}</span></p>`;
+  $('date').innerHTML = `<p class="dt"><b class="m">${+cur.slice(0, 2)}</b><i></i><b class="d">${+cur.slice(2)}</b></p><p class="wd ${tone}">${cut(WEEK[w], 'plain')}</p><p class="sky">${glyph(x[0] || x[1] || 'clear')}<span>${x[0] || x[1] ? x[0] === x[1] || !x[1] ? WEATHER[x[0]] : x[0] ? `${WEATHER[x[0]]}, then ${WEATHER[x[1]].toLowerCase()}` : `${WEATHER[x[1]]} in the evening` : 'Clear'}${OFF[cur] ? `. ${OFF[cur]}` : ''}</span></p>`;
   $('until').hidden = !p;
   if (p) $('until').innerHTML = `<p class="u1"><span>Days until<br><b>${{ '0502': 'Expulsion', '0709': 'Reported to Police' }[p.due] || 'the Deadline'}</b></span><em>${left}</em></p><p class="u2">${esc(p.t)}</p><p class="u3">${then}</p>`;
 }
@@ -264,10 +267,13 @@ function drawConf() {
     const c = conf[a], at = c.r, keys = Object.keys(at).map(Number), start = keys.map(r => at[r]).sort((x, y) => dateOf(x) - dateOf(y))[0];
     if (!near(start)) { late++; return ''; }
     const got = Math.max(0, ...keys.filter(r => S.day[at[r]])), when = c.d ? `${/^(Any|After|Tue to|Mon to)/.test(c.d) ? c.d : c.d.replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (?=(Mon|Tue|Wed|Thu|Fri|Sat|Sun))/g, '$1, ')}${c.sl === 'eve' ? ', evenings' : ''}` : '';
-    return `<li class="${got === 10 ? 'max' : ''}"><img class="ink" src="ui/c-${WHO[a]}.webp" alt="" loading="lazy">${card(a)}<h2 class="nm"><img src="ui/n-${WHO[a]}.webp" alt="${esc(c.n)}" loading="lazy"></h2><p class="ar">${a}${stars(got)}</p><p class="rk">Rank<b>${got === 10 ? 'Max' : got}</b></p>
-      <div class="in"><p>${esc(c.at)}.${when ? `<br>${esc(when)}.` : ''}</p>${c.need.length ? `<p class="need">${c.need.map(esc).join('. ')}.</p>` : ''}<p class="perk">${c.perk.map(esc).join('. ')}.</p>${c.fr ? heart(a) : ''}
-      <div class="ranks">${keys.map(r => near(at[r]) ? `<button data-go="${at[r]}" class="${S.day[at[r]] ? 'got' : ''}" aria-label="${a} rank ${r}, ${nice(at[r])}"><b>${r}</b>${nice(at[r])}</button>` : `<span>${LOCK}</span>`).join('')}</div></div></li>`;
+    return `<li id="c-${slug(a)}" class="${got === 10 ? 'max' : ''}"><span class="art"><img src="ui/c-${WHO[a]}.webp" alt="" loading="lazy"></span>
+      <div class="in"><h2><img src="ui/n-${WHO[a]}.webp" alt="${esc(c.n)}" loading="lazy"></h2><p class="ar">${a}${stars(got)}</p>
+      <p>${esc(c.at)}.${when ? ` ${esc(when)}.` : ''}</p>${c.need.length ? `<p class="need">${c.need.map(esc).join('. ')}.</p>` : ''}<p class="perk">${c.perk.map(esc).join('. ')}.</p></div>
+      <div class="side">${card(a)}${c.fr ? `<button class="heart" data-love="${a}" aria-pressed="${dating(a)}" aria-label="Date ${esc(c.n)}">${glyph('Lovers')}${dating(a) ? 'Dating' : 'Date'}</button>` : ''}</div>
+      <div class="ranks">${keys.map(r => near(at[r]) ? `<button data-go="${at[r]}" class="${S.day[at[r]] ? 'got' : ''}" aria-label="${a} rank ${r}, ${nice(at[r])}"><b>${r === 10 ? 'Max' : r}</b>${nice(at[r])}</button>` : `<span>${LOCK}</span>`).join('')}</div></li>`;
   }).join('');
+  $('faces').innerHTML = ARCANA.filter(a => $('c-' + slug(a))).map(a => `<button data-to="c-${slug(a)}" title="${a}, ${esc(conf[a].n)}" aria-label="${esc(conf[a].n)}">${head(a)}</button>`).join('');
   $('clater').innerHTML = laterLine(late, 'Confidants open');
   $('twins').innerHTML = twins.filter(([r]) => near(conf.Strength.r[r])).map(([r, n, s, lv, t]) => `<li><b class="no">${r}</b><div><h3>${esc(n)} with ${esc(s)}</h3><p>${esc(t)}</p></div><p><button data-go="${conf.Strength.r[r]}">${nice(conf.Strength.r[r])}</button> <button data-fuse="${esc(n)}">Fuse</button></p></li>`).join('');
 }
@@ -361,6 +367,8 @@ function route() {
   const tab = document.querySelector('#nav [aria-current]');
   tab.parentNode.scrollLeft = tab.offsetLeft - 60;
   document.body.dataset.view = v;
+  if (v !== 'calendar') from = null;
+  showBack();
   DRAW[v]();
 }
 
@@ -379,7 +387,7 @@ function showDay(c) {
   const doing = s => d.st.filter(z => z.s === s && (z.k === 'conf' || z.k === 'auto')).map(z => tipItem(`${conf[z.a].n}${z.r ? `, rank ${z.r === 10 ? 'max' : z.r}` : ''}`, '')).join('');
   const a = doing('d'), b = doing('e');
   if (!a && !b && !q.length && !ra.length && !due) return hideTip();
-  placeTip(c, `${a ? `<h3>${slotName('d', d.k)}</h3><ul>${a}</ul>` : ''}${b ? `<h3>Evening</h3><ul>${b}</ul>` : ''}${due ? `<h3>Palace Deadline</h3><ul>${tipItem(due.t, 'Already done on this route.')}</ul>` : ''}${q.length ? `<h3>New Requests</h3><ul>${q.map(r => tipItem(r.t, r.at)).join('')}</ul>` : ''}${ra.length ? `<h3>Trophies</h3><ul>${ra.map(x => tipItem(x.n, x.d)).join('')}</ul>` : ''}`);
+  placeTip(c, `${a ? `<h3>${slotName('d', d.k)}</h3><ul>${a}</ul>` : ''}${b ? `<h3>Evening</h3><ul>${b}</ul>` : ''}${due ? `<h3>Palace Deadline</h3><ul>${tipItem(due.t, 'Already done by then.')}</ul>` : ''}${q.length ? `<h3>New Requests</h3><ul>${q.map(r => tipItem(r.t, r.at)).join('')}</ul>` : ''}${ra.length ? `<h3>Trophies</h3><ul>${ra.map(x => tipItem(x.n, x.d)).join('')}</ul>` : ''}`);
 }
 function showTip(a) {
   const x = achBy[a.dataset.jump];
@@ -406,6 +414,9 @@ function showRa(on) {
   document.documentElement.classList.toggle('no-ra', !on);
   $('raswitch').setAttribute('aria-checked', on);
 }
+const NAMES = { ...Object.fromEntries([...document.querySelectorAll('#nav a')].map(a => [a.hash.slice(1), a.textContent.trim()])), shadows: 'Shadows' };
+let from = null;
+function showBack() { $('back').hidden = !from; if (from) $('back').textContent = `Back to ${NAMES[from[0]]}`; }
 const pressed = () => { for (const t of document.querySelectorAll('[data-tools]')) for (const b of t.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.f === (t.dataset.tools === 'ra' ? raFilter : filter)); };
 document.addEventListener('click', e => {
   const link = e.target.closest('[data-jump]');
@@ -419,7 +430,12 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.k) { hideTip(); go(b.dataset.k); }
-  else if (b.dataset.go) { go(b.dataset.go); scrollTo(0, 0); }
+  else if (b.dataset.go) {
+    if (view !== 'calendar') from = [view, scrollY];
+    go(b.dataset.go); showBack(); scrollTo(0, 0);
+  }
+  else if (b.id === 'back') { const [v, y] = from; from = null; location.hash = v; setTimeout(() => scrollTo(0, y), 80); }
+  else if (b.dataset.to) $(b.dataset.to).scrollIntoView({ block: 'start', behavior: still.matches ? 'auto' : 'smooth' });
   else if (b.dataset.love) { set('love', b.dataset.love, !dating(b.dataset.love)); redraw(); document.querySelector(`#v-${view} [data-love="${b.dataset.love}"]`)?.focus({ preventScroll: true }); }
   else if (b.dataset.m) { month = b.dataset.m; drawGrid(); }
   else if (b.dataset.show) {
@@ -484,8 +500,10 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') move(1);
 });
 $('rqq').addEventListener('input', drawReq);
-for (const el of document.querySelectorAll('[data-cut]')) el.innerHTML = cut(el.textContent);
-$('key').innerHTML = [['Lovers', 'Confidant'], ['mask', 'Palace or Mementos', 'raid'], ['quest', 'New Request'], ['bang', 'Palace Deadline', 'due']].map(([g, t, c = '']) => `<li class="${c}">${glyph(g)}${t}</li>`).join('') + '<li class="ra-only"><i class="cupm hard"></i>Missable Trophy</li><li class="ra-only"><i class="cupm"></i>Other Trophy</li>';
+const MENU = { calendar: 'calendar', confidants: 'Lovers', requests: 'quest', bosses: 'spike', compendium: 'mask', trophies: 'Star', answers: 'school', town: 'bag', rules: 'book', save: 'disk' };
+for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = glyph(MENU[el.dataset.icon]);
+for (const el of document.querySelectorAll('[data-cut]')) el.innerHTML = cut(el.textContent, el.dataset.cut);
+$('key').innerHTML = [['mask', 'Palace, Mementos or Boss', 'raid'], ['quest', 'New Request'], ['bang', 'Palace Deadline', 'due']].map(([g, t, c = '']) => `<li class="${c}">${glyph(g)}${t}</li>`).join('') + '<li class="ra-only"><i class="cupm hard"></i>Missable Trophy</li><li class="ra-only"><i class="cupm"></i>Other Trophy</li>';
 
 addEventListener('hashchange', route);
 pressed();

@@ -5,7 +5,7 @@
 <title>Persona 3 FES Perfect Schedule</title>
 <meta name="description" content="A day-by-day calendar for Persona 3 FES: every social link maxed, 98 requests, first place in all four exams, and all 170 RetroAchievements placed on their days.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=12ae9494">
+<link rel="stylesheet" href="style.css?v=62c917fc">
 </head>
 <body data-side="April">
 <header>
@@ -17,6 +17,7 @@
     <a href="#requests">Requests</a>
     <a href="#links">Social Links</a>
     <a href="#compendium">Compendium</a>
+    <a href="#bosses">Bosses</a>
     <a href="#answer">The Answer</a>
     <a href="#exams">Exams</a>
     <a href="#rules">Rules</a>
@@ -82,7 +83,7 @@
     </div>
     <p class="none" id="ranone" hidden>Nothing here yet.</p>
     <ul class="cards" id="ralist"></ul>
-    <details class="wide"><summary>Bosses to Analyze</summary><p>Let the analysis finish on each one before you win the fight.</p><ul class="bosses" id="bosses"></ul></details>
+    <p><button data-view="bosses">Bosses to Analyze</button></p>
     <details class="wide"><summary>Tanaka’s Offers</summary><p>Turn on the TV in your room on a Sunday. A day out by phone invitation skips the show.</p><div class="scroll"><table id="tv"><thead><tr><th>Sunday</th><th>Offer</th><th>Price</th></tr></thead><tbody></tbody></table></div></details>
   </section>
 
@@ -110,12 +111,19 @@
     <div class="book" id="book"></div>
   </section>
 
+  <section id="v-bosses" hidden>
+    <div class="head"><h2>Bosses</h2><p id="bscount"></p></div>
+    <div class="anbar bossbar"><p>Reveal bosses one at a time, or turn on Boss Spoilers to see weaknesses, who to bring and how to win for all of them.</p><button class="switch" data-spoil role="switch"><i></i>Boss Spoilers</button></div>
+    <div id="bosslist"></div>
+  </section>
+
   <section id="v-answer" hidden>
     <div class="head"><h2>The Answer</h2><p id="ancount"></p></div>
     <div class="anbar"><ul class="anrules">
       <li>It is March 31, and the day never ends. The doors below take the place of the calendar.</li>
       <li>There are no Social Links, requests or Compendium. A Persona you fuse away is gone.</li>
-      <li>Light and Dark never work on the bosses at the marked floors.</li>
+      <li>The floor above every dungeon boss has a save point. After the fight, a new door leads back to the lounge.</li>
+      <li>Light and Dark never work on the dungeon bosses.</li>
       <li>The Fusion panel covers The Journey. Pairs work the same here, but some skills differ and there are no spreads of four or more.</li>
       <li>Vending machines upstairs in the dorm sell drinks that restore 5 SP each.</li>
     </ul><button class="switch" data-spoil role="switch"><i></i>Boss Spoilers</button></div>
@@ -203,11 +211,11 @@
 </footer>
 <script src="../shared/ps2card.js?v=da59f828"></script>
 <script src="../shared/retroachievements.js?v=ef4dd5b7"></script>
-<script src="data.js?v=bf65cd87"></script>
+<script src="data.js?v=5c545818"></script>
 <script src="fusion-data.js?v=8c11f41d"></script>
 <script src="../shared/fusion.js?v=c925bd86"></script>
 <script src="save.js?v=563ed3fe"></script>
-<script src="app.js?v=99e7c7b0"></script>
+<script src="app.js?v=a81fa1ee"></script>
 <script src="fusion.js?v=1c780b20"></script>
 </body>
 </html>

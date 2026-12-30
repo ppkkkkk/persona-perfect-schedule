@@ -10,7 +10,7 @@ const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 const SLOTS = [['school', 'School'], ['day', 'Daytime'], ['eve', 'Evening'], ['dark', 'Dark Hour'], ['late', 'Late Night']];
 const GOAL = [['Academics', 260], ['Charm', 80], ['Courage', 80]];
 const ABBR = { Hierophant: 'Hiero', Temperance: 'Temp', 'Hanged Man': 'Hanged', Priestess: 'Priest', Magician: 'Mag', Strength: 'Str', Chariot: 'Char', Hermit: 'Herm', Emperor: 'Emp', Empress: 'Empr' };
-const VIEWS = ['calendar', 'achievements', 'requests', 'links', 'compendium', 'answer', 'exams', 'rules', 'save'];
+const VIEWS = ['calendar', 'achievements', 'requests', 'links', 'compendium', 'bosses', 'answer', 'exams', 'rules', 'save'];
 const GROUPS = [['miss', 'Missable'], ['story', 'Story and Bosses'], ['link', 'Social Links'], ['comp', 'Compendium'], ['weapon', 'Weapons'], ['other', 'Requests and Extras'], ['plus', 'New Game+'], ['answer', 'The Answer']];
 
 const dateOf = k => new Date(+k.slice(0, 2) < 4 ? 2010 : 2009, +k.slice(0, 2) - 1, +k.slice(2));
@@ -149,14 +149,29 @@ let spoil = false;
 try { spoil = localStorage.getItem('p3fes-spoilers') === '1'; } catch (e) {}
 const spoilSwitch = () => `<button class="switch" data-spoil role="switch" aria-checked="${spoil}"><i></i>Boss Spoilers</button>`;
 const hits = (name, list, cls) => list ? `<p class="hits"><b>${name}</b>${list.map(x => `<i class="${cls}">${x}</i>`).join('')}</p>` : '';
-const bossCard = ([, n, f, b]) => `<div class="foe"><h4>${esc(n)}${f ? `<small>${f}</small>` : ''}</h4>
-  ${b.w || b.x ? hits('Weak To', b.w, 'weak') + hits('Avoid', b.x, 'bad') : b.f ? '' : '<p>No weakness.</p>'}
+const shown = new Set();
+const open = key => spoil || shown.has(key);
+const reveal = key => `<button class="reveal" data-show="${key}">Show How to Win</button>`;
+const bossKey = b => 'b' + b[0] + slug(b[1]);
+const bossInfo = b => `${b.w || b.x ? hits('Weak To', b.w, 'weak') + hits('Avoid', b.x, 'bad') : b.f ? '' : '<p>No weakness.</p>'}
   <p><b>Bring:</b> ${esc(b.p)}.</p><p>${esc(b.t)}</p>
-  ${b.f ? `<table><thead><tr><th>Form</th><th>Avoid</th></tr></thead><tbody>${b.f.map(([form, x]) => `<tr><td>${form}</td><td>${x}</td></tr>`).join('')}</tbody></table>` : ''}</div>`;
+  ${b.f ? `<table><thead><tr><th>Form</th><th>Avoid</th></tr></thead><tbody>${b.f.map(([form, x]) => `<tr><td>${form}</td><td>${x}</td></tr>`).join('')}</tbody></table>` : ''}`;
+const bossCard = b => `<div class="foe"><h4>${esc(b[1])}${b[2] ? `<small>${b[2]}</small>` : ''}</h4>${open(bossKey(b)) ? bossInfo(b[3]) : reveal(bossKey(b))}</div>`;
 function bossSlot(d) {
   const next = days[days.indexOf(d) + 1], eve = d.st.some(z => z[2] === 'prep');
   const list = boss.filter(b => b[0] === d.k || eve && next && b[0] === next.k);
-  return list.length ? `<div class="foes"><div class="fhead"><h3>${eve ? 'Tomorrow’s Bosses' : 'Bosses'}</h3>${spoilSwitch()}</div>${spoil ? list.map(bossCard).join('') : '<p>Turn this on for weaknesses, who to bring and how to win.</p>'}</div>` : '';
+  return list.length ? `<div class="foes"><div class="fhead"><h3>${eve ? 'Tomorrow’s Bosses' : 'Bosses'}</h3>${spoilSwitch()}</div>${list.map(bossCard).join('')}</div>` : '';
+}
+function drawBosses() {
+  const n = boss.filter(b => S.boss[slug(b[1])]).length;
+  $('bscount').textContent = withRa ? `${n} of ${boss.length} analyzed. Let the analysis finish on each one before you win.` : `${boss.length} bosses, in the order of the calendar.`;
+  document.querySelector('.bossbar [data-spoil]').setAttribute('aria-checked', spoil);
+  $('bosslist').innerHTML = MONTHS.map(([m, name]) => {
+    const list = boss.filter(b => b[0].startsWith(m));
+    return list.length ? `<h3>${name}</h3><div class="bossgrid">${list.map(b => `<div class="foes ${withRa && S.boss[slug(b[1])] ? 'got' : ''}"><h4>${esc(b[1])}<small>${b[2] || (b[0] === '1122' ? '' : byKey[b[0]].full ? 'Full Moon' : '')}</small></h4>
+      <p class="when"><button data-go="${b[0]}">${nice(b[0])}</button>${withRa ? `<label><input type="checkbox" data-g="boss" data-key="${slug(b[1])}" ${S.boss[slug(b[1])] ? 'checked' : ''}>Analyzed</label>` : ''}</p>
+      ${open(bossKey(b)) ? bossInfo(b[3]) : reveal(bossKey(b))}</div>`).join('')}</div>` : '';
+  }).join('');
 }
 
 function drawPanel(focus) {
@@ -168,10 +183,10 @@ function drawPanel(focus) {
     <div class="phead"><h2>${+cur.slice(0, 2)}/${+cur.slice(2)}</h2><p><b>${WEEK[dateOf(cur).getDay()]}</b>${full ? 'Full Moon' : +cur.slice(0, 2) === 3 ? 'Epilogue' : `Full Moon in ${d.fm} ${d.fm === 1 ? 'Day' : 'Days'}`}${d.hol ? `<br>${d.hol}` : ''}</p>${moon(d.m, '#ffc64a', full ? '#00291e' : '#0d4766')}</div>
     <div class="pnav"><button id="pprev" ${i ? '' : 'disabled'}>Previous</button><button id="pdone" aria-pressed="${!!S.day[cur]}">${S.day[cur] ? 'Day Done' : 'Finish This Day'}</button><button id="pnext" ${i < days.length - 1 ? '' : 'disabled'}>Next</button></div>
     ${raOf(d).filter(id => achBy[id].g === 'miss').map(id => badge(achBy[id])).join('')}
+    ${bossSlot(d)}
     ${d.open ? `<div class="new"><h3>New Requests</h3><p>Take them from Elizabeth in the Velvet Room.</p><ul>${d.open.map(n => reqLine(n, true)).join('')}</ul></div>` : ''}
     ${slots.map(([s, n, z]) => `<div class="slot ${s}"><h3>${n}</h3>${z.map(x => stepHtml(d, x)).join('')}</div>`).join('')}
-    ${bossSlot(d)}
-    ${i === days.length - 1 ? '<div class="more"><h3>The Answer</h3><p>The story goes on for Aigis on March 31.</p><button data-view="answer">Open The Answer</button></div>' : ''}
+        ${i === days.length - 1 ? '<div class="more"><h3>The Answer</h3><p>The story goes on for Aigis on March 31.</p><button data-view="answer">Open The Answer</button></div>' : ''}
     ${plain.length ? `<div class="more"><h3>Achievements Today</h3>${plain.map(a => `<label class="${S.ra[a.id] ? 'got' : ''}">${icon(a)}<span><b>${esc(a.n)}</b><small>${esc(a.d)}${a.tip ? ' ' + esc(a.tip) : ''}</small></span><input type="checkbox" data-g="ra" data-key="${a.id}" ${S.ra[a.id] ? 'checked' : ''}></label>`).join('')}</div>` : ''}
     ${d.s ? `<div class="stats">${GOAL.map(([n, g], j) => {
       const v = d.s[j];
@@ -207,7 +222,6 @@ function drawAch() {
     <div><h3>${esc(a.n)}</h3><p><b>${esc(a.d)}</b></p>${a.tip ? `<p>${esc(a.tip)}</p>` : ''}<p>${a.day ? `<button data-go="${a.day}">${nice(a.day)}</button> ` : a.g === 'comp' ? '<button data-view="compendium">Compendium</button> ' : ''}${a.p} points${a.ng ? ', new game only' : ''}</p></div>
     <input type="checkbox" data-g="ra" data-key="${a.id}" aria-label="Unlocked ${esc(a.n)}" ${S.ra[a.id] ? 'checked' : ''}></li>`).join('');
   $('ranone').hidden = list.length > 0;
-  $('bosses').innerHTML = boss.map(([k, n, f]) => `<li><label><input type="checkbox" data-g="boss" data-key="${slug(n)}" ${S.boss[slug(n)] ? 'checked' : ''}><span>${esc(n)}<small>${nice(k)}${f ? ', ' + f : ''}</small></span></label></li>`).join('');
   $('tv').tBodies[0].innerHTML = tv.map(([k, t, p, buy, off]) => `<tr class="${buy ? 'buy' : off ? 'off' : ''}"><td>${nice(k)}</td><td>${esc(t)}${off ? ' (you are out that day)' : ''}</td><td>${yen(p)}</td></tr>`).join('');
 }
 
@@ -297,26 +311,29 @@ function useSave(v) {
 }
 
 function stopHtml(door, x, i) {
-  const key = slug(door + (x.f || i)), a = withRa && x.a && achBy[x.a], hide = x.s && !spoil;
+  const key = slug(door + (x.f || i)), a = withRa && x.a && achBy[x.a], see = !x.p || open(key), hide = x.s && !see;
   return `<li class="stop ${S.ans[key] ? 'got' : ''}"><span class="fno">${x.f}</span><div>
     ${box('ans', key, S.ans[key], hide ? 'Story Boss' : esc(x.n))}
-    ${hide ? '<p>Turn on Boss Spoilers to see who it is.</p>' : `${x.p && !spoil ? '' : `<p>${esc(x.t)}</p>`}
-    ${spoil && x.p ? `<p class="bring">${x.lv ? `<b>Around Level</b> ${x.lv} ` : ''}<b>Bring</b> ${esc(x.p)}</p>` : ''}
-    ${spoil && x.e ? `<table class="ene"><thead><tr><th>Shadow</th><th>HP</th><th>Weak To</th><th>Avoid</th></tr></thead><tbody>${x.e.map(e => `<tr><th>${esc(e.n)}${e.q > 1 ? ` ×${e.q}` : ''}</th><td>${e.hp.toLocaleString('en-US')}</td><td>${(e.w || []).map(w => `<i class="weak">${w}</i>`).join('') || 'Nothing'}</td><td>${(e.x || []).map(w => `<i class="bad">${w}</i>`).join('') || 'Nothing'}</td></tr>`).join('')}</tbody></table>` : ''}
-    ${x.g ? `<p><b>Reward:</b> ${esc(x.g)}.</p>` : ''}
-    ${a ? `<label class="anach ${S.ra[a.id] ? 'got' : ''}">${icon(a)}<span><b>${esc(a.n)}</b><small>${a.p} points</small></span><input type="checkbox" data-g="ra" data-key="${a.id}" aria-label="Unlocked ${esc(a.n)}" ${S.ra[a.id] ? 'checked' : ''}></label>` : ''}`}
+    ${see ? `<p>${esc(x.t)}</p>` : ''}
+    ${see && x.p ? `<p class="bring">${x.lv ? `<b>Around Level</b> ${x.lv} ` : ''}<b>Bring</b> ${esc(x.p)}</p>` : !see && x.lv ? `<p><b>Around Level</b> ${x.lv}</p>` : ''}
+    ${see && x.e ? `<table class="ene"><thead><tr><th>Shadow</th><th>HP</th><th>Weak To</th><th>Avoid</th></tr></thead><tbody>${x.e.map(e => `<tr><th>${esc(e.n)}${e.q > 1 ? ` ×${e.q}` : ''}</th><td>${e.hp.toLocaleString('en-US')}</td><td>${(e.w || []).map(w => `<i class="weak">${w}</i>`).join('') || 'Nothing'}</td><td>${(e.x || []).map(w => `<i class="bad">${w}</i>`).join('') || 'Nothing'}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${x.g && !hide ? `<p><b>Reward:</b> ${esc(x.g)}.</p>` : ''}
+    ${see ? '' : reveal(key).replace('Show How to Win', hide ? 'Show This Boss' : 'Show How to Win')}
+    ${a && !hide ? `<label class="anach ${S.ra[a.id] ? 'got' : ''}">${icon(a)}<span><b>${esc(a.n)}</b><small>${a.p} points</small></span><input type="checkbox" data-g="ra" data-key="${a.id}" aria-label="Unlocked ${esc(a.n)}" ${S.ra[a.id] ? 'checked' : ''}></label>` : ''}
   </div></li>`;
 }
 function drawAnswer() {
   const all = answer.flatMap(([d, , st]) => st.map((x, i) => slug(d + (x.f || i))));
   const got = ach.filter(a => a.g === 'answer' && S.ra[a.id]).length;
   $('ancount').textContent = `${all.filter(k => S.ans[k]).length} of ${all.length} steps done${withRa ? `, ${got} of 24 achievements` : ''}.`;
-  document.querySelector('.anbar [data-spoil]').setAttribute('aria-checked', spoil);
-  $('doors').innerHTML = answer.map(([d, sub, st]) => {
+  document.querySelector('#v-answer .anbar [data-spoil]').setAttribute('aria-checked', spoil);
+  $('doors').innerHTML = answer.map(([d, sub, st, prep]) => {
     const n = st.filter((x, i) => S.ans[slug(d + (x.f || i))]).length;
-    return `<section class="door ${n === st.length ? 'all' : ''}"><h3>${d}<small>${sub}</small><em>${n}/${st.length}</em></h3><ul>${st.map((x, i) => stopHtml(d, x, i)).join('')}</ul></section>`;
+    return `<section class="door ${n === st.length ? 'all' : ''}"><h3>${d}<small>${sub}</small><em>${n}/${st.length}</em></h3><div class="prep"><h4>Before You Go</h4><ul>${prep.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div><ul>${st.map((x, i) => stopHtml(d, x, i)).join('')}</ul></section>`;
   }).join('');
 }
+
+function redraw() { const pane = $('panel').scrollTop; if (view === 'calendar') { drawPanel(); $('panel').scrollTop = pane; } else DRAW[view](); }
 
 function drawExams() {
   const T = [['May', '05', '0525', '80 Academics (rank 3) by May 17.'], ['July', '07', '0724', '155 Academics by July 13.'], ['October', '10', '1019', 'Max Academics by October 12.'], ['December', '12', '1221', 'Max Academics.']];
@@ -330,7 +347,7 @@ function drawExams() {
   })).join('');
 }
 
-const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, achievements: drawAch, requests: drawReq, links: drawLinks, compendium: drawBook, answer: drawAnswer, exams: drawExams, rules: () => {}, save: drawSave };
+const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, achievements: drawAch, requests: drawReq, links: drawLinks, compendium: drawBook, bosses: drawBosses, answer: drawAnswer, exams: drawExams, rules: () => {}, save: drawSave };
 let view = 'calendar', whenRaOn = () => {};
 function showRa(on) {
   withRa = on;
@@ -398,14 +415,16 @@ document.addEventListener('click', e => {
     e.preventDefault();
     if (touched && tipFor !== b.dataset.jump) return showTip(b);
     hideTip(); filters.ra = 'all'; group = achBy[b.dataset.jump].g; pressed(); drawAch(); $('a' + b.dataset.jump).scrollIntoView({ block: 'center' }); }
+  else if (b.dataset.show) { shown.add(b.dataset.show); const near = b.closest('.foe,.foes,.stop'), all = [...document.querySelectorAll('.foe,.foes,.stop')], at = all.indexOf(near); redraw(); const now = document.querySelectorAll('.foe,.foes,.stop')[at]; now.tabIndex = -1; now.focus({ preventScroll: true }); }
   else if ('spoil' in b.dataset) {
     spoil = !spoil;
     try { localStorage.setItem('p3fes-spoilers', spoil ? '1' : '0'); } catch (e2) {}
-    const top = b.getBoundingClientRect().top, pane = $('panel').scrollTop;
-    if (view === 'answer') drawAnswer(); else { drawPanel(); $('panel').scrollTop = pane; }
+    const top = b.getBoundingClientRect().top;
+    shown.clear();
+    redraw();
     const again = document.querySelector(`#v-${view} [data-spoil]`);
     again.focus({ preventScroll: true });
-    if (view === 'answer') scrollBy(0, again.getBoundingClientRect().top - top);
+    if (view !== 'calendar') scrollBy(0, again.getBoundingClientRect().top - top);
   }
   else if (b.dataset.group) { group = b.dataset.group; drawAch(); }
   else if (b.dataset.use) useSave(found[b.dataset.use]);
@@ -445,6 +464,7 @@ document.addEventListener('change', e => {
   set(g, key, e.target.checked);
   if (!$('v-calendar').hidden) { if (g === 'ra') { drawGrid(); const row = e.target.closest('.badge,.more label'); row.classList.toggle('got', e.target.checked); row.querySelector('img').outerHTML = icon(achBy[key]); } }
   else if (view === 'answer') { drawAnswer(); document.querySelector(`#doors [data-key="${key}"]`).focus({ preventScroll: true }); }
+  else if (g === 'boss') { drawBosses(); document.querySelector(`#bosslist [data-key="${key}"]`).focus({ preventScroll: true }); }
   else if (g === 'ra') drawAch();
   else if (g === 'req') drawReq();
   else if (g === 'per') { register(key); drawBook(); document.querySelector(`[data-key="${key}"]`).focus(); }

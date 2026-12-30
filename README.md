@@ -22,7 +22,7 @@ A website with day-by-day calendars for getting everything done in the Persona g
 - All of Elizabeth's requests possible on a first playthrough
 - Exam and classroom answers
 - The Answer, door by door, with every boss and its achievements
-- Boss weaknesses and who to bring, hidden until you turn them on
+- Every boss in order, with weaknesses and who to bring, hidden until you ask
 - All 170 [RetroAchievements](https://retroachievements.org/game/2657), with the missable ones marked (turn them on above the calendar)
 - A checklist for the Persona Compendium
 - A fusion calculator you can open from any page

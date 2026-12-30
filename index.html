@@ -25,7 +25,6 @@ main{flex:1;display:grid;grid-template-rows:2fr 1fr 1.8fr 1.1fr 1fr}
 h2{margin:0;font-weight:850;line-height:1;font-size:clamp(23px,2.9vw,50px);letter-spacing:-.03em}
 h2 img{display:block;height:auto}
 .fes{container-type:inline-size;position:relative;isolation:isolate;overflow:hidden;display:block;padding:0;min-height:320px;--sky:#0e8bec;--night:#03293f;--bar:#ffbf60;--edge:#46d7f8;--ink:#03293f;--halo:#8fd0ff;--on:#03293f;--ontext:#dff2ff;background:var(--night);color:#fff}
-.fes:has(.room:is(:hover,:focus-visible)){--sky:#241d5c;--night:#120d38;--bar:#6ebbd7;--edge:#3d2f86;--ink:#afe7fe;--halo:transparent;--on:#edc6ff;--ontext:#1a1442}
 .cmd{position:relative;display:flex;align-items:center;gap:28px}
 .cmd::before{content:"";position:absolute;z-index:-1;right:-76px;top:calc(50% - 470px);width:1500px;height:1500px;border-radius:50%;background:var(--sky)}
 .fes::after{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:58px;background:var(--bar)}
@@ -34,14 +33,11 @@ h2 img{display:block;height:auto}
 .logo{position:relative;display:block;margin-left:78px}
 .logo img{width:clamp(200px,28cqw,330px);height:auto;display:block}
 .logo::before{content:"";position:absolute;z-index:-1;inset:-12px -12px -12px -20px;border-radius:0 9px 9px 0}
-.fes:has(.room:is(:hover,:focus-visible)) .logo::before{background:#6ebbd7}
 .menu{display:grid}
 .menu a{position:relative;display:flex;align-items:center;min-height:48px;padding:0 20px 0 44px;color:var(--ink);text-decoration:none;font-size:clamp(16px,2.35cqw,23px);font-weight:850;font-stretch:125%;letter-spacing:-.045em;line-height:1;text-transform:uppercase;white-space:nowrap;text-shadow:0 0 5px var(--halo),0 0 5px var(--halo);border-radius:0 9px 9px 0}
 .menu a::before{content:"";position:absolute;left:14px;width:18px;height:14px;background:var(--ink)}
 .menu:not(:has(:hover,:focus-visible)) a:first-child,.menu a:is(:hover,:focus-visible){background:var(--on);color:var(--ontext);text-shadow:none;outline:0}
 .menu:not(:has(:hover,:focus-visible)) a:first-child::before,.menu a:is(:hover,:focus-visible)::before{background:var(--bar)}
-.menu a.room:is(:hover,:focus-visible){background:linear-gradient(90deg,#edc6ff,#fff);box-shadow:0 0 12px 2px #9a5fd0}
-.menu a.room:is(:hover,:focus-visible)::before{background:#1a1442}
 .logo:focus-visible{outline:4px solid #ffbf60;outline-offset:6px}
 .today{text-align:right;line-height:1.15}
 .today svg{width:clamp(40px,6cqw,60px);height:auto;display:block;margin:0 0 6px auto}
@@ -88,8 +84,8 @@ footer{padding:14px var(--pad);font-size:14px;color:#03293f}
         <div class="cmd"><h2><a class="logo" href="p3fes/index.html"><img src="p3fes/logo.png" alt="Persona 3 FES" width="1200" height="510"></a></h2>
         <nav class="menu" aria-label="Persona 3 FES">
           <a href="p3fes/index.html#calendar">Calendar</a>
-          <a href="p3fes/index.html#links" class="room">Social Links</a>
-          <a href="p3fes/index.html#compendium" class="room">Compendium</a>
+          <a href="p3fes/index.html#links">Social Links</a>
+          <a href="p3fes/index.html#compendium">Compendium</a>
           <a href="p3fes/index.html#answer">The Answer</a>
         </nav></div>
         <div class="today" id="today"></div>

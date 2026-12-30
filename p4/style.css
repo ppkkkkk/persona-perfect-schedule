@@ -4,9 +4,9 @@
   --yellow:#ffe100;--deep:#ffcf0a;--pale:#fff98f;--paler:#fffcc4;--orange:#ff9d00;--burnt:#a34a00;--ink:#1a1a1a;--coal:#2b2b2b;
   --olive:#4a4232;--olive2:#5d5340;--red:#d8001e;--crimson:#c4003d;--green:#2fae3f;--lime:#c5f000;--maroon:#5c0a2a;--blue:#2744c4;
   --wide:"Mona Sans","Arial Black",sans-serif;--text:Rosario,Optima,Candara,sans-serif;--side:300px;
-  --stripes:linear-gradient(180deg,#8f8a00 0 5%,#ffcf0a 0 9%,#ffd9a0 0 15%,#d60a12 0 19%,#2fae3f 0 28%,#fff 0 31%,#ffc21a 0 40%,#d8001e 0 53%,#ff8a00 0 58%,#5c0a2a 0 63%,#d9c7e8 0 66%,#ff7a00 0 70%,#c4003d 0 84%,#fff0a0 0 90%,#c5f000 0 94%,#d8cc50 0 100%);
-  --rise:linear-gradient(90deg,#8f8a00 0 5%,#ffcf0a 0 9%,#ffd9a0 0 15%,#d60a12 0 19%,#2fae3f 0 28%,#fff 0 31%,#ffc21a 0 40%,#d8001e 0 53%,#ff8a00 0 58%,#5c0a2a 0 63%,#d9c7e8 0 66%,#ff7a00 0 70%,#c4003d 0 84%,#fff0a0 0 90%,#c5f000 0 94%,#d8cc50 0 100%);
-  --bend:radial-gradient(89px 249px at 100% 100%,transparent 55%,#d8cc50 55.00% 57.70%,#c5f000 57.70% 59.50%,#fff0a0 59.50% 62.20%,#c4003d 62.20% 68.50%,#ff7a00 68.50% 70.30%,#d9c7e8 70.30% 71.65%,#5c0a2a 71.65% 73.90%,#ff8a00 73.90% 76.15%,#d8001e 76.15% 82.00%,#ffc21a 82.00% 86.05%,#fff 86.05% 87.40%,#2fae3f 87.40% 91.45%,#d60a12 91.45% 93.25%,#ffd9a0 93.25% 95.95%,#ffcf0a 95.95% 97.75%,#8f8a00 97.75% 100.00%,transparent 100%)
+  --stripes:linear-gradient(180deg,#ff9d00 0% 18%,#fff3a0 18% 26%,#2fae3f 26% 42%,#fff3a0 42% 49%,#d8001e 49% 74%,#5c0a2a 74% 87%,#ff7a00 87% 100%);
+  --rise:linear-gradient(90deg,#ff9d00 0% 18%,#fff3a0 18% 26%,#2fae3f 26% 42%,#fff3a0 42% 49%,#d8001e 49% 74%,#5c0a2a 74% 87%,#ff7a00 87% 100%);
+  --bend:radial-gradient(100px 249px at 100% 100%,transparent 54.70%,#ff7a00 55.00% 60.85%,#5c0a2a 61.10% 66.70%,#d8001e 66.95% 77.95%,#fff3a0 78.20% 81.10%,#2fae3f 81.35% 88.30%,#fff3a0 88.55% 91.90%,#ff9d00 92.15% 99.60%,transparent 100%)
 }
 *{box-sizing:border-box;min-width:0}
 html{background:var(--yellow);overflow-y:scroll;scroll-padding-top:16px}
@@ -31,11 +31,11 @@ input[type=checkbox]:checked::after{content:"";width:13px;height:7px;border:soli
 svg.ty{background:none;-webkit-mask:none;mask:none;height:1.25em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* one ribbon: up the left edge, round the corner and across the top */
-body::before{content:"";position:absolute;z-index:-2;inset:0;background:var(--bend) 0 0/89px 249px no-repeat,var(--stripes) 89px 0/100% 112px no-repeat,var(--rise) 0 249px/40px 100% no-repeat}
+/* one ribbon: across the top, round the corner and down beside the menu */
+body::before{content:"";position:absolute;z-index:-2;inset:0 0 0 calc(var(--side) - 45px);background:var(--bend) 0 0/100px 249px no-repeat,var(--stripes) 99.5px 0/100% 112px no-repeat,var(--rise) 0 248.5px/45px 100% no-repeat}
 body::after{content:"";position:absolute;z-index:-1;right:26px;top:22px;width:142px;height:146px;background:var(--deep);-webkit-mask:url(ui/flower.png) center/contain no-repeat;mask:url(ui/flower.png) center/contain no-repeat}
 
-header{position:sticky;top:0;align-self:start;z-index:3;max-height:100vh;margin-top:118px;display:flex;flex-direction:column;align-items:center;gap:16px;padding:10px 0 18px 40px;overflow-y:auto;scrollbar-width:none}
+header{position:sticky;top:0;align-self:start;z-index:3;max-height:100vh;display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 45px 18px 0;overflow-y:auto;scrollbar-width:none}
 h1{display:grid;justify-items:center;width:100%}
 h1 img{display:block;width:168px;height:auto}
 h1 span{font-size:17px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
@@ -49,7 +49,7 @@ header nav a[aria-current]::after{left:auto;right:22px}
 .home{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 18px 0 12px;border-radius:20px;background:var(--coal);color:#fff;font:700 15px var(--wide);font-stretch:112%;text-decoration:none}
 .home:hover{background:#000}
 .home svg{width:22px;height:22px}
-main,footer{grid-column:2;width:100%;padding-inline:18px 26px;max-width:1560px}
+main,footer{grid-column:2;width:100%;padding-inline:24px 26px;max-width:1560px}
 header,main{grid-row:1}main{padding-top:14px}header{grid-column:1}
 footer{padding-block:34px 40px;font-size:15px}
 footer p{max-width:88ch;margin-bottom:8px}

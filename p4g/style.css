@@ -122,32 +122,34 @@ ol.ans li::before{background:#ff9a12;color:#fff;font:700 14px/22px var(--text)}
 .alarm{border-radius:24px}
 .fig::before{background:radial-gradient(circle,#ffe92c 0 52%,#fff 52.6% 56%,var(--red) 56.6% 60%,#fff 60.6% 64%,#ffb31a 64.6% 78%,#ffe92c 78.6%)}
 
-/* social links are programmes in the TV listings */
+/* in the day window every face sits in a whole ring */
+.lk,.selfup{margin:9px 2px;border-radius:20px;background:#ffffff1c}
+:is(.lk,.selfup).has{min-height:152px;padding-right:138px}
+.lk.has{padding-right:0}.lk.has .step{min-height:142px;padding-right:138px}.lk.has:has(.n2) .step{padding-right:206px}.lk.has .ans{margin:2px 12px 7px}.lk.has :is(.need,.love){margin-inline:14px}.lk.has .mini{margin-left:12px}
+:is(.lk,.selfup) .fig{--w:116px;top:9px;right:11px;bottom:auto;width:var(--w);height:130px;clip-path:path("M0 0H116V72A58 58 0 0 1 0 72Z")}
+:is(.lk,.selfup) .fig::before,:is(.lk,.selfup) .fig::after{content:"";position:absolute;inset:14px 0 0;width:auto;height:auto;border-radius:58px;background:#ffe92c;box-shadow:inset 0 0 0 4px #ffb31a,inset 0 0 0 7px #fff,inset 0 0 0 11px var(--red),inset 0 0 0 13px #fff}
+:is(.lk,.selfup) .fig::after{background:none;mask-image:linear-gradient(transparent 52%,#000 52%)}
+:is(.lk,.selfup) .fig img{left:50%;height:125px}
+.lk.has:has(.n2){padding-right:0}.lk .fig.n2{--w:186px;clip-path:path("M0 0H186V72A58 58 0 0 1 128 130H58A58 58 0 0 1 0 72Z")}.lk .fig.n2 img{height:118px}.lk .fig.n2 img:first-child{left:70%}.lk .fig.n2 img+img{left:31%}
+:is(.lk,.selfup) .fig.set img{left:50%;right:auto;bottom:22px;width:78px;height:auto;translate:-50%}:is(.lk,.selfup) .fig.glasses img{bottom:36px;width:84px}
+
+/* the Social Links page is a TV listing */
 .prog{--bg:radial-gradient(#fff9 0 3.2px,transparent 3.8px) 0 0/18px 18px,radial-gradient(#fff9 0 3.2px,transparent 3.8px) 9px 9px/18px 18px,linear-gradient(165deg,#ffd21a,#fff06a 70%);margin:12px 2px;padding:0 0 12px;border-radius:15px;border:3px solid #242424;color:var(--ink);background:var(--bg)}
-.prog.has{min-height:206px;padding-right:150px}
 .prog.p1{--bg:repeating-linear-gradient(118deg,#fff3 0 16px,transparent 16px 34px),linear-gradient(165deg,#ffa61c,#ffcf5c 75%)}
 .prog.p2{--bg:radial-gradient(circle at 82% 60%,#fffde0,transparent 46%),repeating-conic-gradient(from 4deg at 82% 60%,#fff5 0 9deg,transparent 9deg 18deg),linear-gradient(165deg,#a9d63a,#e6f59a 75%)}
 .prog.p3{--bg:radial-gradient(circle at 88% 20%,transparent 0 46px,#fff6 46px 62px,transparent 62px 96px,#fff4 96px 118px,transparent 118px),linear-gradient(165deg,#5fd6f2,#d3f6ff 75%)}
 .prog.p4{--bg:linear-gradient(#fff5 2px,transparent 2px) 0 0/100% 15px,linear-gradient(90deg,#fff5 2px,transparent 2px) 0 0/15px 100%,linear-gradient(165deg,#ff9d7a,#ffdcc2 75%)}
 .prog.p5{--bg:radial-gradient(circle at 82% 70%,#fff,transparent 45%),repeating-linear-gradient(62deg,#fff6 0 3px,transparent 3px 13px),linear-gradient(165deg,#b9a6ff,#ece5ff 75%)}
 .ch{display:flex;align-items:center;gap:4px;height:36px;margin:0 0 7px;padding:0 13px 1px 8px;border-bottom:3px solid #242424;background:linear-gradient(90deg,#ff9a12,#ffd21a 55%,#fff04f);font:700 19px/1 var(--text);white-space:nowrap}
-.prog.has>.ch{margin-right:-150px}
+.prog>.ch{margin-right:-150px}
 .ch i{display:grid;place-items:center;min-width:26px;height:26px;padding:0 3px;border-radius:13px;background:#242424;color:#fff;font:700 15px/1 var(--text)}
 .ch small{align-self:flex-end;margin:0 7px 7px 0;font-size:13px}
 .ch b{margin-left:auto;font:700 19px var(--wide)}
 .prog .fig{width:150px;height:calc(100% - 36px)}
 .prog .fig::before{inset:0;width:auto;height:auto;border-radius:0;background:linear-gradient(142deg,transparent 0 33%,#fff 33.4% 36%,#ffb31a 36.4% 44%,#fff 44.4% 46%,#e0152b 46.4% 51%,#fff 51.4% 53%,#1aa536 53.4% 60%,#fff 60.4% 62%,#38cdf0 62.4% 69%,#fff 69.4% 71%,transparent 71.4%);mask-image:linear-gradient(90deg,transparent,#000 42%)}
 .prog .fig img{left:50%;height:155px;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff)}
-.prog.has:has(.n2){padding-right:206px}.prog.has:has(.n2)>.ch{margin-right:-206px}.prog .fig.n2{width:206px}.prog .fig.n2 img{height:138px}.prog .fig.n2 img:first-child{left:73%}.prog .fig.n2 img+img{left:28%}
 .prog .fig.set img{left:auto;right:16px;bottom:20px;height:auto;filter:none}.prog .fig.glasses img{right:6px;bottom:44px}
-.prog>.tarot{position:absolute!important;right:113px;top:46px;width:33px;margin:0;transform:rotate(-6deg);z-index:2!important}.prog:has(.n2)>.tarot{right:170px}.prog:has(.set)>.tarot{right:118px}
-.prog .step{padding:4px 10px 2px 12px}.prog .step small,.prog.selfup>span:last-child{color:#4a3a14}
-.prog strong{display:block;font:700 21px/1.15 var(--wide)}
-.prog.selfup>strong,.prog.selfup>span:last-child{display:block;margin-left:14px;font-size:17.5px}.prog.selfup>strong{margin-top:12px;font-size:21px}
-.prog .ic .gl{color:#c25f00}.prog .ans{margin:7px 6px 5px 14px;box-shadow:0 0 0 2px #2424}
-.prog :is(.need,.love){margin:7px 6px 0 14px;color:var(--ink)}.prog .need,.prog .love b{color:#a3001a}.prog .mini{margin-left:14px;background:#242424;color:#fff}.prog .mini:hover{background:#000}
-.say>div>.prog:last-child{margin-bottom:2px}
-.lk.prog:not(:has(.ch)){min-height:172px;padding-top:12px}.lk.prog:not(:has(.ch)) .fig{height:100%}
+.prog>.tarot{position:absolute!important;right:113px;top:46px;width:33px;margin:0;transform:rotate(-6deg);z-index:2!important}.prog:has(.set)>.tarot{right:118px}
 
 .wx{position:relative;display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:7px 14px 8px 18px;border-radius:20px;background:radial-gradient(circle at 40% 120%,#fff27a 0 38px,transparent 39px),radial-gradient(circle at 52% 130%,#fff27a 0 46px,transparent 47px),radial-gradient(circle at 28% 130%,#fff27a 0 34px,transparent 35px),linear-gradient(90deg,#ffc21a,#ffb31a);color:#4a3a14}
 .wx>b{flex:1;font:700 21px/1.1 var(--text)}
@@ -243,13 +245,13 @@ html:has(.velvet){background:#1c0a86}
 /* TV Listings: every channel at once, in front of the stars */
 .slinks{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;padding:26px 22px 30px;border-radius:26px;overflow:visible;background:var(--spark) calc(100% - 60px) calc(100% - 96px)/150px 150px no-repeat,var(--spark) calc(100% - 236px) calc(100% - 190px)/62px 62px no-repeat,var(--spark) calc(100% - 214px) calc(100% - 52px)/40px 40px no-repeat,radial-gradient(circle at 50% 30%,#1400a8,#2a0be0 75%)}
 .slinks li.prog,.slinks li.prog:nth-child(n):is(:hover,:focus-within){display:block;position:relative;margin:0;padding-left:0;border:3px solid #242424;border-radius:15px;overflow:hidden;color:var(--ink);background:var(--bg)}
-.slinks li.prog,.slinks li.prog:nth-child(n):is(:hover,:focus-within){padding-top:0;padding-bottom:78px;min-height:286px}
+.slinks li.prog,.slinks li.prog:nth-child(n):is(:hover,:focus-within){padding-top:0;padding-bottom:78px;min-height:286px;padding-right:150px!important}
 .slinks li.prog:hover{outline:4px solid #e0152b;outline-offset:-1px}
 .slinks .prog .nm{padding:4px 0 0 14px}.slinks .prog .nm h3{font:700 21px/1.12 var(--wide)}.slinks .prog .nm p{margin:4px 0 0;font-size:16.5px;line-height:1.3;color:#3d2f0e}
 .slinks .prog .nm button{margin-top:7px}
-.slinks .prog .fig{top:36px;bottom:68px;height:auto;overflow:hidden}
+.slinks .prog .fig{top:36px;bottom:68px;height:auto;clip-path:inset(0 0 0 -60px)}
 .slots{position:absolute!important;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;border-top:3px solid #242424;background:#242424}
 .slots>*{display:flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:0 2px;border-radius:0;background:#3a3a3a;color:#fff;font:700 13.5px/1 var(--text);white-space:nowrap}
 .slots b{color:#ffd21a;font:700 14px var(--text)}.slots button:hover{background:#e0152b}.slots button:hover b{color:#fff}
 .slots .got{background:#ffd21a;color:var(--ink)}.slots .got b{color:#a3001a}
-@media(max-width:560px){.prog>.tarot{display:none}.prog.has{padding-right:124px}.prog.has>.ch{margin-right:-124px}.prog .fig{width:128px}.prog .fig img{height:140px}.prog.has:has(.n2){padding-right:166px}.prog.has:has(.n2)>.ch{margin-right:-166px}.prog .fig.n2{width:168px}.prog .fig.n2 img{height:118px}.prog strong{font-size:20px}.prog .fig.set img{right:8px;width:108px}.slinks{grid-template-columns:1fr;padding:14px 10px 18px}}
+@media(max-width:560px){.slinks{grid-template-columns:1fr;padding:14px 10px 18px}}

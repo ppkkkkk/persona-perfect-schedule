@@ -113,7 +113,7 @@ const tarot = a => `<i class="tarot" style="--n:${ARCANA.indexOf(a)}"></i>`;
 const chip = a => `${tarot(a)}<span class="arc">${a}</span>`;
 const DATES = [...new Set(days.flatMap(d => d.st.filter(z => z[2] === 'link' && (z[3].love || z[3].alt)).map(z => z[3].a)))];
 const dating = a => !!S.love[a];
-const heart = a => `<button class="heart" data-love="${a}" aria-pressed="${dating(a)}">${glyph('Lovers')}${dating(a) ? `Dating ${who[a]}` : `Date ${who[a]}`}</button>`;
+const heart = a => `<button class="heart" data-love="${a}" aria-pressed="${dating(a)}">${glyph('Lovers')}${dating(a) ? 'Dating' : 'Date'} ${GAME.listings ? who[a].split(' ')[0] : who[a]}</button>`;
 const rankName = r => r === 'ST' ? 'Spend Time' : r === 'U' ? 'Last Step' : r === 10 ? 'Max' : `Rank ${r}`;
 function facesOf(text) {
   const t = text.replace(/“[^”]*”/g, '').replace(/Nanako Dojima/g, 'Nanako').replace(/\bthe fox\b/g, 'Fox');
@@ -125,19 +125,24 @@ function figure(name, k) {
   const keys = facesOf(name), off = noSchool(k), warm = k >= '0601' && k < '1001', cold = GAME.cold && k >= '12' || k < '03';
   return keys.length ? `<i class="fig n${keys.length}" aria-hidden="true">${keys.map(key => {
     const o = CAST[key], x = [cold && (off ? 'ci' : 'i'), cold && 'i', off && (warm ? 'cs' : 'cw'), off && 'c', warm ? 's' : 'w', 'x'].find(n => n && o[n]), [w, h, hx, own] = o[x];
-    return `<img src="${GAME.cast && !own ? GAME.cast : 'cast/'}${key}-${x}.webp" alt="" width="${w}" height="${h}" style="--x:${hx}">`;
+    return `<img src="${GAME.cast && !own ? GAME.cast : 'cast/'}${key}-${x}.webp" alt="" width="${w}" height="${h}" style="--x:${hx};--p:${(hx / w * 100).toFixed(1)}%">`;
   }).join('')}</i>` : '';
 }
+const channel = (a, right) => `<p class="ch"><i>${ARCANA.indexOf(a)}</i><small>ch</small>${a}<b>${right}</b></p>`;
+const tile = a => GAME.listings ? `prog p${(ARCANA.indexOf(a) + 6) % 6}` : '';
+const billing = (a, r) => GAME.listings ? channel(a, rankName(r)) + tarot(a) : '';
+const title = (a, r) => GAME.listings ? '' : `${chip(a)}<b>${rankName(r)}</b>`;
+const star = a => GAME.listings ? `<strong>${who[a]}</strong>` : '';
 function linkHtml(d, l) {
   const id = `${d.k}-${slug(l.a)}${l.r}`, own = l.r !== 1 && l.r !== 10 && l.r !== 'U' && !l.m && !(GAME.free4all || []).includes(l.a), ans = l.alt && dating(l.a) ? l.alt : l.ans;
   const fig = figure(who[l.a], d.k), has = fig ? 'has' : '';
-  if (l.m === 'auto') return `<div class="selfup ${has}">${fig}${chip(l.a)}<b>${rankName(l.r)}</b><span>${who[l.a]}. Happens by itself.</span></div>`;
+  if (l.m === 'auto') return `<div class="selfup ${has} ${tile(l.a)}">${billing(l.a, l.r)}${fig}${title(l.a, l.r)}${star(l.a)}<span>${GAME.listings ? '' : `${who[l.a]}. `}Happens by itself.</span></div>`;
   if (l.m === 'margaret') {
     const m = marg[l.r];
-    return `<div class="lk ${has}">${fig}${box('step', id, S.step[id], `${chip(l.a)}<b>${rankName(l.r)}</b><small>Show Margaret ${m[0]} with ${m[1]}. ${m[2]}</small>`)}<button class="mini" data-fuse="${esc(m[0])}">Fuse ${esc(m[0])}</button></div>`;
+    return `<div class="lk ${has} ${tile(l.a)}">${billing(l.a, l.r)}${fig}${box('step', id, S.step[id], `${title(l.a, l.r)}${star(l.a)}<small>Show ${GAME.listings ? 'her' : 'Margaret'} ${m[0]} with ${m[1]}. ${m[2]}</small>`)}<button class="mini" data-fuse="${esc(m[0])}">Fuse ${esc(m[0])}</button></div>`;
   }
   const need = l.need ? l.need.reduce((o, x, i) => i % 2 ? o : [...o, `${l.need[i]} ${ranks[l.need[i]][l.need[i + 1] - 1]} (${l.need[i + 1]})`], []).join(' and ') : '';
-  return `<div class="lk ${has}">${fig}${box('step', id, S.step[id], `${chip(l.a)}<b>${rankName(l.r)}</b><small>${who[l.a]}. ${l.m === 'fox' ? 'Report the finished wish at the shrine' : l.at || where[l.a]}.${l.sk ? ` ${l.r === 'U' ? 'You get' : 'New skill:'} ${esc(l.sk)}.` : ''}</small>`)}
+  return `<div class="lk ${has} ${tile(l.a)}">${billing(l.a, l.r)}${fig}${box('step', id, S.step[id], `${title(l.a, l.r)}${star(l.a)}<small>${GAME.listings ? '' : `${who[l.a]}. `}${l.m === 'fox' ? 'Report the finished wish at the shrine' : l.at || where[l.a]}.${l.sk ? ` ${l.r === 'U' ? 'You get' : 'New skill:'} ${esc(l.sk)}.` : ''}</small>`)}
     ${need ? `<p class="need">Needs ${need}.</p>` : ''}
     ${ans && ans.length ? ans.length === 1 ? `<p class="ans">${esc(ans[0])}</p>` : `<ol class="ans">${ans.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : l.r === 'ST' ? '<p class="ans">No rank today. It brings the next one closer.</p>' : ''}
     ${l.love ? `<div class="love"><p>${dating(l.a) ? `<b>To be a couple, answer ${esc(l.love)}${/[.”]$/.test(l.love) ? '' : '.'}</b>` : `To stay friends, do not answer ${esc(l.love)}${/[.”]$/.test(l.love) ? '' : '.'}`}</p>${heart(l.a)}</div>` : ''}
@@ -155,7 +160,7 @@ function stepHtml(d, z) {
   if (kind === 'exam') return `<ol class="ans exam">${t.split(' | ').map(a => `<li>“${esc(a)}”</li>`).join('')}</ol>`;
   if (kind === 'ending' && !spoil && !shown.has('end' + d.k)) return '';
   const line = box('step', id, S.step[id], `${kind === 'dungeon' ? glyph('tv') : ICON[kind] ? glyph(ICON[kind]) : ''}${esc(t)}`, `ic k-${kind}`), talk = (kind === 'talk' || kind === 'phone') && !d.st.some(x => x[0] === z[0] && x[2] === 'link') && d.st.find(x => x[0] === z[0] && ['talk', 'phone'].includes(x[2]) && facesOf(x[1]).length) === z;
-  return talk ? `<div class="lk has">${figure(t, d.k)}${line}</div>` : line;
+  return talk ? `<div class="lk has ${GAME.listings ? 'prog p0' : ''}">${figure(t, d.k)}${line}</div>` : line;
 }
 
 const badge = x => `<div class="badge ${S.ra[x.id] ? 'got' : ''}">${icon(x)}<div><h4>${esc(x.n)}</h4><p><b>${esc(x.d)}</b>${x.p ? ` ${x.p} points.` : ''}</p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}${box('ra', x.id, S.ra[x.id], 'Unlocked')}</div></div>`;
@@ -198,7 +203,7 @@ function drawPanel(focus) {
     <div class="phead"><p class="date"><b>${cur.slice(0, 2)}/${cur.slice(2)}</b> ${WK[dateOf(cur).getDay()]}</p>
       <p class="when">${d.hol || WEEK[dateOf(cur).getDay()]}<small>${d.w.map(w => WEATHER[w]).join(', then ')}</small></p>
       <div class="dial">${sky(d.w[0])}</div></div>
-    <div class="pnav"><button id="pprev" ${i ? '' : 'disabled'}>Previous</button><button id="pdone" aria-pressed="${!!S.day[cur]}">${S.day[cur] ? 'Day Done' : blind && cur === firstOpen() ? 'Open Next Day' : 'Finish This Day'}</button><button id="pnext" ${i < days.length - 1 && near(days[i + 1].k) ? '' : 'disabled'}>Next</button></div>
+    <div class="pnav"><button id="pprev" ${i ? '' : 'disabled'}>Previous</button><button id="pdone" aria-pressed="${!!S.day[cur]}">${S.day[cur] ? 'Day Done' : blind && cur === firstOpen() ? 'Open Next Day' : 'Finish This Day'}</button><button id="pnext" ${i < days.length - 1 && near(days[i + 1].k) ? '' : 'disabled'}>Next</button></div>${forecast(i)}
     ${d.dead ? `<p class="alarm">${glyph('fog')}<span><b>Last day for ${d.dead[0]}.</b> The fog comes tomorrow. It has been open since ${nice(d.dead[1])}.</span></p>` : ''}
     ${raOf(cur).filter(x => x.g === 'miss').map(badge).join('')}
     ${foes.length ? `<div class="tvbox"><div class="tvhead"><h3>${foes.length > 1 ? 'Bosses' : 'Boss'}</h3>${spoilSwitch()}</div>${foes.map(bossCard).join('')}</div>` : ''}
@@ -216,6 +221,11 @@ function go(k, focus = true) {
   if (location.hash !== '#calendar' && location.hash !== '') location.hash = 'calendar';
   drawGrid(); drawPanel(focus);
 }
+function forecast(i) {
+  if (!GAME.listings) return '';
+  const out = [['Tomorrow', 1], ['2 Days', 2]].map(([n, off]) => [n, days[i + off], off]).filter(([, d, off]) => d && Math.round((dateOf(d.k) - dateOf(cur)) / 864e5) === off);
+  return out.length ? `<div class="wx"><b>Weather Report</b>${out.map(([n, d]) => `<span>${n}<em>${[...new Set(d.w)].map(w => `<i class="w-${w}" title="${w[0].toUpperCase()}${w.slice(1)}">${sky(w)}</i>`).join('')}</em></span>`).join('')}</div>` : '';
+}
 const move = n => { const d = days[days.indexOf(byKey[cur]) + n]; if (d) go(d.k); };
 function finish() {
   const on = !S.day[cur];
@@ -229,6 +239,9 @@ function drawLinks() {
   $('slinks').innerHTML = ARCANA.map(a => {
     if (!near(Object.values(links[a]).sort((x, y) => dateOf(x) - dateOf(y))[0])) { late++; return ''; }
     const at = links[a], keys = Object.keys(at).map(Number), got = keys.filter(r => S.day[at[r]]).length ? Math.max(...keys.filter(r => S.day[at[r]])) : 0;
+    if (GAME.listings) return `<li class="prog has ${tile(a)}">${channel(a, got === 10 ? 'Max' : `Rank ${got}`)}${tarot(a)}${figure(who[a], cur)}
+      <div class="nm"><h3>${who[a]}</h3><p>${where[a]}.</p>${DATES.includes(a) ? heart(a) : ''}${last[a] && near(last[a]) ? `<button class="final" data-go="${last[a]}">Last Step ${nice(last[a])}</button>` : ''}</div>
+      <div class="slots">${Array.from({ length: 10 }, (_, i) => i + 1).map(r => at[r] && !near(at[r]) ? `<span>${LOCK}</span>` : at[r] ? `<button data-go="${at[r]}" class="${S.day[at[r]] ? 'got' : ''}" aria-label="${a} ${r === 10 ? 'max' : 'rank ' + r}, ${nice(at[r])}"><b>${r}</b>${nice(at[r])}</button>` : '').join('')}</div></li>`;
     return `<li class="${got === 10 ? 'max' : ''}">${tarot(a)}<span class="pic">${figure(who[a], cur)}</span><div class="sl"><p class="rk">${got === 10 ? '<b>Max</b>' : `Rank <b>${got}</b>`}</p><span class="ar">${a}</span></div>
       <div class="nm"><h3>${who[a]}</h3><p>${where[a]}.</p>${DATES.includes(a) ? heart(a) : ''}${last[a] && near(last[a]) ? `<button class="final" data-go="${last[a]}">Last Step ${nice(last[a])}</button>` : ''}</div>
       <div class="pill">${Array.from({ length: 10 }, (_, i) => i + 1).map(r => at[r] && !near(at[r]) ? `<span class="skip"><i></i>${LOCK}</span>` : at[r] ? `<button data-go="${at[r]}" class="${S.day[at[r]] ? 'got' : ''}" aria-label="${a} ${r === 10 ? 'max' : 'rank ' + r}, ${nice(at[r])}"><i></i><span>${nice(at[r])}</span></button>` : '<span class="skip"><i></i></span>').join('')}</div></li>`;

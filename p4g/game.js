@@ -1,6 +1,6 @@
 'use strict';
 const GAME = {
-  id: 'p4g', digits: 2, cast: '../p4/cast/', cold: true, free4all: ['Death'],
+  id: 'p4g', listings: true, digits: 2, cast: '../p4/cast/', cold: true, free4all: ['Death'],
   steam: 'https://shared.akamai.steamstatic.com/community_assets/images/apps/1113000/',
   MONTHS: [['04', 'April'], ['05', 'May'], ['06', 'June'], ['07', 'July'], ['08', 'August'], ['09', 'September'], ['10', 'October'], ['11', 'November'], ['12', 'December'], ['01', 'January'], ['02', 'February'], ['03', 'March']],
   FREE: { 429: 1, 503: 1, 504: 1, 505: 1, 718: 1, 919: 1, 923: 1, 1010: 1, 1031: 1, 1103: 1, 1123: 1, 1205: 1, 1223: 1, 211: 1, 320: 1, 321: 1 },

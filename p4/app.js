@@ -105,15 +105,27 @@ const DATES = [...new Set(days.flatMap(d => d.st.filter(z => z[2] === 'link' && 
 const dating = a => !!S.love[a];
 const heart = a => `<button class="heart" data-love="${a}" aria-pressed="${dating(a)}">${glyph('Lovers')}${dating(a) ? `Dating ${who[a]}` : `Date ${who[a]}`}</button>`;
 const rankName = r => r === 'ST' ? 'Spend Time' : r === 10 ? 'Max' : `Rank ${r}`;
+function facesOf(text) {
+  const t = text.replace(/“[^”]*”/g, '').replace(/Nanako Dojima/g, 'Nanako').replace(/\bthe fox\b/g, 'Fox');
+  return Object.keys(CAST).map(k => [k, t.search(new RegExp(`\\b${k[0].toUpperCase()}${k.slice(1)}\\b(?!’s)`))]).filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1]).slice(0, 2).map(x => x[0]);
+}
+function figure(name, k) {
+  const keys = facesOf(name), off = noSchool(k), warm = k >= '0601' && k < '1001';
+  return keys.length ? `<i class="fig n${keys.length}" aria-hidden="true">${keys.map(key => {
+    const o = CAST[key], x = [off && (warm ? 'cs' : 'cw'), off && 'c', warm ? 's' : 'w', 'x'].find(n => n && o[n]), [w, h, hx] = o[x];
+    return `<img src="cast/${key}-${x}.webp" alt="" width="${w}" height="${h}" style="--x:${hx}">`;
+  }).join('')}</i>` : '';
+}
 function linkHtml(d, l) {
   const id = `${d.k}-${slug(l.a)}${l.r}`, own = l.r !== 1 && l.r !== 10 && !l.m;
-  if (l.m === 'auto') return `<div class="selfup">${chip(l.a)}<b>${rankName(l.r)}</b><span>${who[l.a]}. Happens by itself.</span></div>`;
+  const fig = figure(who[l.a], d.k), has = fig ? 'has' : '';
+  if (l.m === 'auto') return `<div class="selfup ${has}">${fig}${chip(l.a)}<b>${rankName(l.r)}</b><span>${who[l.a]}. Happens by itself.</span></div>`;
   if (l.m === 'margaret') {
     const m = marg[l.r];
-    return `<div class="lk">${box('step', id, S.step[id], `${chip(l.a)}<b>${rankName(l.r)}</b><small>Show Margaret ${m[0]} with ${m[1]}. ${m[2]}</small>`)}<button class="mini" data-fuse="${esc(m[0])}">Fuse ${esc(m[0])}</button></div>`;
+    return `<div class="lk ${has}">${fig}${box('step', id, S.step[id], `${chip(l.a)}<b>${rankName(l.r)}</b><small>Show Margaret ${m[0]} with ${m[1]}. ${m[2]}</small>`)}<button class="mini" data-fuse="${esc(m[0])}">Fuse ${esc(m[0])}</button></div>`;
   }
   const need = l.need ? l.need.reduce((o, x, i) => i % 2 ? o : [...o, `${l.need[i]} ${ranks[l.need[i]][l.need[i + 1] - 1]} (${l.need[i + 1]})`], []).join(' and ') : '';
-  return `<div class="lk">${box('step', id, S.step[id], `${chip(l.a)}<b>${rankName(l.r)}</b><small>${who[l.a]}. ${l.m === 'fox' ? 'Report the finished wish at the shrine' : where[l.a]}.</small>`)}
+  return `<div class="lk ${has}">${fig}${box('step', id, S.step[id], `${chip(l.a)}<b>${rankName(l.r)}</b><small>${who[l.a]}. ${l.m === 'fox' ? 'Report the finished wish at the shrine' : where[l.a]}.</small>`)}
     ${need ? `<p class="need">Needs ${need}.</p>` : ''}
     ${l.ans && l.ans.length ? l.ans.length === 1 ? `<p class="ans">${esc(l.ans[0])}</p>` : `<ol class="ans">${l.ans.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : l.r === 'ST' ? '<p class="ans">No rank today. It brings the next one closer.</p>' : ''}
     ${l.love ? `<div class="love"><p>${dating(l.a) ? `<b>To be a couple, answer ${esc(l.love)}${/[.”]$/.test(l.love) ? '' : '.'}</b>` : `To stay friends, do not answer ${esc(l.love)}${/[.”]$/.test(l.love) ? '' : '.'}`}</p>${heart(l.a)}</div>` : ''}
@@ -129,7 +141,8 @@ function stepHtml(d, z) {
   if (kind === 'class') return box('step', id, S.step[id], `${glyph('school')}Answer “${esc(t)}”<small>${z[3] ? `Raises ${z[3]}.` : ''}</small>`, 'ic');
   if (kind === 'exam') return `<ol class="ans exam">${t.split(' | ').map(a => `<li>“${esc(a)}”</li>`).join('')}</ol>`;
   if (kind === 'ending' && !spoil && !shown.has('end' + d.k)) return '';
-  return box('step', id, S.step[id], `${kind === 'dungeon' ? glyph('tv') : ICON[kind] ? glyph(ICON[kind]) : ''}${esc(t)}`, `ic ${kind}`);
+  const line = box('step', id, S.step[id], `${kind === 'dungeon' ? glyph('tv') : ICON[kind] ? glyph(ICON[kind]) : ''}${esc(t)}`, `ic k-${kind}`), talk = (kind === 'talk' || kind === 'phone') && !d.st.some(x => x[0] === z[0] && x[2] === 'link') && d.st.find(x => x[0] === z[0] && ['talk', 'phone'].includes(x[2]) && facesOf(x[1]).length) === z;
+  return talk ? `<div class="lk has">${figure(t, d.k)}${line}</div>` : line;
 }
 
 const badge = x => `<div class="badge ${S.ra[x.id] ? 'got' : ''}">${icon(x)}<div><h4>${esc(x.n)}</h4><p><b>${esc(x.d)}</b> ${x.p} points.</p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}${box('ra', x.id, S.ra[x.id], 'Unlocked')}</div></div>`;
@@ -195,7 +208,7 @@ function drawLinks() {
   $('lknote').textContent = 'Pick a rank to open its day.';
   $('slinks').innerHTML = ARCANA.map(a => {
     const at = links[a], keys = Object.keys(at).map(Number), got = keys.filter(r => S.day[at[r]]).length ? Math.max(...keys.filter(r => S.day[at[r]])) : 0;
-    return `<li class="${got === 10 ? 'max' : ''}">${tarot(a)}<div class="sl"><p class="rk">${got === 10 ? '<b>Max</b>' : `Rank <b>${got}</b>`}</p><span class="ar">${a}</span></div>
+    return `<li class="${got === 10 ? 'max' : ''}">${tarot(a)}<span class="pic">${figure({ Fool: 'Yosuke Chie', Judgement: 'Kanji Naoto' }[a] || who[a], cur)}</span><div class="sl"><p class="rk">${got === 10 ? '<b>Max</b>' : `Rank <b>${got}</b>`}</p><span class="ar">${a}</span></div>
       <div class="nm"><h3>${who[a]}</h3><p>${where[a]}.</p>${DATES.includes(a) ? heart(a) : ''}</div>
       <div class="pill">${Array.from({ length: 10 }, (_, i) => i + 1).map(r => at[r] ? `<button data-go="${at[r]}" class="${S.day[at[r]] ? 'got' : ''}" aria-label="${a} ${r === 10 ? 'max' : 'rank ' + r}, ${nice(at[r])}"><i></i><span>${nice(at[r])}</span></button>` : '<span class="skip"><i></i></span>').join('')}</div></li>`;
   }).join('');

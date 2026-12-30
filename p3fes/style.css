@@ -400,7 +400,8 @@ table{border-collapse:collapse;width:100%}
 .velvet .head p::before,.velvet .lead::before{background:var(--indigo)}
 .velvet section>h3{color:#fff}
 .velvet footer p{background:#0f0b2c}
-.fig{position:absolute;right:0;top:0;bottom:0;width:136px;overflow:hidden;pointer-events:none}
+.fig{position:absolute;right:0;top:0;bottom:0;width:136px;clip-path:inset(0 0 0 -40px);pointer-events:none}
+:is(.lk.has,.talk)>:not(.fig){position:relative;z-index:1}
 .fig::before{content:"";position:absolute;left:14px;bottom:-62px;width:190px;height:190px;border-radius:50%;background:var(--sky)}
 .fig img{filter:none!important;opacity:1!important;--z:.46;--at:54%;--y:10px;position:absolute;left:var(--at);top:var(--y);width:auto;height:auto;max-width:none;transform-origin:0 0;transform:scale(var(--z)) translate(calc(var(--x)*-1px),calc(var(--t)*-1px))}
 .fig.n2 img:first-child{--at:32%;--z:.4}.fig.n2 img+img{--at:74%;--y:46px;--z:.4}

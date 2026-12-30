@@ -5,7 +5,7 @@
 <title>Persona 3 Portable Perfect Schedule</title>
 <meta name="description" content="Two day-by-day calendars for Persona 3 Portable, one for Makoto and one for Kotone: every Social Link maxed, all 80 requests, every missing person, and both achievement lists on their days.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=b7a2f3c0">
+<link rel="stylesheet" href="style.css?v=0616f3f5">
 <script>try{const s=/[?&]side=(makoto|kotone)/.exec(location.search);document.documentElement.dataset.side=s?(s[1]==='kotone'?'f':'m'):localStorage.getItem('p3p-side')==='f'?'f':'m'}catch(e){}</script>
 </head>
 <body>
@@ -23,18 +23,20 @@
     <a href="#rules">Rules</a>
     <a href="#save">Progress</a>
   </nav>
-  <fieldset class="track"><legend>Achievements</legend>
-    <label><input type="radio" name="track" value="ra"><span>RetroAchievements</span></label>
-    <label><input type="radio" name="track" value="game"><span>Steam and PlayStation</span></label>
-    <label><input type="radio" name="track" value=""><span>Hide Them</span></label>
-  </fieldset>
+  <div class="track">
+    <button id="raswitch" class="switch" role="switch" aria-checked="false"><i></i>Achievements</button>
+    <fieldset class="ra-only"><legend>Achievement List</legend>
+      <label><input type="radio" name="track" value="ra"><span>RetroAchievements</span></label>
+      <label><input type="radio" name="track" value="game"><span>PC and Consoles</span></label>
+    </fieldset>
+  </div>
 </header>
 
 <div class="stage">
   <div class="banner" id="banner" aria-hidden="true"></div>
   <div class="leads" role="radiogroup" aria-label="Protagonist">
-    <button role="radio" data-lead="m" aria-checked="false"><i style="--s:url(ui/makoto.webp)"></i><img src="ui/makoto.webp" alt="" width="342" height="508"><b>Makoto</b></button>
-    <button role="radio" data-lead="f" aria-checked="false"><i style="--s:url(ui/kotone.webp)"></i><img src="ui/kotone.webp" alt="" width="298" height="512"><b>Kotone</b></button>
+    <button role="radio" data-lead="m" aria-checked="false"><i></i><img src="ui/m-winter.webp" alt="" width="606" height="900"><b>Makoto</b></button>
+    <button role="radio" data-lead="f" aria-checked="false"><i></i><img src="ui/f-winter.webp" alt="" width="540" height="900"><b>Kotone</b></button>
   </div>
 <main>
   <section id="v-calendar">
@@ -143,7 +145,7 @@
       <ul>
         <li>Makoto and Kotone have their own calendars, links and ticks here. Switch between them at the top of any page.</li>
         <li class="only-ra">For RetroAchievements, a full mastery takes at least two runs, one with each lead, and one of them on Maniac. Maxing every link only counts on a first run.</li>
-        <li class="only-game">For the Steam and PlayStation list, you need two runs, one with each lead. Difficulty does not matter, so make the second one New Game+ on Beginner.</li>
+        <li class="only-game">For the PC and console list, you need two runs, one with each lead. Difficulty does not matter, so make the second one New Game+ on Beginner.</li>
         <li>Under Config you can turn on retries and raise the experience you earn at any time.</li>
         <li>Keep one save per week and one from the night before every Full Moon.</li>
       </ul>
@@ -199,6 +201,7 @@
   <div class="ftabs" role="tablist"><button role="tab" data-ftab="recipes">Recipes</button><button role="tab" data-ftab="combine">Combine</button></div>
   <div class="fopts">
     <label><input type="checkbox" id="fmine"><span>Only Registered</span></label>
+    <label title="Leaves out Personas that still need a request or a maxed link"><input type="checkbox" id="flock" checked><span>Skip Locked</span></label>
     <label>Up to Level<input type="number" id="flv" min="1" max="99" inputmode="numeric"></label>
   </div>
   <div id="fbox" tabindex="-1"></div>
@@ -210,9 +213,9 @@
 <script src="../shared/shadows.js?v=c0cfe717"></script>
 <script src="shadow-data.js?v=1292b44e"></script>
 <script src="data.js?v=27560e41"></script>
-<script src="fusion-data.js?v=fcecb936"></script>
-<script src="../shared/fusion.js?v=c925bd86"></script>
-<script src="app.js?v=767d8247"></script>
-<script src="../shared/fusion-panel.js?v=3ffd2cc3"></script>
+<script src="fusion-data.js?v=37f84147"></script>
+<script src="../shared/fusion.js?v=65db0182"></script>
+<script src="app.js?v=0893ac95"></script>
+<script src="../shared/fusion-panel.js?v=c97b4ed5"></script>
 </body>
 </html>

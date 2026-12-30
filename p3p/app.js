@@ -24,7 +24,7 @@ const PLACE = {
 const GROUPS = {
   ra: [['story', 'Story'], ['link', 'Social Links'], ['run', 'Tartarus Runs'], ['solo', 'Solo Fights'], ['quest', 'Vision Quest'], ['weapon', 'Weapons'], ['comp', 'Personas'], ['stat', 'Stats'], ['other', 'Everything Else']],
   game: [['story', 'Story'], ['link', 'Social Links'], ['comp', 'Personas'], ['fight', 'Battles and Requests'], ['end', 'Late Game']] };
-const TRACK = { ra: { list: ra, name: 'RetroAchievements' }, game: { list: game, name: 'Steam and PlayStation' } };
+const TRACK = { ra: { list: ra, name: 'RetroAchievements' }, game: { list: game, name: 'PC and Consoles' } };
 const achBy = Object.fromEntries([...ra, ...game].map(x => [x.id, x]));
 const reqBy = Object.fromEntries(req.map(q => [q.n, q]));
 const allBosses = [...boss].sort((a, b) => (+a.k.m.slice(0, 2) + 9) % 12 - (+b.k.m.slice(0, 2) + 9) % 12 || a.k.m.localeCompare(b.k.m));
@@ -60,8 +60,7 @@ function useSide() { days = DATA.days[side]; byKey = Object.fromEntries(days.map
 useSide();
 const firstOpen = () => days[Math.min(days.length - 1, days.findLastIndex(d => S[side].day[d.k]) + 1)].k;
 let cur = firstOpen(), month = cur.slice(0, 2), view = 'calendar', rqFilter = 'all', spoil = read('p3p-spoilers') === '1';
-let track = read('p3p-achievements');
-if (!['ra', 'game', ''].includes(track)) track = Object.keys(S.ra).length ? 'ra' : '';
+let kind = read('p3p-list') === 'game' ? 'game' : 'ra', track = (read('p3p-achievements') === null ? Object.keys(S.ra).length > 0 : read('p3p-achievements') === '1') ? kind : '';
 let group = 'story', raFilter = 'all';
 const shown = new Set();
 let opened = false;
@@ -196,7 +195,7 @@ function drawPanel(focus) {
   const d = byKey[cur], i = days.indexOf(d), wd = dateOf(cur).getDay(), found = raOf(cur), late = dead(d);
   const slot = d.st[0][0];
   $('panel').innerHTML = `
-    <div class="clock">${d.full ? '<img src="ui/moon.webp" alt="" width="512" height="512">' : moon(d)}
+    <div class="clock">${d.full ? '<img src="ui/moon-${side}.webp" alt="" width="900" height="900">' : moon(d)}
       <p class="date"><b>${+cur.slice(0, 2)}/${+cur.slice(2)}</b> ${WK[wd]}</p>
       <p class="when">${d.hol || slotName(slot, d)}</p>
       <p class="next">${d.full ? (cur === '0131' ? 'The Final Night' : 'Full Moon tonight') : d.fm > 0 ? `Full Moon in ${d.fm} ${d.fm === 1 ? 'day' : 'days'}` : 'The story is over'}</p></div>
@@ -210,8 +209,25 @@ function drawPanel(focus) {
   if (focus && innerWidth <= 1250) $('panel').scrollIntoView({ block: 'start' });
 }
 
+function outfit(d, lead) {
+  const off = dateOf(d.k).getDay() === 0 || d.hol, warm = d.k >= '0601' && d.k < '1001';
+  if (d.st.some(z => z[3] === 'inn' || z[3] === 'onsen')) return 'yukata';
+  if (d.k === '0101') return lead === 'f' ? 'kimono' : 'cold';
+  return off ? (d.k >= '0429' && d.k < '1001' ? 'warm' : 'cold') : warm ? 'summer' : 'winter';
+}
+function dress(d) {
+  for (const b of document.querySelectorAll('[data-lead]')) {
+    const src = `ui/${b.dataset.lead}-${outfit(d, b.dataset.lead)}.webp`;
+    if (b.dataset.src === src) continue;
+    b.dataset.src = src;
+    const img = new Image();
+    img.onload = () => { if (b.dataset.src !== src) return; b.querySelector('img').src = src; b.querySelector('i').style.setProperty('--s', `url(${new URL(src, location.href).href.split('#')[0]})`); };
+    img.src = src;
+  }
+}
 function drawBanner() {
   const d = byKey[cur];
+  dress(d);
   $('banner').innerHTML = `<p class="huge">${VIEWS[view]}</p><div class="stats"><p class="by">${view === 'calendar' ? 'By tonight' : `By ${nice(cur)}`}</p>${STATS.map(([n, jp, cap, names], j) => {
     const v = d.s[j], r = cap.filter(c => v >= c).length, set = Array.isArray(names) ? names : names[side];
     return `<div><i lang="ja">${jp}</i><b>${n}</b><span class="bar">${cap.map((c, x) => `<s style="--w:${Math.max(0, Math.min(1, (v - (cap[x - 1] || 0)) / (c - (cap[x - 1] || 0)))) * 100}%"></s>`).join('')}</span><em>${set[r]}</em></div>`;
@@ -360,11 +376,17 @@ $('grid').addEventListener('focusout', hideTip);
 addEventListener('scroll', hideTip, { passive: true });
 
 let whenRaOn = () => {};
-function pickTrack(t) {
-  track = t;
-  root.classList.toggle('no-ra', !t);
-  root.dataset.track = t;
-  for (const r of document.querySelectorAll('[name=track]')) r.checked = r.value === t;
+function pickTrack(on, to = kind) {
+  kind = to; track = on ? to : '';
+  root.classList.toggle('no-ra', !on);
+  root.dataset.track = track;
+  $('raswitch').setAttribute('aria-checked', !!on);
+  for (const r of document.querySelectorAll('[name=track]')) r.checked = r.value === kind;
+}
+function setTrack(on, to) {
+  pickTrack(on, to); write('p3p-achievements', on ? '1' : '0'); write('p3p-list', kind);
+  if (!track && view === 'achievements') location.hash = 'calendar'; else if (view === 'calendar' || view === 'achievements') DRAW[view]();
+  if (track === 'ra') whenRaOn();
 }
 const pressed = () => { for (const t of document.querySelectorAll('[data-tools]')) for (const b of t.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.f === (t.dataset.tools === 'ra' ? raFilter : rqFilter)); };
 
@@ -400,6 +422,7 @@ document.addEventListener('click', e => {
   }
   else if (b.dataset.f) { if (b.closest('[data-tools=ra]')) { raFilter = b.dataset.f; pressed(); drawAch(); } else { rqFilter = b.dataset.f; pressed(); drawRequests(); } }
   else if (b.dataset.group) { group = b.dataset.group; drawAch(); }
+  else if (b.id === 'raswitch') setTrack(!track);
   else if (b.id === 'pprev') move(-1);
   else if (b.id === 'pnext') move(1);
   else if (b.id === 'pdone') finish();
@@ -425,12 +448,7 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('change', e => {
-  if (e.target.name === 'track') {
-    pickTrack(e.target.value); write('p3p-achievements', track);
-    if (!track && view === 'achievements') location.hash = 'calendar'; else if (view === 'calendar' || view === 'achievements') DRAW[view]();
-    if (track === 'ra') whenRaOn();
-    return;
-  }
+  if (e.target.name === 'track') return setTrack(true, e.target.value);
   const { g, key } = e.target.dataset;
   if (!g) return;
   set(g, key, e.target.checked);
@@ -524,5 +542,5 @@ function startSync() {
 
 if (location.search) { write('p3p-side', side); history.replaceState(null, '', location.pathname + location.hash); }
 addEventListener('hashchange', () => { route(); if (opened && innerWidth <= 1250) $('panel').scrollIntoView({ block: 'start' }); else scrollTo(0, 0); opened = false; });
-pressed(); pickTrack(track); drawLeads(); route();
+pressed(); pickTrack(!!track); drawLeads(); route();
 startSync();

@@ -5,8 +5,9 @@
   const SPREAD = { 2: 'Normal Spread', 3: 'Triangle Spread', 4: 'Cross Spread', 5: 'Pentagon Spread', 6: 'Hexagon Spread' };
   const notes = Object.fromEntries(comp.flatMap(([, ps]) => ps.map(p => [p[0], p[2]])));
   const has = n => !!S.per[slug(n)];
+  const shut = n => $('flock').checked && !!notes[n] && !has(n) && !(tab === 'recipes' && n === name);
   const level = () => Math.min(99, Math.max(1, +$('flv').value || 99));
-  const allowed = n => (!$('fmine').checked || has(n)) && P[n].lv <= level();
+  const allowed = n => (!$('fmine').checked || has(n)) && P[n].lv <= level() && !shut(n);
   const pool = () => book.names.filter(allowed);
   const sum = parts => parts.reduce((t, n) => t + P[n].lv, 0);
   let tab = 'recipes', name = '', trail = [], find = '', arcana = '', picks = ['', '', ''], shown = 40, trios = null;
@@ -15,8 +16,10 @@
   const part = n => `<button data-fopen="${esc(n)}" class="${has(n) ? 'has' : ''}">${esc(n)}<small>${P[n].a} ${P[n].lv}</small></button>`;
   const recipe = parts => `<div class="fr ${parts.length % 3 ? '' : 'three'}">${parts.map(part).join('')}</div>`;
 
+  book.lock(shut);
+
   function listHtml() {
-    const q = find.trim().toLowerCase(), list = book.names.filter(n => (!arcana || P[n].a === arcana) && n.toLowerCase().includes(q) && allowed(n));
+    const q = find.trim().toLowerCase(), list = book.names.filter(n => (!arcana || P[n].a === arcana) && n.toLowerCase().includes(q) && P[n].lv <= level() && (!$('fmine').checked || has(n)));
     return `<div class="fl">${list.map(row).join('') || '<p>No Personas match. Raise the level or clear Only Registered.</p>'}</div>`;
   }
   function cardHtml() {
@@ -29,19 +32,26 @@
       <p>${Object.entries(p.rs).map(([k, v]) => `<b>${k}:</b> ${v.join(', ')}`).join('. ') || 'No resistances or weaknesses'}.</p>
       <h4>Skills</h4><div class="fsk">${p.sk.map(([s, l]) => `<span>${esc(s)}${l ? `<small>Lv ${l}</small>` : ''}</span>`).join('')}</div>
       <h4>How to Fuse</h4>
-      ${fixed ? `<p><b>${SPREAD[fixed.length]}</b></p>${recipe(fixed)}` : `
+      ${fixed ? `<p><b>${SPREAD[fixed.length]}</b></p>${recipe(fixed)}` : `${book.extra[name] ? `<p><b>${SPREAD[book.extra[name].length]}</b></p>${recipe(book.extra[name])}` : ''}
         ${pairs.length ? `<p>${pairs.length} ${pairs.length === 1 ? 'pair' : 'pairs'}, lowest levels first. Marked names are registered.</p>${pairs.slice(0, shown).map(recipe).join('')}` : '<p>No pair works with these settings.</p>'}
         ${pairs.length > shown ? '<button class="fact" data-fmore>Show More</button>' : ''}
         <h4>Triangle Spread</h4>
-        ${trios ? (list.length ? `<p>${list.length} ${list.length === 1 ? 'way' : 'ways'}, lowest levels first.</p>${list.slice(0, 60).map(recipe).join('')}` : '<p>No trio works with these settings.</p>') : '<button class="fact" data-ftrio>Show Triangle Spreads</button>'}`}
+        ${trios ? (list.length ? `<p>${list.length} ${list.length === 1 ? 'way' : 'ways'}, lowest levels first. Levels you have gained can change a result, so check your trio under Combine.</p>${list.slice(0, 60).map(recipe).join('')}` : '<p>No trio works with these settings.</p>') : '<button class="fact" data-ftrio>Show Triangle Spreads</button>'}`}
     </div>`;
   }
   function combineHtml() {
     const chosen = picks.filter(n => P[n]), three = chosen.length === 3;
     let out = '';
     if (chosen.length > 1) {
-      const r = new Set(chosen).size < chosen.length ? '' : three ? book.trio(...chosen) : book.pair(...chosen);
-      out = `<div class="fout">${r ? `<b>${esc(r)}</b>${P[r].a}, Level ${P[r].lv}${notes[r] ? `. ${esc(notes[r])}` : ''}<br><button data-fopen="${esc(r)}">Open ${esc(r)}</button>` : '<b>No Result</b>These Personas cannot be fused together.'}</div>`;
+      const same = new Set(chosen).size < chosen.length, make = top => same ? '' : three ? book.trio(...chosen, top) : book.pair(...chosen);
+      const high = [...chosen].sort((x, y) => P[y].lv - P[x].lv)[0], r = make();
+      const turns = three && !same ? chosen.map(n => [n, make(n)]).filter(([n, v]) => v !== r && n !== high) : [];
+      book.lock(() => false);
+      const later = make();
+      book.lock(shut);
+      out = `<div class="fout">${r ? `<b>${esc(r)}</b>${P[r].a}, Level ${P[r].lv}${notes[r] ? `. ${esc(notes[r])}` : ''}<br><button data-fopen="${esc(r)}">Open ${esc(r)}</button>` : '<b>No Result</b>These Personas cannot be fused together.'}</div>
+        ${later && later !== r ? `<p>Once you unlock ${esc(later)}, this makes ${esc(later)} instead. ${esc(notes[later] || '')}${notes[later] ? '.' : ''}</p>` : ''}
+        ${turns.map(([n, v]) => `<p>If ${esc(n)} has the highest level of the three right now, you get ${v ? `<b>${esc(v)}</b>` : 'nothing'} instead.</p>`).join('')}`;
     } else if (chosen.length) {
       const all = pool().filter(n => n !== chosen[0]).map(n => [n, book.pair(chosen[0], n)]).filter(x => x[1]).sort((x, y) => P[x[1]].lv - P[y[1]].lv);
       out = `<h4>What ${esc(chosen[0])} Makes</h4><p>With each Persona on the left, you get the one on the right.</p>${all.map(x => recipe(x)).join('') || '<p>Nothing with these settings.</p>'}`;
@@ -93,6 +103,6 @@
       $('fres').innerHTML = t.querySelector('#fres').innerHTML;
     }
   });
-  $('fmine').addEventListener('change', () => { trios = null; draw(); });
+  for (const id of ['fmine', 'flock']) $(id).addEventListener('change', () => { trios = null; draw(); });
   $('flv').addEventListener('input', () => { $('flv').dataset.set = 1; trios = null; draw(); });
 })();

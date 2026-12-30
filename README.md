@@ -51,7 +51,7 @@ Tick things off as you play. The site remembers your progress in your browser, c
 - All 80 requests and all 20 missing people, with their deadlines
 - Exam and classroom answers, and your three stats for every day
 - Every boss in order, the 13 Vision Quest doors and the hardest fights, hidden until you ask
-- Two achievement lists to choose from: 139 RetroAchievements, or the 36 on Steam and PlayStation
+- Two achievement lists to choose from: 139 RetroAchievements, or the 36 of the PC and console versions
 - Weaknesses of every Shadow, a checklist of all 173 Personas and the same fusion calculator
 
 ## Credits

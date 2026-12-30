@@ -34,7 +34,7 @@ Tick things off as you play. The site remembers your progress in your browser, c
 
 - What to do each day and evening, from April to the true ending
 - Every social link maxed in one playthrough, with the best answers and the romance choices
-- All 50 quests, with the day to take each one and the day to hand it in
+- All 50 quests, with days to take and hand in each one (the two cat quests run on the side)
 - Exam and classroom answers, and Tanaka's offers
 - Every boss in order, with weaknesses and who to bring, hidden until you ask
 - Your five stats for every day, and which day each new rank should come

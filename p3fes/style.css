@@ -563,3 +563,4 @@ table{border-collapse:collapse;width:100%}
 .gain li{display:grid;grid-template-columns:34px 1fr;padding-top:7px;line-height:1.25}
 .gain li b{font:italic 800 17px var(--wide)}
 .gain{margin-top:12px}
+.bossgrid h4 small{flex:none}

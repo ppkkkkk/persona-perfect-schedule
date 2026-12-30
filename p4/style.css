@@ -412,3 +412,9 @@ header nav .low[aria-current]{margin:0;background:var(--ink);font-size:13.5px}he
   .pin{width:20px;height:20px;right:-3px;bottom:-5px}.day:has(.pin) .e{padding-right:14px}
   th,td{padding:7px 9px}#wall img{width:36px;height:36px}.wallkey{gap:6px 12px}
 }
+#tip{box-shadow:0 0 0 3px var(--orange)}
+#tip h3{color:#ffe100}#tip h3+p,#tip p+p{margin-top:5px}#tip p{line-height:1.3}#tip ul+h3{margin-top:9px}
+#tip .foot{display:flex;flex-wrap:wrap;gap:3px 14px;font:700 13px var(--wide);color:#ffc04d}
+.key .dot{width:20px;height:20px;border-radius:50%;background:#8b8b8b;box-shadow:inset 0 0 0 3px var(--ink)}
+.key .dot.hard{box-shadow:inset 0 0 0 3px #fff,0 0 0 2px var(--red)}
+.marg .card{width:48px;font-size:16px}

@@ -239,7 +239,7 @@ function drawAch() {
   $('wall').innerHTML = GROUPS.flatMap(([g]) => of(g)).map(x => `<a href="#achievements" data-jump="${x.id}" class="${x.g === 'miss' ? 'miss' : ''}" aria-label="${esc(x.n)}">${icon(x)}</a>`).join('');
   $('groups').innerHTML = GROUPS.map(([g, n]) => `<button data-group="${g}" aria-pressed="${g === group}">${n} <small>${of(g).filter(x => S.ra[x.id]).length}/${of(g).length}</small></button>`).join('');
   const list = of(group).filter(x => raFilter === 'all' || (raFilter === 'done') === !!S.ra[x.id]);
-  $('ralist').innerHTML = list.map(x => `<li id="r${x.id}" class="${S.ra[x.id] ? 'got' : ''}">${icon(x)}<div><h3>${esc(x.n)}</h3><p><b>${esc(x.d)}</b></p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}<p>${x.k ? `<button data-go="${x.k}">${nice(x.k)}</button> ` : ''}${x.p} points${x.ng ? ', first run only' : ''}</p></div><input type="checkbox" data-g="ra" data-key="${x.id}" aria-label="Unlocked ${esc(x.n)}" ${S.ra[x.id] ? 'checked' : ''}></li>`).join('');
+  $('ralist').innerHTML = list.map(x => `<li id="r${x.id}" class="${S.ra[x.id] ? 'got' : ''}">${icon(x)}<div><h3>${esc(x.n)}</h3><p><b>${esc(x.d)}</b></p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}<p>${x.k ? `<button data-go="${x.k}">${nice(x.k)}</button> ` : ''}${x.p} points${x.ng ? ', new game only' : ''}</p></div><input type="checkbox" data-g="ra" data-key="${x.id}" aria-label="Unlocked ${esc(x.n)}" ${S.ra[x.id] ? 'checked' : ''}></li>`).join('');
   $('ranone').hidden = list.length > 0;
 }
 
@@ -287,16 +287,32 @@ function route() {
   DRAW[v]();
 }
 
-const marked = e => { const c = e.target.closest('.day'); return c && byKey[c.dataset.k].st.some(z => z[2] === 'take') ? c : null; };
+const marked = e => { const c = e.target.closest('.day'); return c && (byKey[c.dataset.k].st.some(z => z[2] === 'take') || raOf(c.dataset.k).length) ? c : null; };
 function showDay(cell) {
+  const k = cell.dataset.k, got = byKey[k].st.filter(z => z[2] === 'take').map(z => qBy[+z[1].slice(1)]), ra = raOf(k);
+  $('tip').innerHTML = `${got.length ? `<h3>New Quests</h3><ul>${got.map(q => `<li><b>${num(q.n)}</b><span>${esc(q.t)}<small>${esc(q.w)}</small></span></li>`).join('')}</ul>` : ''}${ra.length ? `<h3>Achievements</h3><ul>${ra.map(x => `<li><span>${esc(x.n)}<small>${esc(x.d)}</small></span></li>`).join('')}</ul>` : ''}`;
+  placeTip(cell);
+}
+let tipFor = '', touched = false;
+function hideTip() { tipFor = ''; $('tip').hidden = true; }
+function showTip(tile) {
+  const x = achBy[tile.dataset.jump];
+  tipFor = x.id;
+  $('tip').innerHTML = `<h3>${esc(x.n)}</h3><p><b>${esc(x.d)}</b></p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}<p class="foot">${[x.k && nice(x.k), `${x.p} points`, x.g === 'miss' && 'Missable', x.ng && 'New Game Only', S.ra[x.id] && 'Unlocked'].filter(Boolean).map(t => `<span>${t}</span>`).join('')}</p>`;
+  placeTip(tile);
+}
+function placeTip(tile) {
   const t = $('tip');
-  t.innerHTML = `<h3>New Quests</h3><ul>${byKey[cell.dataset.k].st.filter(z => z[2] === 'take').map(z => qBy[+z[1].slice(1)]).map(q => `<li><b>${num(q.n)}</b><span>${esc(q.t)}<small>${esc(q.w)}</small></span></li>`).join('')}</ul>`;
   t.hidden = false;
-  const r = cell.getBoundingClientRect(), w = t.offsetWidth, hh = t.offsetHeight;
+  const r = tile.getBoundingClientRect(), w = t.offsetWidth, hh = t.offsetHeight;
   t.style.left = `${Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
   t.style.top = `${r.bottom + 8 + hh > innerHeight && r.top - 8 - hh > 0 ? r.top - 8 - hh : r.bottom + 8}px`;
 }
-const hideTip = () => { $('tip').hidden = true; };
+document.addEventListener('pointerdown', e => { touched = e.pointerType === 'touch'; if (!e.target.closest('#wall a')) hideTip(); });
+$('wall').addEventListener('pointerover', e => { const a = e.target.closest('a'); if (a && e.pointerType !== 'touch') showTip(a); });
+$('wall').addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hideTip(); });
+$('wall').addEventListener('focusin', e => { const a = e.target.closest('a'); if (a && a.matches(':focus-visible')) showTip(a); });
+$('wall').addEventListener('focusout', hideTip);
 $('grid').addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const c = marked(e); c ? showDay(c) : hideTip(); });
 $('grid').addEventListener('pointerleave', hideTip);
 $('grid').addEventListener('focusin', e => { const c = marked(e); if (c && c.matches(':focus-visible')) showDay(c); });
@@ -312,7 +328,9 @@ function showRa(on) {
 document.addEventListener('click', e => {
   const link = e.target.closest('[data-jump]');
   if (link) {
-    e.preventDefault(); group = achBy[link.dataset.jump].g; raFilter = 'all'; pressed(); drawAch();
+    e.preventDefault();
+    if (touched && tipFor !== link.dataset.jump) return showTip(link);
+    hideTip(); group = achBy[link.dataset.jump].g; raFilter = 'all'; pressed(); drawAch();
     $('r' + link.dataset.jump).scrollIntoView({ block: 'center' });
     return;
   }
@@ -379,7 +397,7 @@ document.addEventListener('keydown', e => {
 });
 const pressed = () => { for (const t of document.querySelectorAll('[data-tools]')) for (const b of t.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.f === (t.dataset.tools === 'ra' ? raFilter : filter)); };
 $('qq').addEventListener('input', drawQuests);
-$('key').innerHTML = [['Magician', 'Social Link'], ['tv', 'TV World', 'red'], ['fog', 'Last Day Before the Fog', 'fogk'], ['quest', 'New Quests', 'em']].map(([g, t, c = '']) => `<li class="${c}">${glyph(g)}${t}</li>`).join('');
+$('key').innerHTML = [['Magician', 'Social Link'], ['tv', 'TV World', 'red'], ['fog', 'Last Day Before the Fog', 'fogk'], ['quest', 'New Quests', 'em']].map(([g, t, c = '']) => `<li class="${c}">${glyph(g)}${t}</li>`).join('') + '<li class="ra-only"><i class="dot hard"></i>Missable Achievement</li><li class="ra-only"><i class="dot"></i>Other Achievement</li>';
 const same = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 const dayIn = text => {
   const m = text.match(/\b(\d{1,2})\/(\d{1,2})\b/), w = text.match(/\b(jan|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})\b/i);

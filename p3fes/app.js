@@ -98,8 +98,8 @@ function drawGrid() {
   const lead = dateOf(list[0].k).getDay();
   $('grid').innerHTML = '<span></span>'.repeat(lead) + list.map(d => {
     const w = dateOf(d.k).getDay(), [n, nc] = cellNight(d);
-    const cls = ['day', w === 0 && 'sun', d.hol && 'hol', 'full' in d && 'full', d.due && 'due', S.day[d.k] && 'past'].filter(Boolean).join(' ');
-    const label = `${WEEK[w]} ${nice(d.k)}${d.link ? ', ' + linkName(d.link) : ''}${n ? ', ' + n : ''}${raOf(d).length ? ', achievement' : ''}`;
+    const cls = ['day', w === 0 && 'sun', d.hol && 'hol', 'full' in d && 'full', d.due && 'due', d.open && 'opens', S.day[d.k] && 'past'].filter(Boolean).join(' ');
+    const label = `${WEEK[w]} ${nice(d.k)}${d.link ? ', ' + linkName(d.link) : ''}${n ? ', ' + n : ''}${raOf(d).length ? ', achievement' : ''}${d.open ? ', new requests' : ''}${d.due ? ', requests expire' : ''}`;
     return `<button class="${cls}" data-k="${d.k}" aria-pressed="${d.k === cur}" aria-label="${esc(label)}">
       <span class="t"><span class="n">${+d.k.slice(2)}</span>${moon(d.m)}</span>
       <span class="l">${cellLink(d)}</span>
@@ -120,6 +120,12 @@ function icon(a) {
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 26);
 const box = (g, key, on, inner, cls = '') => `<label class="step ${cls}"><input type="checkbox" data-g="${g}" data-key="${key}" ${on ? 'checked' : ''}><span>${inner}</span></label>`;
 const badge = (a) => `<div class="badge ${S.ra[a.id] ? 'got' : ''}">${icon(a)}<div><h3>${esc(a.n)}</h3><p><b>${esc(a.d)}</b> ${a.p} points.</p>${a.tip ? `<p>${esc(a.tip)}</p>` : ''}${box('ra', a.id, S.ra[a.id], 'Unlocked')}</div></div>`;
+
+const afterOf = r => r.a.length ? `After handing in ${r.a.map(n => '#' + pad(n)).join(' and ')}` : '';
+function reqLine(n, open) {
+  const r = reqBy[n], extra = open ? [r.due && `Due ${nice(r.due)}`, afterOf(r)].filter(Boolean).join('. ') : '';
+  return `<li><b>#${pad(n)}</b><span>${esc(r.t)}${extra ? `<small>${extra}</small>` : ''}</span></li>`;
+}
 
 function stepHtml(d, z) {
   const [, t, kind] = z;
@@ -148,6 +154,7 @@ function drawPanel(focus) {
     <div class="phead"><h2>${+cur.slice(0, 2)}/${+cur.slice(2)}</h2><p><b>${WEEK[dateOf(cur).getDay()]}</b>${full ? 'Full Moon' : +cur.slice(0, 2) === 3 ? 'Epilogue' : `Full Moon in ${d.fm} ${d.fm === 1 ? 'Day' : 'Days'}`}${d.hol ? `<br>${d.hol}` : ''}</p>${moon(d.m, '#ffc64a', full ? '#00291e' : '#0d4766')}</div>
     <div class="pnav"><button id="pprev" ${i ? '' : 'disabled'}>Previous</button><button id="pdone" aria-pressed="${!!S.day[cur]}">${S.day[cur] ? 'Day Done' : 'Finish This Day'}</button><button id="pnext" ${i < days.length - 1 ? '' : 'disabled'}>Next</button></div>
     ${raOf(d).filter(id => achBy[id].g === 'miss').map(id => badge(achBy[id])).join('')}
+    ${d.open ? `<div class="new"><h3>New Requests</h3><p>Take them from Elizabeth in the Velvet Room.</p><ul>${d.open.map(n => reqLine(n, true)).join('')}</ul></div>` : ''}
     ${slots.map(([s, n, z]) => `<div class="slot ${s}"><h3>${n}</h3>${z.map(x => stepHtml(d, x)).join('')}</div>`).join('')}
     ${plain.length ? `<div class="more"><h3>Achievements Today</h3>${plain.map(a => `<label class="${S.ra[a.id] ? 'got' : ''}">${icon(a)}<span><b>${esc(a.n)}</b><small>${esc(a.d)}${a.tip ? ' ' + esc(a.tip) : ''}</small></span><input type="checkbox" data-g="ra" data-key="${a.id}" ${S.ra[a.id] ? 'checked' : ''}></label>`).join('')}</div>` : ''}
     ${d.s ? `<div class="stats">${GOAL.map(([n, g], j) => {
@@ -192,7 +199,7 @@ function drawReq() {
   const n = req.filter(r => S.req[r.n]).length, q = $('rqq').value.trim().toLowerCase(), f = filters.rq;
   $('rqcount').textContent = `${n} of 98 handed in. Number 55 needs New Game+.`;
   const list = req.filter(r => (f === 'all' || (f === 'done' && S.req[r.n]) || (f === 'open' && !S.req[r.n]) || (f === 'due' && r.due)) && `${pad(r.n)} ${r.t} ${r.h}`.toLowerCase().includes(q));
-  $('rqlist').innerHTML = list.map(r => `<li class="${S.req[r.n] ? 'got' : ''}"><input type="checkbox" data-g="req" data-key="${r.n}" aria-label="Handed in number ${r.n}" ${S.req[r.n] ? 'checked' : ''}><span class="no">${pad(r.n)}</span><div><b>${esc(r.t)}</b><p>${esc(r.h)}</p><p><button data-go="${r.k}">${nice(r.k)}</button>${r.due ? `<span class="due">Due ${nice(r.due)}</span>` : ''}</p></div></li>`).join('');
+  $('rqlist').innerHTML = list.map(r => `<li class="${S.req[r.n] ? 'got' : ''}"><input type="checkbox" data-g="req" data-key="${r.n}" aria-label="Handed in number ${r.n}" ${S.req[r.n] ? 'checked' : ''}><span class="no">${pad(r.n)}</span><div><b>${esc(r.t)}</b><p>${esc(r.h)}</p><p><button data-go="${r.k}">Do on ${nice(r.k)}</button><button class="from" data-go="${r.o}" title="${afterOf(r)}">Opens ${nice(r.o)}</button>${r.due ? `<span class="due">Due ${nice(r.due)}</span>` : ''}</p></div></li>`).join('');
   $('rqnone').hidden = list.length > 0;
 }
 
@@ -338,6 +345,16 @@ function showTip(tile) {
   const a = achBy[tile.dataset.jump], t = $('tip');
   tipFor = tile.dataset.jump;
   t.innerHTML = `<h3>${esc(a.n)}</h3><p><b>${esc(a.d)}</b></p>${a.tip ? `<p>${esc(a.tip)}</p>` : ''}<p class="foot">${[a.day && nice(a.day), `${a.p} points`, a.g === 'miss' && 'Missable', a.ng && 'New Game Only', S.ra[a.id] && 'Unlocked'].filter(Boolean).map(x => `<span>${x}</span>`).join('')}</p>`;
+  placeTip(tile);
+}
+function showDay(cell) {
+  const d = byKey[cell.dataset.k], t = $('tip');
+  tipFor = cell.dataset.k;
+  t.innerHTML = `${d.open ? `<h3 class="open">New Requests</h3><ul>${d.open.map(n => reqLine(n, true)).join('')}</ul>` : ''}${d.due ? `<h3 class="last">Last Day to Hand In</h3><ul>${d.due.map(n => reqLine(n)).join('')}</ul>` : ''}`;
+  placeTip(cell);
+}
+function placeTip(tile) {
+  const t = $('tip');
   t.hidden = false;
   const r = tile.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight, room = document.documentElement.clientWidth;
   t.style.left = `${Math.max(8, Math.min(room - w - 8, r.left + r.width / 2 - w / 2))}px`;
@@ -346,6 +363,11 @@ function showTip(tile) {
 document.addEventListener('pointerdown', e => { touched = e.pointerType === 'touch'; if (!e.target.closest('#wall a')) hideTip(); });
 $('wall').addEventListener('pointerover', e => { const a = e.target.closest('a'); if (a && e.pointerType !== 'touch') showTip(a); });
 $('wall').addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hideTip(); });
+const marked = e => { const c = e.target.closest('.day'); return c && (byKey[c.dataset.k].open || byKey[c.dataset.k].due) ? c : null; };
+$('grid').addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const c = marked(e); c ? showDay(c) : hideTip(); });
+$('grid').addEventListener('pointerleave', hideTip);
+$('grid').addEventListener('focusin', e => { const c = marked(e); if (c && c.matches(':focus-visible')) showDay(c); });
+$('grid').addEventListener('focusout', hideTip);
 $('wall').addEventListener('focusin', e => { const a = e.target.closest('a'); if (a && a.matches(':focus-visible')) showTip(a); });
 $('wall').addEventListener('focusout', hideTip);
 addEventListener('scroll', hideTip, { passive: true });
@@ -354,7 +376,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { hideTip(); if (!$('
 document.addEventListener('click', e => {
   const b = e.target.closest('button,a');
   if (!b) return;
-  if (b.dataset.k) go(b.dataset.k);
+  if (b.dataset.k) { hideTip(); go(b.dataset.k); }
   else if (b.dataset.go) go(b.dataset.go);
   else if (b.dataset.m) { month = b.dataset.m; drawGrid(); }
   else if (b.dataset.jump) {

@@ -28,7 +28,8 @@ body::before{content:"";position:fixed;z-index:-2;border-radius:50%;background:v
 body::after{content:attr(data-side);position:fixed;z-index:-1;right:-.13em;top:50%;writing-mode:vertical-rl;transform:translateY(-50%);font:900 min(24vh,190px)/.8 var(--wide);font-stretch:125%;text-transform:uppercase;letter-spacing:-.05em;color:var(--cyan);white-space:nowrap;pointer-events:none}
 
 header{position:fixed;inset:0 auto 0 0;width:var(--side);overflow-y:auto;scrollbar-width:none;background:linear-gradient(90deg,var(--peach) var(--bar),transparent 0);z-index:3;padding:20px 0}
-h1{padding:0 10px 0 calc(var(--bar) + 14px);font-size:17px;line-height:1.15;margin-bottom:22px;color:var(--navy)}
+h1{padding:0 14px 0 calc(var(--bar) + 14px);font-size:15px;line-height:1.15;margin-bottom:22px;color:var(--navy);letter-spacing:-.03em}
+h1 img{display:block;width:100%;height:auto;margin-bottom:9px;filter:none}
 .home{display:block;margin:-12px 0 20px calc(var(--bar) + 14px);font-weight:700}
 .velvet .home{color:var(--cellpale)}
 header nav{display:grid}
@@ -243,7 +244,7 @@ table{border-collapse:collapse;width:100%}
 .velvet::before{border-radius:0;inset:0;width:auto;height:auto;box-shadow:none;background:radial-gradient(ellipse at 60% 110%,#3a1550,transparent 60%),repeating-linear-gradient(62deg,transparent 0 58px,#2f2a63 58px 60px),repeating-linear-gradient(-62deg,transparent 0 58px,#2f2a63 58px 60px),var(--indigo)}
 .velvet::after{color:#2c2570}
 .velvet header{background:linear-gradient(90deg,var(--cell) var(--bar),transparent 0)}
-.velvet h1{color:var(--cellpale)}
+.velvet h1{color:var(--indigo);background:var(--cell);margin-top:-20px;padding-block:20px 14px;margin-right:12px}
 .velvet header nav a{color:var(--cellpale);text-shadow:none}
 .velvet header nav a::before{background:var(--indigo)}
 .velvet header nav a:hover{color:#fff}
@@ -299,8 +300,8 @@ table{border-collapse:collapse;width:100%}
   body::before{width:300vw;height:300vw;left:-215vw;top:-40vw}
   header{position:relative;inset:auto;width:auto;padding:10px 0 0;background:var(--peach);overflow:visible}
   .velvet header{background:var(--cell)}
-  h1{padding:0 14px;margin-bottom:8px;font-size:14px;font-stretch:105%}.velvet h1{color:var(--indigo)}
-  .home{position:absolute;right:14px;top:9px;margin:0}.velvet .home{color:var(--indigo)}
+  h1,.velvet h1{padding:0 14px;margin:0 0 6px;font-size:14px;font-stretch:105%;display:flex;align-items:center;gap:12px}h1 img{width:92px;margin:0}
+  .home{position:absolute;right:14px;top:19px;margin:0}.velvet .home{color:var(--indigo)}
   header nav{display:flex;overflow-x:auto;scrollbar-width:none}
   header nav a,.velvet header nav a{flex:none;padding:0 14px;min-height:44px;font-size:14px;color:var(--navy);text-shadow:none}
   header nav a::before{content:none}

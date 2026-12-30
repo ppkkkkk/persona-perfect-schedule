@@ -21,7 +21,8 @@ li a{background:linear-gradient(90deg,#ffbf60 clamp(10px,3.6vw,54px),#0e8bec 0)}
 li a:hover{background:linear-gradient(90deg,#ffbf60 clamp(10px,3.6vw,54px),#2a9bf5 0)}
 li a:focus-visible{outline:4px solid #ffbf60;outline-offset:-4px}
 .fes{--b:#0e8bec;--c:#03293f;}
-.fes h2{font-stretch:125%;font-size:clamp(34px,6.6vw,104px);letter-spacing:-.05em;color:#fff}
+.fes img{display:block;width:clamp(210px,34vw,520px);height:auto}
+footer{padding:14px clamp(18px,5vw,72px);font-size:14px;color:#03293f}
 .go{background:#03293f;color:#ffbf60;padding:14px 22px;font-weight:800;border-radius:0 9px 9px 0}
 .p3p{--b:#f59ac1;--c:#4a0f2f}.p3p h2{font-stretch:125%}
 .p4{--b:#ffe21f;--c:#1d1a00}.p4 h2{font-stretch:100%}
@@ -33,13 +34,14 @@ li a:focus-visible{outline:4px solid #ffbf60;outline-offset:-4px}
 <body>
 <h1>Persona perfect schedules</h1>
 <ul>
-  <li class="fes"><a href="p3fes/index.html"><h2>Persona 3 FES</h2><span class="go" id="fes">Open the calendar</span></a></li>
+  <li class="fes"><a href="p3fes/index.html"><h2><img src="p3fes/logo.png" alt="Persona 3 FES" width="1200" height="510"></h2><span class="go" id="fes">Open the calendar</span></a></li>
   <li class="p3p"><h2>Persona 3 Portable</h2><span>Planned, female route</span></li>
   <li class="p4"><h2>Persona 4</h2><span>Planned</span></li>
   <li class="p4g"><h2>Persona 4 Golden</h2><span>Planned</span></li>
   <li class="p5"><h2>Persona 5</h2><span>Planned</span></li>
   <li class="p5r"><h2>Persona 5 Royal</h2><span>Planned</span></li>
 </ul>
+<footer>A fan project. Persona and its logos belong to Atlus.</footer>
 <script>
 try {
   const n = Object.keys(JSON.parse(localStorage.getItem('p3fes-schedule')).day).length;

@@ -90,7 +90,9 @@ function drawGrid() {
 }
 
 const box = (g, key, on, inner, cls = '') => `<label class="step ${cls}"><input type="checkbox" data-g="${g}" data-key="${key}" ${on ? 'checked' : ''}><span>${inner}</span></label>`;
-const chip = a => `<span class="arc">${glyph(a)}${a}</span>`;
+const ARCANA = ['Fool', 'Magician', 'Priestess', 'Empress', 'Emperor', 'Hierophant', 'Lovers', 'Chariot', 'Justice', 'Hermit', 'Fortune', 'Strength', 'Hanged Man', 'Death', 'Temperance', 'Devil', 'Tower', 'Star', 'Moon', 'Sun', 'Judgement'];
+const tarot = a => `<i class="tarot" style="--n:${ARCANA.indexOf(a)}"></i>`;
+const chip = a => `${tarot(a)}<span class="arc">${a}</span>`;
 const rankName = r => r === 'ST' ? 'Spend Time' : r === 10 ? 'Max' : `Rank ${r}`;
 function linkHtml(d, l) {
   const id = `${d.k}-${slug(l.a)}${l.r}`, own = l.r !== 1 && l.r !== 10 && !l.m;
@@ -175,10 +177,9 @@ function finish() {
 
 function drawLinks() {
   $('lknote').textContent = 'Pick a rank to open its day.';
-  const order = ['Fool', 'Magician', 'Priestess', 'Empress', 'Emperor', 'Hierophant', 'Lovers', 'Chariot', 'Justice', 'Hermit', 'Fortune', 'Strength', 'Hanged Man', 'Death', 'Temperance', 'Devil', 'Tower', 'Star', 'Moon', 'Sun', 'Judgement'];
-  $('slinks').innerHTML = order.map(a => {
+  $('slinks').innerHTML = ARCANA.map(a => {
     const at = links[a], keys = Object.keys(at).map(Number), got = keys.filter(r => S.day[at[r]]).length ? Math.max(...keys.filter(r => S.day[at[r]])) : 0;
-    return `<li class="${got === 10 ? 'max' : ''}"><span class="card">${glyph(a)}</span><div class="sl"><p class="rk">${got === 10 ? '<b>Max</b>' : `Rank <b>${got}</b>`}</p><span class="ar">${a}</span></div>
+    return `<li class="${got === 10 ? 'max' : ''}">${tarot(a)}<div class="sl"><p class="rk">${got === 10 ? '<b>Max</b>' : `Rank <b>${got}</b>`}</p><span class="ar">${a}</span></div>
       <div class="nm"><h3>${who[a]}</h3><p>${where[a]}.</p></div>
       <div class="pill">${Array.from({ length: 10 }, (_, i) => i + 1).map(r => at[r] ? `<button data-go="${at[r]}" class="${S.day[at[r]] ? 'got' : ''}" aria-label="${a} ${r === 10 ? 'max' : 'rank ' + r}, ${nice(at[r])}"><i></i><span>${nice(at[r])}</span></button>` : '<span class="skip"><i></i></span>').join('')}</div></li>`;
   }).join('');
@@ -205,7 +206,7 @@ const inBook = ps => ps.filter(p => S.per[slug(p[0])]).length;
 function drawBook() {
   const all = comp.flatMap(c => c[1]);
   $('pcount').textContent = `${inBook(all)} of ${all.length} registered.`;
-  $('book').innerHTML = comp.map(([a, ps]) => `<div class="${inBook(ps) === ps.length ? 'all' : ''}"><h3>${glyph(a)}${a}<span>${inBook(ps)}/${ps.length}</span></h3>${ps.map(([n, lv, note]) => `<label><input type="checkbox" data-g="per" data-key="${slug(n)}" ${S.per[slug(n)] ? 'checked' : ''}><span><b>${esc(n)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span><em>${lv}</em><button data-fuse="${esc(n)}" aria-label="Fuse ${esc(n)}">Fuse</button></label>`).join('')}</div>`).join('');
+  $('book').innerHTML = comp.map(([a, ps]) => `<div class="${inBook(ps) === ps.length ? 'all' : ''}"><h3>${tarot(a)}${a}<span>${inBook(ps)}/${ps.length}</span></h3>${ps.map(([n, lv, note]) => `<label><input type="checkbox" data-g="per" data-key="${slug(n)}" ${S.per[slug(n)] ? 'checked' : ''}><span><b>${esc(n)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span><em>${lv}</em><button data-fuse="${esc(n)}" aria-label="Fuse ${esc(n)}">Fuse</button></label>`).join('')}</div>`).join('');
 }
 
 function drawExams() {

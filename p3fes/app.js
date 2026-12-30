@@ -19,17 +19,18 @@ const pad = n => String(n).padStart(3, '0');
 const yen = n => '¥' + n.toLocaleString('en-US');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const EMPTY = { day: {}, step: {}, ra: {}, req: {}, boss: {}, per: {} };
+const EMPTY = { day: {}, step: {}, ra: {}, req: {}, boss: {}, per: {}, art: {} };
 let S = structuredClone(EMPTY);
 const clean = o => {
   const s = structuredClone(EMPTY);
-  for (const g in s) for (const k in (o && typeof o[g] === 'object' && o[g]) || {}) if (o[g][k]) s[g][k] = 1;
+  for (const g in s) for (const k in (o && typeof o[g] === 'object' && o[g]) || {}) if (o[g][k]) s[g][k] = g === 'art' ? String(o[g][k]).replace(/\D/g, '') : 1;
   return s;
 };
 try { S = clean(JSON.parse(localStorage.getItem('p3fes-schedule'))); } catch (e) {}
+const save = () => { try { localStorage.setItem('p3fes-schedule', JSON.stringify(S)); } catch (e) {} };
 const set = (group, key, on) => {
   if (on) S[group][key] = 1; else delete S[group][key];
-  try { localStorage.setItem('p3fes-schedule', JSON.stringify(S)); } catch (e) {}
+  save();
 };
 
 const firstOpen = () => days[Math.min(days.length - 1, days.findLastIndex(d => S.day[d.k]) + 1)].k;
@@ -91,15 +92,22 @@ function drawGrid() {
       <span class="t"><span class="n">${+d.k.slice(2)}</span>${moon(d.m)}</span>
       <span class="l">${cellLink(d)}</span>
       <span class="e ${nc}">${esc(n)}</span>
-      ${d.ra ? `<span class="b">${d.ra.some(i => achBy[i].g !== 'miss') ? '<i></i>' : ''}${d.ra.filter(i => achBy[i].g === 'miss').slice(0, 2).map(i => `<span class="${S.ra[i] ? 'got' : ''}"><img src="icons/${achBy[i].ico}.png" alt=""></span>`).join('')}</span>` : ''}
+      ${d.ra ? `<span class="b">${d.ra.some(i => achBy[i].g !== 'miss') ? '<i></i>' : ''}${d.ra.filter(i => achBy[i].g === 'miss').slice(0, 2).map(i => `<span class="${S.ra[i] ? 'got' : ''}">${icon(achBy[i])}</span>`).join('')}</span>` : ''}
     </button>`;
   }).join('');
 }
 
-const icon = a => a.ico ? `<img src="icons/${a.ico}.png" alt="" width="64" height="64">` : `<i class="tile g-${a.g}" aria-hidden="true">${a.t}</i>`;
+const ART = 'https://media.retroachievements.org/Badge/';
+const colour = new Set(ach.filter(a => !a.grey).map(a => String(a.ico))), grey = new Set(ach.filter(a => a.grey).map(a => String(a.ico)));
+function icon(a) {
+  const id = String(S.art[a.id] || a.ico), on = S.ra[a.id];
+  if (colour.has(id)) return `<img src="icons/${id}.png" alt="" width="64" height="64">`;
+  const own = grey.has(id) ? `icons/${id}.png` : `icons/${a.ico}.png`;
+  return `<img class="own" src="${on ? `${ART}${id}.png` : grey.has(id) ? own : `${ART}${id}_lock.png`}" data-own="${own}" alt="" width="64" height="64">`;
+}
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 26);
 const box = (g, key, on, inner, cls = '') => `<label class="step ${cls}"><input type="checkbox" data-g="${g}" data-key="${key}" ${on ? 'checked' : ''}><span>${inner}</span></label>`;
-const badge = (a) => `<div class="badge ${S.ra[a.id] ? 'got' : ''}"><img src="icons/${a.ico}.png" alt=""><div><h3>${esc(a.n)}</h3><p><b>${esc(a.d)}</b> ${a.p} points.</p>${a.tip ? `<p>${esc(a.tip)}</p>` : ''}${box('ra', a.id, S.ra[a.id], 'Unlocked')}</div></div>`;
+const badge = (a) => `<div class="badge ${S.ra[a.id] ? 'got' : ''}">${icon(a)}<div><h3>${esc(a.n)}</h3><p><b>${esc(a.d)}</b> ${a.p} points.</p>${a.tip ? `<p>${esc(a.tip)}</p>` : ''}${box('ra', a.id, S.ra[a.id], 'Unlocked')}</div></div>`;
 
 function stepHtml(d, z) {
   const [, t, kind] = z;
@@ -197,10 +205,11 @@ function drawBook() {
   $('pcount').textContent = `${inBook(all)} of ${all.length} registered.`;
   $('book').innerHTML = comp.map(([a, ps]) => `<div class="${inBook(ps) === ps.length ? 'all' : ''}"><h3 class="arc"><i>${num[a]}</i>${a}<span>${inBook(ps)}/${ps.length}</span></h3>${ps.map(([n, lv, note]) => `<label><input type="checkbox" data-g="per" data-key="${slug(n)}" ${S.per[slug(n)] ? 'checked' : ''}><span><b>${esc(n)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span><em>${lv}</em></label>`).join('')}</div>`).join('');
 }
-function register() {
+function register(key) {
   const mark = (name, on) => set('ra', ach.find(a => a.n === name).id, on);
-  for (const [a, ps] of comp) mark(`The ${a} Arcana`, inBook(ps) === ps.length);
-  mark('The Sea of Souls', comp.every(([, ps]) => inBook(ps) === ps.length));
+  const [a, ps] = comp.find(c => c[1].some(p => slug(p[0]) === key));
+  mark(`The ${a} Arcana`, inBook(ps) === ps.length);
+  mark('The Sea of Souls', comp.every(c => inBook(c[1]) === c[1].length));
 }
 
 function drawExams() {
@@ -216,8 +225,9 @@ function drawExams() {
 }
 
 const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, achievements: drawAch, requests: drawReq, links: drawLinks, compendium: drawBook, exams: drawExams, rules: () => {} };
+let view = 'calendar';
 function route() {
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'calendar';
+  const v = view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'calendar';
   for (const x of VIEWS) $('v-' + x).hidden = x !== v;
   for (const a of document.querySelectorAll('header nav a')) a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   const tab = document.querySelector('header nav [aria-current]');
@@ -255,7 +265,7 @@ document.addEventListener('click', e => {
       const o = JSON.parse($('code').value);
       if (!o || typeof o.day !== 'object') throw 0;
       S = clean(o);
-      try { localStorage.setItem('p3fes-schedule', JSON.stringify(S)); } catch (e2) {}
+      save();
       cur = firstOpen(); month = cur.slice(0, 2);
       $('codemsg').textContent = `Progress loaded. Your next day is ${nice(cur)}.`;
     } catch (err) { $('codemsg').textContent = 'That code is not valid. Paste the whole thing.'; }
@@ -265,17 +275,95 @@ document.addEventListener('change', e => {
   const { g, key } = e.target.dataset;
   if (!g) return;
   set(g, key, e.target.checked);
-  if (!$('v-calendar').hidden) { if (g === 'ra') { drawGrid(); e.target.closest('.badge,.more label').classList.toggle('got', e.target.checked); } }
+  if (!$('v-calendar').hidden) { if (g === 'ra') { drawGrid(); const row = e.target.closest('.badge,.more label'); row.classList.toggle('got', e.target.checked); row.querySelector('img').outerHTML = icon(achBy[key]); } }
   else if (g === 'ra') drawAch();
   else if (g === 'req') drawReq();
-  else if (g === 'per') { register(); drawBook(); document.querySelector(`[data-key="${key}"]`).focus(); }
+  else if (g === 'per') { register(key); drawBook(); document.querySelector(`[data-key="${key}"]`).focus(); }
 });
 document.addEventListener('keydown', e => {
   if ($('v-calendar').hidden || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.key === 'ArrowLeft') move(-1);
   if (e.key === 'ArrowRight') move(1);
 });
+document.addEventListener('error', e => {
+  const i = e.target;
+  if (i.dataset && i.dataset.own && i.getAttribute('src') !== i.dataset.own) i.src = i.dataset.own;
+}, true);
+
+const same = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const dayIn = text => {
+  const m = text.match(/\b(\d{1,2})\/(\d{1,2})\b/), w = text.match(/\b(jan|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})\b/i);
+  const mm = m ? m[1].padStart(2, '0') : w && Object.keys(SHORT).find(k => SHORT[k].toLowerCase() === w[1].toLowerCase());
+  const k = mm && mm + (m || w)[2].padStart(2, '0');
+  return byKey[k] ? k : '';
+};
+function startSync() {
+  const GAME = 2657, form = $('rasync');
+  let timer = 0, turn = 0, busy = false;
+  const say = (t, bad) => { $('ramsg').textContent = t; $('ramsg').classList.toggle('bad', !!bad); };
+  const show = () => {
+    const a = RA.account;
+    $('raform').hidden = !!a; $('raon').hidden = !a;
+    if (a) $('raname').textContent = a.user;
+  };
+  function take(list) {
+    let fresh = 0, on = 0, hard = 0;
+    for (const u of list) {
+      const a = ach.find(x => same(x.n) === same(u.title));
+      if (!a) continue;
+      if (/^\d+$/.test(u.badge)) { if (u.badge === String(a.ico)) delete S.art[a.id]; else S.art[a.id] = u.badge; }
+      if (!u.on) continue;
+      on++; if (u.hard) hard++;
+      if (!S.ra[a.id]) { S.ra[a.id] = 1; fresh++; }
+      const book = comp.find(([n]) => a.n === `The ${n} Arcana`);
+      for (const [n] of book ? book[1] : a.n === 'The Sea of Souls' ? comp.flatMap(x => x[1]) : []) S.per[slug(n)] = 1;
+    }
+    save();
+    return { fresh, on, hard };
+  }
+  async function sync(who = RA.account, quiet) {
+    if (busy || !who) return;
+    const mine = ++turn;
+    busy = true;
+    if (!quiet) say('Checking RetroAchievements.');
+    try {
+      const list = await RA.unlocks(GAME, who);
+      if (mine !== turn) return;
+      if (who !== RA.account) { RA.connect(who.user, who.key); $('rakey').value = ''; }
+      const { fresh, on, hard } = take(list);
+      show();
+      DRAW[view]();
+      say(`${on} unlocked on RetroAchievements, ${hard} in hardcore. ${fresh ? `${fresh} new here.` : 'Nothing new.'}`);
+      const text = await RA.playing(GAME).catch(() => '');
+      if (mine !== turn) return;
+      const k = dayIn(text);
+      $('ranow').hidden = !text;
+      $('ranow').innerHTML = text ? `${esc(text)}${k ? ` <button type="button" data-go="${k}">Open ${nice(k)}</button>` : ''}` : '';
+      if (k && $('ralive').checked && k !== cur) { cur = k; month = k.slice(0, 2); if (view === 'calendar') DRAW.calendar(); }
+    } catch (e) { if (mine === turn) say(e.message, true); }
+    finally { if (mine === turn) busy = false; }
+  }
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const user = $('rauser').value.trim(), key = $('rakey').value.trim();
+    if (!user || !key) return say('Fill in both your username and your key.', true);
+    sync({ user, key });
+  });
+  $('rago').addEventListener('click', () => sync());
+  $('raoff').addEventListener('click', () => {
+    turn++; busy = false; RA.forget(); $('ralive').checked = false; clearInterval(timer); $('ranow').hidden = true; show(); say('Disconnected. Your ticks stay.');
+  });
+  $('ralive').addEventListener('change', e => {
+    clearInterval(timer);
+    if (e.target.checked) { sync(); timer = setInterval(() => { if (!document.hidden) sync(RA.account, true); }, 60000); }
+  });
+  form.hidden = false;
+  show();
+  if (RA.account) sync(RA.account, true);
+}
+
 $('rqq').addEventListener('input', drawReq);
 addEventListener('hashchange', route);
 pressed();
 route();
+if (typeof RA !== 'undefined') startSync();

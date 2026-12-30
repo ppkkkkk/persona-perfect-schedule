@@ -49,6 +49,23 @@
 
   <section id="v-achievements" hidden>
     <div class="head"><h2>Achievements</h2><p id="racount"></p></div>
+    <form class="sync" id="rasync" hidden>
+      <h3>RetroAchievements</h3>
+      <div id="raform">
+        <p>Connect your account to tick everything you have already unlocked. You find the key under Applications, API Access in your <a href="https://retroachievements.org/settings" target="_blank" rel="noopener">RetroAchievements settings</a>. It stays in this browser and is only sent to RetroAchievements.</p>
+        <label>Username<input id="rauser" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label>Web API key<input id="rakey" type="password" autocomplete="off"></label>
+        <button type="submit">Connect</button>
+      </div>
+      <div id="raon" hidden>
+        <p><b id="raname"></b></p>
+        <button type="button" id="rago">Sync now</button>
+        <label class="live"><input type="checkbox" id="ralive"><span>Follow my game, checking every minute</span></label>
+        <button type="button" id="raoff">Disconnect</button>
+      </div>
+      <p id="ranow" hidden></p>
+      <p id="ramsg" role="status"></p>
+    </form>
     <nav id="wall" aria-label="All achievements"></nav>
     <div class="tools groups" id="groups"></div>
     <div class="tools" data-tools="ra">
@@ -140,6 +157,7 @@
   <p>Built on the work of <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52512">penguin_knight</a> (social link route), <a href="https://docs.google.com/spreadsheets/d/1OIICOoAA4KmMxfJl5JoEFZg4EwJK3CFlvOyZVp4HCOA">toburr</a> (stat route), <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/61235">neoXsaga</a>, <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/82817">TidalsNotes</a>, <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52870">QueenMeshi</a> and <a href="https://docs.google.com/spreadsheets/d/1hJ-OVoIww5t4XXUdAEBe2djuX74NGs36nQk_7cgyhis">Ark Tolei</a>.</p>
   <p>Achievement set and badges by Jenettebaghead on <a href="https://retroachievements.org/game/2657">RetroAchievements</a>. Persona 3 FES belongs to Atlus.</p>
 </footer>
+<script src="../shared/retroachievements.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

@@ -164,11 +164,27 @@ input[type=checkbox]:checked{background:var(--peach);box-shadow:inset 0 0 0 2px 
 .tile.g-answer,.tile.g-plus{background:#5c0d0a;box-shadow:inset 0 0 0 3px #c9443d;color:#ffe1dc}
 .got .tile,.tile.got{background:var(--peach);color:var(--navy);box-shadow:inset 0 0 0 3px #fff}
 img{filter:grayscale(1) contrast(.55)}
-.got img{filter:none}
+.got img,img.own{filter:none}
 .tools{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 14px}
 .tools input{flex:1 1 220px;min-height:44px;border:3px solid var(--navy);border-radius:5px;background:#dff2ff;padding:0 14px;font-size:17px}
 .groups button{display:flex;align-items:center;gap:9px}
 .groups small{font:italic 700 13px var(--wide)}
+.sync{background:var(--navy);color:#dff2ff;border-radius:7px;padding:14px 18px 16px;margin-bottom:14px}
+.sync h3{font-size:19px;letter-spacing:-.03em;color:var(--peach)}
+.sync p{margin:6px 0 0;max-width:80ch}
+.sync>div{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.sync #raform p{flex:1 0 100%;max-width:none}
+.sync #raon{align-items:center;margin-top:8px}.sync #raon p{margin:0;font-size:20px}
+.sync label{font-weight:700;flex:0 1 240px}
+.sync label input:not([type=checkbox]){display:block;width:100%;min-height:44px;margin-top:3px;padding:0 12px;border:3px solid var(--sky);border-radius:5px;background:#dff2ff;color:var(--navy);font-size:17px}
+.sync .live{display:flex;gap:10px;flex:none;cursor:pointer}
+.sync .live input{border-color:var(--sky)}
+.sync button{background:var(--peach);color:var(--navy)}
+.sync button:hover{background:#ffd595}
+.sync #raoff{background:#0d4766;color:#fff}
+#ranow button{min-height:34px;margin-left:8px}
+#ramsg{font-weight:700}#ramsg:empty{display:none}
+#ramsg.bad{background:var(--red);color:#fff;padding:5px 12px;border-radius:4px;width:fit-content}
 #wall{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
 #wall a{display:block;text-decoration:none;border-radius:4px}
 #wall a:hover{outline:3px solid #fff}

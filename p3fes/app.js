@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const { days, ach, req, boss, who, where, night, tv, comp, num } = DATA;
+const { days, ach, req, boss, who, where, night, tv, comp, num, answer } = DATA;
 const byKey = Object.fromEntries(days.map(d => [d.k, d]));
 const achBy = Object.fromEntries(ach.map(a => [a.id, a]));
 const reqBy = Object.fromEntries(req.map(r => [r.n, r]));
@@ -10,7 +10,7 @@ const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 const SLOTS = [['school', 'School'], ['day', 'Daytime'], ['eve', 'Evening'], ['dark', 'Dark Hour'], ['late', 'Late Night']];
 const GOAL = [['Academics', 260], ['Charm', 80], ['Courage', 80]];
 const ABBR = { Hierophant: 'Hiero', Temperance: 'Temp', 'Hanged Man': 'Hanged', Priestess: 'Priest', Magician: 'Mag', Strength: 'Str', Chariot: 'Char', Hermit: 'Herm', Emperor: 'Emp', Empress: 'Empr' };
-const VIEWS = ['calendar', 'achievements', 'requests', 'links', 'compendium', 'exams', 'rules', 'save'];
+const VIEWS = ['calendar', 'achievements', 'requests', 'links', 'compendium', 'answer', 'exams', 'rules', 'save'];
 const GROUPS = [['miss', 'Missable'], ['story', 'Story and Bosses'], ['link', 'Social Links'], ['comp', 'Compendium'], ['weapon', 'Weapons'], ['other', 'Requests and Extras'], ['plus', 'New Game+'], ['answer', 'The Answer']];
 
 const dateOf = k => new Date(+k.slice(0, 2) < 4 ? 2010 : 2009, +k.slice(0, 2) - 1, +k.slice(2));
@@ -19,7 +19,7 @@ const pad = n => String(n).padStart(3, '0');
 const yen = n => '¥' + n.toLocaleString('en-US');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const EMPTY = { day: {}, step: {}, ra: {}, req: {}, boss: {}, per: {}, art: {} };
+const EMPTY = { day: {}, step: {}, ra: {}, req: {}, boss: {}, per: {}, art: {}, ans: {} };
 let S = structuredClone(EMPTY);
 const clean = o => {
   const s = structuredClone(EMPTY);
@@ -145,6 +145,20 @@ function stepHtml(d, z) {
   return box('step', id, S.step[id], esc(t), kind);
 }
 
+let spoil = false;
+try { spoil = localStorage.getItem('p3fes-spoilers') === '1'; } catch (e) {}
+const spoilSwitch = () => `<button class="switch" data-spoil role="switch" aria-checked="${spoil}"><i></i>Boss Spoilers</button>`;
+const hits = (name, list, cls) => list ? `<p class="hits"><b>${name}</b>${list.map(x => `<i class="${cls}">${x}</i>`).join('')}</p>` : '';
+const bossCard = ([, n, f, b]) => `<div class="foe"><h4>${esc(n)}${f ? `<small>${f}</small>` : ''}</h4>
+  ${b.w || b.x ? hits('Weak To', b.w, 'weak') + hits('Avoid', b.x, 'bad') : b.f ? '' : '<p>No weakness.</p>'}
+  <p><b>Bring:</b> ${esc(b.p)}.</p><p>${esc(b.t)}</p>
+  ${b.f ? `<table><thead><tr><th>Form</th><th>Avoid</th></tr></thead><tbody>${b.f.map(([form, x]) => `<tr><td>${form}</td><td>${x}</td></tr>`).join('')}</tbody></table>` : ''}</div>`;
+function bossSlot(d) {
+  const next = days[days.indexOf(d) + 1], eve = d.st.some(z => z[2] === 'prep');
+  const list = boss.filter(b => b[0] === d.k || eve && next && b[0] === next.k);
+  return list.length ? `<div class="foes"><div class="fhead"><h3>${eve ? 'Tomorrow’s Bosses' : 'Bosses'}</h3>${spoilSwitch()}</div>${spoil ? list.map(bossCard).join('') : '<p>Turn this on for weaknesses, who to bring and how to win.</p>'}</div>` : '';
+}
+
 function drawPanel(focus) {
   const d = byKey[cur], i = days.indexOf(d), full = 'full' in d;
   const slots = SLOTS.map(([s, n]) => [s, n, steps(d).filter(z => z[0] === s)]).filter(x => x[2].length);
@@ -156,6 +170,8 @@ function drawPanel(focus) {
     ${raOf(d).filter(id => achBy[id].g === 'miss').map(id => badge(achBy[id])).join('')}
     ${d.open ? `<div class="new"><h3>New Requests</h3><p>Take them from Elizabeth in the Velvet Room.</p><ul>${d.open.map(n => reqLine(n, true)).join('')}</ul></div>` : ''}
     ${slots.map(([s, n, z]) => `<div class="slot ${s}"><h3>${n}</h3>${z.map(x => stepHtml(d, x)).join('')}</div>`).join('')}
+    ${bossSlot(d)}
+    ${i === days.length - 1 ? '<div class="more"><h3>The Answer</h3><p>The story goes on for Aigis on March 31.</p><button data-view="answer">Open The Answer</button></div>' : ''}
     ${plain.length ? `<div class="more"><h3>Achievements Today</h3>${plain.map(a => `<label class="${S.ra[a.id] ? 'got' : ''}">${icon(a)}<span><b>${esc(a.n)}</b><small>${esc(a.d)}${a.tip ? ' ' + esc(a.tip) : ''}</small></span><input type="checkbox" data-g="ra" data-key="${a.id}" ${S.ra[a.id] ? 'checked' : ''}></label>`).join('')}</div>` : ''}
     ${d.s ? `<div class="stats">${GOAL.map(([n, g], j) => {
       const v = d.s[j];
@@ -263,7 +279,7 @@ async function openCard(file) {
     if (file.size > 70e6) throw Error('That file is too big for a memory card.');
     const all = PS2.saves(await file.arrayBuffer(), file.name).map(P3Save.read).filter(Boolean);
     found = all.filter(v => !v.answer);
-    if (!found.length) throw Error(all.length ? 'That card only has saves from The Answer. The calendar covers The Journey.' : 'No Persona 3 FES save was found in that file.');
+    if (!found.length) throw Error(all.length ? 'Saves from The Answer cannot be read yet, but you can tick its steps in The Answer tab.' : 'No Persona 3 FES save was found in that file.');
     $('cardmsg').textContent = found.length === 1 ? 'Found one save.' : `Found ${found.length} saves. Pick the one you are playing.`;
   } catch (e) { $('cardmsg').textContent = e instanceof RangeError ? 'That file could not be read. Choose a PS2 memory card.' : e.message; }
   drawSave();
@@ -280,6 +296,28 @@ function useSave(v) {
   go(placeOf(v.k));
 }
 
+function stopHtml(door, x, i) {
+  const key = slug(door + (x.f || i)), a = withRa && x.a && achBy[x.a], hide = x.s && !spoil;
+  return `<li class="stop ${S.ans[key] ? 'got' : ''}"><span class="fno">${x.f}</span><div>
+    ${box('ans', key, S.ans[key], hide ? 'Story Boss' : esc(x.n))}
+    ${hide ? '<p>Turn on Boss Spoilers to see who it is.</p>' : `${x.p && !spoil ? '' : `<p>${esc(x.t)}</p>`}
+    ${spoil && x.p ? `<p class="bring">${x.lv ? `<b>Around Level</b> ${x.lv} ` : ''}<b>Bring</b> ${esc(x.p)}</p>` : ''}
+    ${spoil && x.e ? `<table class="ene"><thead><tr><th>Shadow</th><th>HP</th><th>Weak To</th><th>Avoid</th></tr></thead><tbody>${x.e.map(e => `<tr><th>${esc(e.n)}${e.q > 1 ? ` ×${e.q}` : ''}</th><td>${e.hp.toLocaleString('en-US')}</td><td>${(e.w || []).map(w => `<i class="weak">${w}</i>`).join('') || 'Nothing'}</td><td>${(e.x || []).map(w => `<i class="bad">${w}</i>`).join('') || 'Nothing'}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${x.g ? `<p><b>Reward:</b> ${esc(x.g)}.</p>` : ''}
+    ${a ? `<label class="anach ${S.ra[a.id] ? 'got' : ''}">${icon(a)}<span><b>${esc(a.n)}</b><small>${a.p} points</small></span><input type="checkbox" data-g="ra" data-key="${a.id}" aria-label="Unlocked ${esc(a.n)}" ${S.ra[a.id] ? 'checked' : ''}></label>` : ''}`}
+  </div></li>`;
+}
+function drawAnswer() {
+  const all = answer.flatMap(([d, , st]) => st.map((x, i) => slug(d + (x.f || i))));
+  const got = ach.filter(a => a.g === 'answer' && S.ra[a.id]).length;
+  $('ancount').textContent = `${all.filter(k => S.ans[k]).length} of ${all.length} steps done${withRa ? `, ${got} of 24 achievements` : ''}.`;
+  document.querySelector('.anbar [data-spoil]').setAttribute('aria-checked', spoil);
+  $('doors').innerHTML = answer.map(([d, sub, st]) => {
+    const n = st.filter((x, i) => S.ans[slug(d + (x.f || i))]).length;
+    return `<section class="door ${n === st.length ? 'all' : ''}"><h3>${d}<small>${sub}</small><em>${n}/${st.length}</em></h3><ul>${st.map((x, i) => stopHtml(d, x, i)).join('')}</ul></section>`;
+  }).join('');
+}
+
 function drawExams() {
   const T = [['May', '05', '0525', '80 Academics (rank 3) by May 17.'], ['July', '07', '0724', '155 Academics by July 13.'], ['October', '10', '1019', 'Max Academics by October 12.'], ['December', '12', '1221', 'Max Academics.']];
   $('terms').innerHTML = T.map(([n, m, res, goal]) => `<div><h3>${n}</h3><p class="goal">${goal} Results on ${nice(res)}.</p><dl>${days.filter(d => d.exam && d.k.startsWith(m)).flatMap(d => d.st.filter(z => z[2] === 'exam' && / exam: /.test(z[1])).map(z => {
@@ -292,7 +330,7 @@ function drawExams() {
   })).join('');
 }
 
-const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, achievements: drawAch, requests: drawReq, links: drawLinks, compendium: drawBook, exams: drawExams, rules: () => {}, save: drawSave };
+const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, achievements: drawAch, requests: drawReq, links: drawLinks, compendium: drawBook, answer: drawAnswer, exams: drawExams, rules: () => {}, save: drawSave };
 let view = 'calendar', whenRaOn = () => {};
 function showRa(on) {
   withRa = on;
@@ -309,7 +347,7 @@ function route() {
   const tab = document.querySelector('header nav [aria-current]');
   tab.parentNode.scrollLeft = tab.offsetLeft - 60;
   document.body.className = v === 'links' || v === 'compendium' ? 'velvet' : '';
-  document.body.dataset.side = v === 'calendar' ? MONTHS.find(m => m[0] === month)[1] : '';
+  document.body.dataset.side = v === 'calendar' ? MONTHS.find(m => m[0] === month)[1] : v === 'answer' ? 'March 31' : '';
   DRAW[v]();
 }
 const pressed = () => {
@@ -360,6 +398,15 @@ document.addEventListener('click', e => {
     e.preventDefault();
     if (touched && tipFor !== b.dataset.jump) return showTip(b);
     hideTip(); filters.ra = 'all'; group = achBy[b.dataset.jump].g; pressed(); drawAch(); $('a' + b.dataset.jump).scrollIntoView({ block: 'center' }); }
+  else if ('spoil' in b.dataset) {
+    spoil = !spoil;
+    try { localStorage.setItem('p3fes-spoilers', spoil ? '1' : '0'); } catch (e2) {}
+    const top = b.getBoundingClientRect().top, pane = $('panel').scrollTop;
+    if (view === 'answer') drawAnswer(); else { drawPanel(); $('panel').scrollTop = pane; }
+    const again = document.querySelector(`#v-${view} [data-spoil]`);
+    again.focus({ preventScroll: true });
+    if (view === 'answer') scrollBy(0, again.getBoundingClientRect().top - top);
+  }
   else if (b.dataset.group) { group = b.dataset.group; drawAch(); }
   else if (b.dataset.use) useSave(found[b.dataset.use]);
   else if (b.id === 'pick') $('cardfile').click();
@@ -397,6 +444,7 @@ document.addEventListener('change', e => {
   if (!g) return;
   set(g, key, e.target.checked);
   if (!$('v-calendar').hidden) { if (g === 'ra') { drawGrid(); const row = e.target.closest('.badge,.more label'); row.classList.toggle('got', e.target.checked); row.querySelector('img').outerHTML = icon(achBy[key]); } }
+  else if (view === 'answer') { drawAnswer(); document.querySelector(`#doors [data-key="${key}"]`).focus({ preventScroll: true }); }
   else if (g === 'ra') drawAch();
   else if (g === 'req') drawReq();
   else if (g === 'per') { register(key); drawBook(); document.querySelector(`[data-key="${key}"]`).focus(); }

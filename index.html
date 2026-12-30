@@ -11,17 +11,45 @@
 *{box-sizing:border-box}
 :root{--pad:clamp(18px,4vw,72px)}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#fff;font:600 17px/1.35 Archivo,"Arial Black",sans-serif;overflow-x:clip}
-h1{margin:0;padding:20px var(--pad);font-size:clamp(20px,2.4vw,30px);line-height:1.1;font-weight:800;color:#03293f}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 28px;padding:10px var(--pad)}
+.jump{display:flex;flex-wrap:wrap;gap:6px}
+.jump a{display:block;line-height:0;transition:transform .12s}
+.jump img{width:48px;height:48px}
+.jump a:hover{transform:translateY(-4px)}
+.jump a:focus-visible{outline:3px solid #03293f;outline-offset:2px}
+.game:target{outline:6px solid #03293f;outline-offset:-6px}
+@media(prefers-reduced-motion:reduce){.jump a{transition:none}}
+h1{margin:0;font-size:clamp(20px,2.4vw,30px);line-height:1.1;font-weight:800;color:#03293f}
 main{flex:1;display:grid;grid-template-rows:2fr 1fr 1.5fr 1.2fr 1fr}
 .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .game{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;min-height:92px;padding:20px var(--pad);background:var(--b);color:var(--c);text-decoration:none}
 h2{margin:0;font-weight:850;line-height:1;font-size:clamp(23px,2.9vw,50px);letter-spacing:-.03em}
 h2 img{display:block;height:auto}
-.fes{--b:linear-gradient(90deg,#ffbf60 clamp(10px,2.4vw,44px),#0e8bec 0);--c:#03293f}
-.fes:hover{--b:linear-gradient(90deg,#ffbf60 clamp(10px,2.4vw,44px),#2a9bf5 0)}
-.fes:focus-visible{outline:4px solid #ffbf60;outline-offset:-4px}
-.fes img{width:clamp(210px,24vw,440px)}
-.go{background:#03293f;color:#ffbf60;padding:14px 22px;font-weight:800;border-radius:0 9px 9px 0}
+.fes{container-type:inline-size;position:relative;isolation:isolate;overflow:hidden;display:block;padding:0;min-height:320px;--sky:#0e8bec;--night:#03293f;--bar:#ffbf60;--edge:#46d7f8;--ink:#03293f;--halo:#8fd0ff;--on:#03293f;--ontext:#dff2ff;background:var(--night);color:#fff}
+.fes:has(.room:is(:hover,:focus-visible)){--sky:#241d5c;--night:#120d38;--bar:#6ebbd7;--edge:#3d2f86;--ink:#afe7fe;--halo:transparent;--on:#edc6ff;--ontext:#1a1442}
+.cmd{position:relative;display:flex;align-items:center;gap:28px}
+.cmd::before{content:"";position:absolute;z-index:-1;right:-76px;top:calc(50% - 470px);width:1500px;height:1500px;border-radius:50%;background:var(--sky)}
+.fes::after{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:58px;background:var(--bar)}
+.fes .month{--m:clamp(84px,15cqw,140px);position:absolute;z-index:-2;right:-.1em;top:-.05em;writing-mode:vertical-rl;font-size:var(--m);font-weight:900;font-stretch:125%;line-height:.8;letter-spacing:-.05em;text-transform:uppercase;color:var(--edge);white-space:nowrap}
+.fesin{--m:clamp(84px,15cqw,140px);display:flex;align-items:center;justify-content:space-between;min-height:inherit;height:100%;padding:22px calc(var(--m)*.7 + 20px) 22px 0}
+.logo{position:relative;display:block;margin-left:78px}
+.logo img{width:clamp(200px,28cqw,330px);height:auto;display:block}
+.logo::before{content:"";position:absolute;z-index:-1;inset:-12px -12px -12px -20px;border-radius:0 9px 9px 0}
+.fes:has(.room:is(:hover,:focus-visible)) .logo::before{background:#6ebbd7}
+.menu{display:grid}
+.menu a{position:relative;display:flex;align-items:center;min-height:48px;padding:0 20px 0 44px;color:var(--ink);text-decoration:none;font-size:clamp(16px,2.35cqw,23px);font-weight:850;font-stretch:125%;letter-spacing:-.045em;line-height:1;text-transform:uppercase;white-space:nowrap;text-shadow:0 0 5px var(--halo),0 0 5px var(--halo);border-radius:0 9px 9px 0}
+.menu a::before{content:"";position:absolute;left:14px;width:18px;height:14px;background:var(--ink)}
+.menu:not(:has(:hover,:focus-visible)) a:first-child,.menu a:is(:hover,:focus-visible){background:var(--on);color:var(--ontext);text-shadow:none;outline:0}
+.menu:not(:has(:hover,:focus-visible)) a:first-child::before,.menu a:is(:hover,:focus-visible)::before{background:var(--bar)}
+.menu a.room:is(:hover,:focus-visible){background:linear-gradient(90deg,#edc6ff,#fff);box-shadow:0 0 12px 2px #9a5fd0}
+.menu a.room:is(:hover,:focus-visible)::before{background:#1a1442}
+.logo:focus-visible{outline:4px solid #ffbf60;outline-offset:6px}
+.today{text-align:right;line-height:1.15}
+.today svg{width:clamp(40px,6cqw,60px);height:auto;display:block;margin:0 0 6px auto}
+.today b{display:block;font-style:italic;font-weight:850;font-stretch:125%;font-size:clamp(44px,6.9cqw,68px);letter-spacing:-.07em;line-height:.9}
+.today span{display:block;margin-top:8px;font-weight:750;font-size:15px;color:#cfeaff}
+@container(max-width:860px){.today{display:none}}
+@container(max-width:620px){.fesin{padding-right:0}.cmd{flex-direction:column;align-items:start;gap:16px}.cmd::before{right:-34px;top:calc(50% - 620px)}.logo img{width:196px}.menu{margin-left:58px}.menu a{min-height:46px}}
 .p3r{--b:#1236c4;--c:#7fe9ff}.p3r h2{font-stretch:75%;font-size:clamp(28px,3.8vw,66px);color:#fff}
 .p3p{--b:#f59ac1;--c:#4a0f2f}.p3p h2{font-stretch:125%}
 .p4{--b:#ffe21f;--c:#1d1a00}.p4 img{width:auto;height:clamp(110px,11vw,170px)}
@@ -34,17 +62,35 @@ footer{padding:14px var(--pad);font-size:14px;color:#03293f}
 </style>
 </head>
 <body>
-<h1>Persona Perfect Schedules</h1>
+<header>
+  <h1>Persona Perfect Schedules</h1>
+  <nav class="jump" aria-label="Games">
+    <a href="p3fes/index.html" title="Persona 3 FES"><img src="logos/p3f-icon.png" alt="Persona 3 FES" width="132" height="132"></a>
+    <a href="#p4" title="Persona 4 (Planned)"><img src="logos/p4-icon.png" alt="Persona 4, planned" width="132" height="132"></a>
+  </nav>
+</header>
 <main>
   <div class="row">
-    <a class="game fes" href="p3fes/index.html"><h2><img src="p3fes/logo.png" alt="Persona 3 FES" width="1200" height="510"></h2><span class="go" id="fes">Open the Calendar</span></a>
+    <div class="game fes">
+      <div class="month" id="month" aria-hidden="true">April</div>
+      <div class="fesin">
+        <div class="cmd"><h2><a class="logo" href="p3fes/index.html"><img src="p3fes/logo.png" alt="Persona 3 FES" width="1200" height="510"></a></h2>
+        <nav class="menu" aria-label="Persona 3 FES">
+          <a href="p3fes/index.html#calendar">Calendar</a>
+          <a href="p3fes/index.html#links" class="room">Social Links</a>
+          <a href="p3fes/index.html#compendium" class="room">Compendium</a>
+          <a href="p3fes/index.html#answer">The Answer</a>
+        </nav></div>
+        <div class="today" id="today"></div>
+      </div>
+    </div>
     <div class="game p3r"><h2>Persona 3 Reload</h2><span>Planned</span></div>
   </div>
   <div class="row">
     <div class="game p3p"><h2>Persona 3 Portable</h2><span>Planned (FeMC Route)</span></div>
   </div>
   <div class="row">
-    <div class="game p4"><h2><img src="logos/p4.png" alt="Persona 4" width="600" height="535"></h2><span>Planned</span></div>
+    <div class="game p4" id="p4"><h2><img src="logos/p4.png" alt="Persona 4" width="600" height="535"></h2><span>Planned</span></div>
     <div class="game p4g"><h2>Persona 4 Golden</h2><span>Planned</span></div>
   </div>
   <div class="row">
@@ -57,10 +103,20 @@ footer{padding:14px var(--pad);font-size:14px;color:#03293f}
 </main>
 <footer>A fan project. Persona, Metaphor and their logos belong to Atlus.</footer>
 <script>
-try {
-  const n = Object.keys(JSON.parse(localStorage.getItem('p3fes-schedule')).day).length;
-  if (n) document.getElementById('fes').textContent = `Continue, ${n} of 303 Days Done`;
-} catch (e) {}
+const MOONS = ['0509', '0608', '0707', '0806', '0905', '1004', '1103', '1202', '1231', '0131'];
+const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const at = k => new Date(+k.slice(0, 2) < 4 ? 2010 : 2009, +k.slice(0, 2) - 1, +k.slice(2));
+let done = [];
+try { done = Object.keys(JSON.parse(localStorage.getItem('p3fes-schedule')).day).filter(k => /^\d{4}$/.test(k)).sort((a, b) => at(a) - at(b)); } catch (e) {}
+const day = done.length ? at(done.at(-1)) : at('0406');
+day.setDate(day.getDate() + 1);
+const over = day > at('0131');
+if (over) day.setTime(at('0305').getTime());
+const left = over ? 0 : Math.round((at(MOONS.find(k => at(k) >= day)) - day) / 864e5);
+const turn = left / 29.5, r = 27, wide = Math.abs(r * Math.cos(turn * 2 * Math.PI)), gibbous = turn < .25 || turn > .75;
+document.getElementById('month').textContent = NAMES[day.getMonth()];
+document.getElementById('today').innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="${r}" fill="#0d4766"/>${left ? `<path fill="#ffc64a" d="M30 3A27 27 0 0 ${turn < .5 ? 1 : 0} 30 57A${wide} 27 0 0 ${(turn < .5) === gibbous ? 1 : 0} 30 3"/>` : `<circle cx="30" cy="30" r="${r}" fill="#ffc64a"/>`}</svg><b>${day.getMonth() + 1}/${day.getDate()}</b><span>${WEEK[day.getDay()]}</span><span>${over ? 'Epilogue' : left ? `Full Moon in ${left} ${left === 1 ? 'Day' : 'Days'}` : 'Full Moon'}</span>${done.length ? `<span>${done.length} of 303 Days Done</span>` : ''}`;
 </script>
 </body>
 </html>

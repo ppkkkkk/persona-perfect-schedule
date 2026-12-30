@@ -5,7 +5,7 @@
 <title>Persona 3 FES Perfect Schedule</title>
 <meta name="description" content="A day-by-day calendar for Persona 3 FES: every social link maxed, 98 requests, first place in all four exams, and all 170 RetroAchievements placed on their days.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=e1e131ab">
+<link rel="stylesheet" href="style.css?v=12ae9494">
 </head>
 <body data-side="April">
 <header>
@@ -17,6 +17,7 @@
     <a href="#requests">Requests</a>
     <a href="#links">Social Links</a>
     <a href="#compendium">Compendium</a>
+    <a href="#answer">The Answer</a>
     <a href="#exams">Exams</a>
     <a href="#rules">Rules</a>
     <a href="#save">Save Data</a>
@@ -31,7 +32,7 @@
         <h2 id="mname"></h2>
         <button id="mnext" aria-label="Next month">›</button>
         <button id="resume">Go to My Day</button>
-        <button id="raswitch" role="switch" aria-checked="false"><i></i>Achievements</button>
+        <button id="raswitch" class="switch" role="switch" aria-checked="false"><i></i>Achievements</button>
       </div>
       <div class="strip" id="months"></div>
       <div class="week" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
@@ -107,6 +108,18 @@
     <div class="head"><h2>Compendium</h2><p id="pcount"></p></div>
     <p class="lead">Register each Persona once. The level is the lowest you need to fuse it. Pick Fuse to see its recipes.</p>
     <div class="book" id="book"></div>
+  </section>
+
+  <section id="v-answer" hidden>
+    <div class="head"><h2>The Answer</h2><p id="ancount"></p></div>
+    <div class="anbar"><ul class="anrules">
+      <li>It is March 31, and the day never ends. The doors below take the place of the calendar.</li>
+      <li>There are no Social Links, requests or Compendium. A Persona you fuse away is gone.</li>
+      <li>Light and Dark never work on the bosses at the marked floors.</li>
+      <li>The Fusion panel covers The Journey. Pairs work the same here, but some skills differ and there are no spreads of four or more.</li>
+      <li>Vending machines upstairs in the dorm sell drinks that restore 5 SP each.</li>
+    </ul><button class="switch" data-spoil role="switch"><i></i>Boss Spoilers</button></div>
+    <div id="doors"></div>
   </section>
 
   <section id="v-save" hidden>
@@ -185,16 +198,16 @@
 </aside>
 
 <footer>
-  <p>Built on the work of <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52512">penguin_knight</a> (social link route), <a href="https://docs.google.com/spreadsheets/d/1OIICOoAA4KmMxfJl5JoEFZg4EwJK3CFlvOyZVp4HCOA">toburr</a> (stat route), <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/61235">neoXsaga</a>, <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/82817">TidalsNotes</a>, <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52870">QueenMeshi</a> and <a href="https://docs.google.com/spreadsheets/d/1hJ-OVoIww5t4XXUdAEBe2djuX74NGs36nQk_7cgyhis">Ark Tolei</a>.</p>
+  <p>Built on the work of <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52512">penguin_knight</a> (social link route), <a href="https://docs.google.com/spreadsheets/d/1OIICOoAA4KmMxfJl5JoEFZg4EwJK3CFlvOyZVp4HCOA">toburr</a> (stat route), <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/61235">neoXsaga</a>, <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/82817">TidalsNotes</a>, <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52870">QueenMeshi</a>, <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/53747">_Ultimate_Sora_</a> (The Answer) and <a href="https://docs.google.com/spreadsheets/d/1hJ-OVoIww5t4XXUdAEBe2djuX74NGs36nQk_7cgyhis">Ark Tolei</a>.</p>
   <p>Fusion rules and data by <a href="https://github.com/aqiu384/megaten-fusion-tool">aqiu384</a>. Achievement set and badges by Jenettebaghead on <a href="https://retroachievements.org/game/2657">RetroAchievements</a>. This is a fan project. Persona 3 FES and its logo belong to Atlus.</p>
 </footer>
 <script src="../shared/ps2card.js?v=da59f828"></script>
 <script src="../shared/retroachievements.js?v=ef4dd5b7"></script>
-<script src="data.js?v=0f587ec8"></script>
+<script src="data.js?v=bf65cd87"></script>
 <script src="fusion-data.js?v=8c11f41d"></script>
 <script src="../shared/fusion.js?v=c925bd86"></script>
 <script src="save.js?v=563ed3fe"></script>
-<script src="app.js?v=cdc215ac"></script>
+<script src="app.js?v=99e7c7b0"></script>
 <script src="fusion.js?v=1c780b20"></script>
 </body>
 </html>

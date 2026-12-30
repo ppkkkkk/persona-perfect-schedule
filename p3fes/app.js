@@ -158,6 +158,27 @@ function figure(name, d) {
     return `<img src="../shared/cast3/${key}-${x}.webp" alt="" width="${w}" height="${h}" style="--x:${hx};--t:${top}" >`;
   }).join('')}</i>`;
 }
+const ICON = { class: 'school', exam: 'exam', call: 'phone', tv: 'tv', req: 'quest', walk: 'ride', free: 'clear', prep: 'job', due: 'quest', story: 'book', flag: 'Expression', night: 'Moon', tar: 'dungeon', boss: 'Strike' };
+const RAISES = { Academics: 'Knowledge', Charm: 'Understanding', Courage: 'Courage' };
+function wording(t, kind) {
+  const ask = /^(\w+) (question|exam): (.+?)\.(?: (Charm \+2)\.)?$/.exec(t);
+  if (ask) return [`Answer “${ask[3]}”`, ask[2] === 'exam' ? `${ask[1]} exam.` : `${ask[4]}. ${ask[1]}.`];
+  if (kind === 'walk') { const more = t.split('. ').slice(1).join('. '); return ['Walk Koromaru', more]; }
+  if (kind === 'night' || kind === 'free' && t.startsWith('Free evening')) { const i = t.indexOf('. '); return [t.slice(0, i), t.slice(i + 2)]; }
+  const gain = /^(.*?)\. ((?:Academics|Charm|Courage) \+\d.*)$/.exec(t);
+  return gain ? [gain[1], gain[2]] : [t, ''];
+}
+function iconOf(t, kind) {
+  if (/^Study/.test(t)) return 'study';
+  if (/^Sleep/.test(t)) return 'Moon';
+  if (/^Film festival|film/.test(t)) return 'movie';
+  if (/shrine/i.test(t) && kind === 'do') return 'shrine';
+  if (kind === 'night') return /Tower/.test(t) ? 'Tower' : 'Devil';
+  if (/^Free evening/.test(t)) return 'dungeon';
+  const stat = /(Academics|Charm|Courage) \+\d/.exec(t);
+  if (stat && kind !== 'class') return RAISES[stat[1]];
+  return ICON[kind] || 'quest';
+}
 function stepHtml(d, z) {
   const [, t, kind] = z;
   if (kind === 'note') return `<p class="note">${esc(t)}</p>`;
@@ -172,10 +193,11 @@ function stepHtml(d, z) {
   }
   if (t.startsWith('@req')) {
     const r = reqBy[+t.slice(4)];
-    return box('req', r.n, S.req[r.n], `<b>#${pad(r.n)} ${esc(r.t)}</b><span class="sub">${esc(r.h)}${r.due ? ` Due ${nice(r.due)}.` : ''}</span>`);
+    return box('req', r.n, S.req[r.n], `${glyph('quest')}<b>#${pad(r.n)} ${esc(r.t)}</b><span class="sub">${esc(r.h)}${r.due ? ` Due ${nice(r.due)}.` : ''}</span>`);
   }
   const fig = kind === 'night' || kind === 'flag' && !(z[0] === 'day' && d.link) && !(z[0] === 'eve' && d.st.some(x => x[2] === 'night')) ? figure(t.replace(/\(.*?\)/g, '').split('.')[0], d) : '';
-  return fig ? `<div class="talk">${fig}${box('step', id, S.step[id], esc(t), kind)}</div>` : box('step', id, S.step[id], esc(t), kind);
+  const [main, sub] = wording(t, kind), body = `${glyph(iconOf(t, kind))}${esc(main)}${sub ? `<span class="sub">${esc(sub)}</span>` : ''}`;
+  return fig ? `<div class="talk">${fig}${box('step', id, S.step[id], body, kind)}</div>` : box('step', id, S.step[id], body, kind);
 }
 
 let spoil = false;
@@ -190,7 +212,8 @@ const bossInfo = b => `${b.w || b.x ? hits('Weak To', b.w, 'weak') + hits('Avoid
   ${bring(b.p)}<p>${esc(b.t)}</p>
   ${b.f ? `<table><thead><tr><th>Form</th><th>Avoid</th></tr></thead><tbody>${b.f.map(([form, x]) => `<tr><td>${form}</td><td>${/^(Slash|Strike|Pierce|Fire|Ice|Elec|Wind|Light|Dark)$/.test(x) ? `<i class="bad">${type(x)}${x}</i>` : x}</td></tr>`).join('')}</tbody></table>` : ''}`;
 const bossGoal = b => !withRa ? '' : ach.filter(a => a.g === 'miss' && a.day === b[0] && new RegExp('^Defeat (the )?([\\w ]+ and )?' + b[1].split(/,| and /)[0] + 's?\\b').test(a.d) || a.d.includes('defeat Strength and Fortune') && /Strength|Fortune/.test(b[1])).map(a => `<p class="goal"><b>For ${esc(a.n)}:</b> ${esc(a.d)}</p>`).join('');
-const bossCard = b => `<div class="foe"><h4>${esc(b[1])}${b[2] ? `<small>${b[2]}</small>` : ''}</h4>${bossGoal(b)}${open(bossKey(b)) ? bossInfo(b[3]) : reveal(bossKey(b))}</div>`;
+const bossTag = b => `<p class="tag">Level ${b[3].lv}<span>${b[3].hp}</span></p>`;
+const bossCard = b => `<div class="foe"><h4>${esc(b[1])}${b[2] ? `<small>${b[2]}</small>` : ''}</h4>${bossTag(b)}${bossGoal(b)}${open(bossKey(b)) ? bossInfo(b[3]) : reveal(bossKey(b))}</div>`;
 function bossSlot(d) {
   const next = days[days.indexOf(d) + 1], eve = d.st.some(z => z[2] === 'prep');
   const list = boss.filter(b => b[0] === d.k || eve && next && b[0] === next.k);
@@ -207,7 +230,7 @@ function drawBosses() {
     const list = boss.filter(b => b[0].startsWith(m) && near(b[0]));
     return list.length ? `<h3>${name}</h3><div class="bossgrid">${list.map(b => `<div ${b[2] ? `data-in="${blockAt(parseInt(b[2]))}"` : ''} class="foes ${withRa && S.boss[slug(b[1])] ? 'got' : ''}"><h4>${esc(b[1])}<small>${b[2] || (b[0] === '1122' ? '' : byKey[b[0]].full ? 'Full Moon' : '')}</small></h4>
       <p class="when"><button data-go="${b[0]}">${nice(b[0])}</button>${withRa ? `<label><input type="checkbox" data-g="boss" data-key="${slug(b[1])}" ${S.boss[slug(b[1])] ? 'checked' : ''}>Analyzed</label>` : ''}</p>
-      ${bossGoal(b)}${open(bossKey(b)) ? bossInfo(b[3]) : reveal(bossKey(b))}</div>`).join('')}</div>` : '';
+      ${bossTag(b)}${bossGoal(b)}${open(bossKey(b)) ? bossInfo(b[3]) : reveal(bossKey(b))}</div>`).join('')}</div>` : '';
   }).join('');
 }
 

@@ -2,14 +2,14 @@
 
 A website with day-by-day calendars for getting everything done in the Persona games and Metaphor: ReFantazio.
 
-**[Open the site](https://ppkkkkk.github.io/persona-perfect-schedule/)**
+**[Open the site](https://ppkkkkk.github.io/persona-perfect-schedules/)**
 
 | Game | Status |
 | --- | --- |
-| [Persona 3 FES](https://ppkkkkk.github.io/persona-perfect-schedule/p3fes/) | Ready |
+| [Persona 3 FES](https://ppkkkkk.github.io/persona-perfect-schedules/p3fes/) | Ready |
 | Persona 3 Reload | Planned |
 | Persona 3 Portable (FeMC Route) | Planned |
-| [Persona 4](https://ppkkkkk.github.io/persona-perfect-schedule/p4/) | Ready |
+| [Persona 4](https://ppkkkkk.github.io/persona-perfect-schedules/p4/) | Ready |
 | Persona 4 Golden | Planned |
 | Persona 5 | Planned |
 | Persona 5 Royal | Planned |

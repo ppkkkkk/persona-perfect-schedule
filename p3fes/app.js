@@ -156,7 +156,8 @@ const bossKey = b => 'b' + b[0] + slug(b[1]);
 const bossInfo = b => `${b.w || b.x ? hits('Weak To', b.w, 'weak') + hits('Avoid', b.x, 'bad') : b.f ? '' : '<p>No weakness.</p>'}
   <p><b>Bring:</b> ${esc(b.p)}.</p><p>${esc(b.t)}</p>
   ${b.f ? `<table><thead><tr><th>Form</th><th>Avoid</th></tr></thead><tbody>${b.f.map(([form, x]) => `<tr><td>${form}</td><td>${x}</td></tr>`).join('')}</tbody></table>` : ''}`;
-const bossCard = b => `<div class="foe"><h4>${esc(b[1])}${b[2] ? `<small>${b[2]}</small>` : ''}</h4>${open(bossKey(b)) ? bossInfo(b[3]) : reveal(bossKey(b))}</div>`;
+const bossGoal = b => !withRa ? '' : ach.filter(a => a.g === 'miss' && a.day === b[0] && new RegExp('^Defeat (the )?([\\w ]+ and )?' + b[1].split(/,| and /)[0] + 's?\\b').test(a.d) || a.d.includes('defeat Strength and Fortune') && /Strength|Fortune/.test(b[1])).map(a => `<p class="goal"><b>For ${esc(a.n)}:</b> ${esc(a.d)}</p>`).join('');
+const bossCard = b => `<div class="foe"><h4>${esc(b[1])}${b[2] ? `<small>${b[2]}</small>` : ''}</h4>${bossGoal(b)}${open(bossKey(b)) ? bossInfo(b[3]) : reveal(bossKey(b))}</div>`;
 function bossSlot(d) {
   const next = days[days.indexOf(d) + 1], eve = d.st.some(z => z[2] === 'prep');
   const list = boss.filter(b => b[0] === d.k || eve && next && b[0] === next.k);
@@ -170,7 +171,7 @@ function drawBosses() {
     const list = boss.filter(b => b[0].startsWith(m));
     return list.length ? `<h3>${name}</h3><div class="bossgrid">${list.map(b => `<div class="foes ${withRa && S.boss[slug(b[1])] ? 'got' : ''}"><h4>${esc(b[1])}<small>${b[2] || (b[0] === '1122' ? '' : byKey[b[0]].full ? 'Full Moon' : '')}</small></h4>
       <p class="when"><button data-go="${b[0]}">${nice(b[0])}</button>${withRa ? `<label><input type="checkbox" data-g="boss" data-key="${slug(b[1])}" ${S.boss[slug(b[1])] ? 'checked' : ''}>Analyzed</label>` : ''}</p>
-      ${open(bossKey(b)) ? bossInfo(b[3]) : reveal(bossKey(b))}</div>`).join('')}</div>` : '';
+      ${bossGoal(b)}${open(bossKey(b)) ? bossInfo(b[3]) : reveal(bossKey(b))}</div>`).join('')}</div>` : '';
   }).join('');
 }
 

@@ -1,0 +1,255 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const { days, ach, req, boss, who, where, night, tv } = DATA;
+const byKey = Object.fromEntries(days.map(d => [d.k, d]));
+const achBy = Object.fromEntries(ach.map(a => [a.id, a]));
+const reqBy = Object.fromEntries(req.map(r => [r.n, r]));
+const MONTHS = [['04', 'April'], ['05', 'May'], ['06', 'June'], ['07', 'July'], ['08', 'August'], ['09', 'September'], ['10', 'October'], ['11', 'November'], ['12', 'December'], ['01', 'January'], ['03', 'March']];
+const SHORT = { '01': 'Jan', '03': 'Mar', '04': 'Apr', '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Aug', '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dec' };
+const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const SLOTS = [['school', 'School'], ['day', 'Daytime'], ['eve', 'Evening'], ['dark', 'Dark Hour'], ['late', 'Late night']];
+const GOAL = [['Academics', 260], ['Charm', 80], ['Courage', 80]];
+const ABBR = { Hierophant: 'Hiero', Temperance: 'Temp', 'Hanged Man': 'Hanged', Priestess: 'Priest', Magician: 'Mag', Strength: 'Str', Chariot: 'Char', Hermit: 'Herm', Emperor: 'Emp', Empress: 'Empr' };
+const VIEWS = ['calendar', 'achievements', 'requests', 'links', 'exams', 'rules'];
+
+const dateOf = k => new Date(+k.slice(0, 2) < 4 ? 2010 : 2009, +k.slice(0, 2) - 1, +k.slice(2));
+const nice = k => `${SHORT[k.slice(0, 2)]} ${+k.slice(2)}`;
+const pad = n => String(n).padStart(3, '0');
+const yen = n => '¥' + n.toLocaleString('en-US');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const EMPTY = { day: {}, step: {}, ra: {}, req: {}, boss: {} };
+let S = structuredClone(EMPTY);
+const clean = o => {
+  const s = structuredClone(EMPTY);
+  for (const g in s) for (const k in (o && typeof o[g] === 'object' && o[g]) || {}) if (o[g][k]) s[g][k] = 1;
+  return s;
+};
+try { S = clean(JSON.parse(localStorage.getItem('p3fes-schedule'))); } catch (e) {}
+const set = (group, key, on) => {
+  if (on) S[group][key] = 1; else delete S[group][key];
+  try { localStorage.setItem('p3fes-schedule', JSON.stringify(S)); } catch (e) {}
+};
+
+const firstOpen = () => days[Math.min(days.length - 1, days.findLastIndex(d => S.day[d.k]) + 1)].k;
+let cur = firstOpen();
+let month = cur.slice(0, 2);
+const filters = { ra: 'all', rq: 'all' };
+
+function moon(phase, lit = '#ffe11a', dark = '#08113a') {
+  const r = 10, waxing = phase <= .5, f = (1 - Math.cos(2 * Math.PI * phase)) / 2;
+  const rx = Math.abs(1 - 2 * f) * r, bulge = f > .5;
+  const outer = waxing ? 1 : 0, inner = bulge ? outer : 1 - outer;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${dark}"/><path fill="${lit}" d="M12 2A${r} ${r} 0 0 ${outer} 12 22A${rx} ${r} 0 0 ${inner} 12 2Z"/></svg>`;
+}
+
+const linkName = l => l.r === 'ST' ? `${l.a}, spend time` : l.r === 'DT' ? `${l.a}, Sunday date` : `${l.a} ${l.r}${l.also ? ' and ' + l.also : ''}`;
+const cellLink = d => {
+  if (d.link) {
+    const a = `<span class="f">${d.link.a}</span><span class="s">${ABBR[d.link.a] || d.link.a}</span> `;
+    return a + (d.link.r === 'ST' ? 'time' : d.link.r === 'DT' ? 'date' : `<b>${d.link.r}</b>`);
+  }
+  if (d.exam) return 'Exam';
+  const s = d.st.find(z => z[0] === 'day' && !['req', 'due', 'tv', 'flag'].includes(z[2]));
+  if (d.k === '0304') return 'Farewells';
+  if (d.k === '0305') return 'Graduation';
+  if (!s) return d.full ? '' : 'Story';
+  if (/^Film/.test(s[1])) return 'Film';
+  if (/^Summer school/.test(s[1])) return 'Summer school';
+  if (/^Sports t/.test(s[1])) return 'Sports';
+  if (/Oracle/.test(s[1])) return 'Oracle';
+  if (/film/.test(s[1])) return 'Film';
+  if (/Naganaki|bathroom/.test(s[1])) return 'Shrine';
+  return s[2] === 'story' ? 'Story' : 'Free';
+};
+const cellNight = d => {
+  if (d.full) return [d.full, 'tar'];
+  if (d.tar) return [d.tar, 'tar'];
+  if (d.link && d.link.a === 'Hermit') return ['Online', ''];
+  if (d.eve) return [{ Tower: 'Mutatsu', Devil: 'Tanaka' }[d.eve] || d.eve, ''];
+  const e = d.st.find(z => z[0] === 'eve' && ['walk', 'flag', 'req'].includes(z[2]));
+  if (e) return [e[2] === 'walk' ? 'Koromaru' : e[2] === 'req' ? 'Dorm' : 'Talk', ''];
+  return ['', ''];
+};
+
+function drawGrid() {
+  const list = days.filter(d => d.k.slice(0, 2) === month);
+  $('mname').innerHTML = `${MONTHS.find(m => m[0] === month)[1]}<small>${+month < 4 ? 2010 : 2009}</small>`;
+  $('months').innerHTML = MONTHS.map(([m, n]) => {
+    const all = days.filter(d => d.k.startsWith(m)), done = all.filter(d => S.day[d.k]).length;
+    return `<button data-m="${m}" aria-pressed="${m === month}" aria-label="${n}, ${done} of ${all.length} days done" style="--w:${done / all.length * 100}%">${SHORT[m]}</button>`;
+  }).join('');
+  const lead = dateOf(list[0].k).getDay();
+  $('grid').innerHTML = '<span></span>'.repeat(lead) + list.map(d => {
+    const w = dateOf(d.k).getDay(), [n, nc] = cellNight(d);
+    const cls = ['day', w === 0 && 'sun', d.hol && 'hol', 'full' in d && 'full', d.due && 'due', S.day[d.k] && 'past'].filter(Boolean).join(' ');
+    const label = `${WEEK[w]} ${nice(d.k)}${d.link ? ', ' + linkName(d.link) : ''}${n ? ', ' + n : ''}${d.ra ? ', achievement' : ''}`;
+    return `<button class="${cls}" data-k="${d.k}" aria-pressed="${d.k === cur}" aria-label="${esc(label)}">
+      <span class="t"><span class="n">${+d.k.slice(2)}</span>${moon(d.m)}</span>
+      <span class="l">${cellLink(d)}</span>
+      <span class="e ${nc}">${esc(n)}</span>
+      ${d.ra ? `<span class="b">${d.ra.slice(0, 2).map(i => `<img src="icons/${achBy[i].ico}.png" alt="" class="${S.ra[i] ? 'got' : ''}">`).join('')}</span>` : ''}
+    </button>`;
+  }).join('');
+}
+
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 26);
+const box = (g, key, on, inner, cls = '') => `<label class="step ${cls}"><input type="checkbox" data-g="${g}" data-key="${key}" ${on ? 'checked' : ''}><span>${inner}</span></label>`;
+const badge = (a) => `<div class="badge ${S.ra[a.id] ? 'got' : ''}"><img src="icons/${a.ico}.png" alt=""><div><h3>${esc(a.n)}</h3><p><b>${esc(a.d)}</b> ${a.p} points.</p>${a.tip ? `<p>${esc(a.tip)}</p>` : ''}${box('ra', a.id, S.ra[a.id], 'Unlocked')}</div></div>`;
+
+function stepHtml(d, z) {
+  const [, t, kind] = z;
+  if (kind === 'note') return `<p class="note">${esc(t)}</p>`;
+  const id = `${d.k}-${slug(t)}`;
+  if (t === '@link') {
+    const l = d.link;
+    return `<div class="lk">${box('step', id, S.step[id], `<b>${linkName(l)}</b><span class="where">${who[l.a]}. ${where[l.a]}.</span>`)}
+      ${l.p ? `<span class="need">Carry a ${l.a} Persona.</span>` : ''}
+      ${l.init ? `<span class="need">${esc(l.init)}.</span>` : ''}
+      ${l.ans.length ? `<ol>${l.ans.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : ''}</div>`;
+  }
+  if (t.startsWith('@req')) {
+    const r = reqBy[+t.slice(4)];
+    return box('req', r.n, S.req[r.n], `<b>#${pad(r.n)} ${esc(r.t)}</b><span class="sub">${esc(r.h)}${r.due ? ` Due ${nice(r.due)}.` : ''}</span>`);
+  }
+  return box('step', id, S.step[id], esc(t), kind);
+}
+
+function drawPanel(focus) {
+  const d = byKey[cur], i = days.indexOf(d), full = 'full' in d;
+  const slots = SLOTS.map(([s, n]) => [s, n, d.st.filter(z => z[0] === s)]).filter(x => x[2].length);
+  $('panel').className = 'panel' + (full ? ' isfull' : '');
+  $('panel').innerHTML = `
+    <div class="phead"><h2>${+cur.slice(0, 2)}/${+cur.slice(2)}</h2><p><b>${WEEK[dateOf(cur).getDay()]}</b>${full ? 'Full Moon' : +cur.slice(0, 2) === 3 ? 'Epilogue' : `Full Moon in ${d.fm} ${d.fm === 1 ? 'day' : 'days'}`}${d.hol ? `<br>${d.hol}` : ''}</p>${moon(d.m, full ? '#c6f25c' : '#ffe11a', full ? '#062218' : '#1b2a66')}</div>
+    <div class="pnav"><button id="pprev" ${i ? '' : 'disabled'}>Previous</button><button id="pdone" aria-pressed="${!!S.day[cur]}">${S.day[cur] ? 'Day done' : 'Finish this day'}</button><button id="pnext" ${i < days.length - 1 ? '' : 'disabled'}>Next</button></div>
+    ${(d.ra || []).map(id => badge(achBy[id])).join('')}
+    ${slots.map(([s, n, z]) => `<div class="slot ${s}"><h3>${n}</h3>${z.map(x => stepHtml(d, x)).join('')}</div>`).join('')}
+    ${d.s ? `<div class="stats">${GOAL.map(([n, g], j) => {
+      const v = d.s[j];
+      return `<div class="${v >= g ? 'full' : ''}"><span>${n}</span><u style="--w:${Math.min(100, v / g * 100)}%"><i></i></u><span>${v >= g ? 'Max' : `${v}/${g}`}</span></div>`;
+    }).join('')}</div>` : ''}`;
+  $('panel').scrollTop = 0;
+  if (focus && innerWidth <= 1060) $('panel').scrollIntoView({ block: 'start' });
+}
+
+function go(k, focus = true) {
+  if (!byKey[k]) return;
+  cur = k; month = k.slice(0, 2);
+  if (location.hash !== '#calendar' && location.hash !== '') location.hash = 'calendar';
+  drawGrid(); drawPanel(focus);
+}
+const move = n => { const d = days[days.indexOf(byKey[cur]) + n]; if (d) go(d.k); };
+function finish() {
+  const on = !S.day[cur];
+  set('day', cur, on);
+  if (on && days.indexOf(byKey[cur]) < days.length - 1) move(1); else { drawGrid(); drawPanel(); }
+}
+
+function drawAch() {
+  const got = ach.filter(a => S.ra[a.id]);
+  $('racount').textContent = `${got.length} of ${ach.length} unlocked, ${got.reduce((s, a) => s + a.p, 0)} of ${ach.reduce((s, a) => s + a.p, 0)} points. The other 135 in the set are not marked missable.`;
+  const rank = k => k ? days.indexOf(byKey[k]) : 999;
+  const list = [...ach].sort((a, b) => rank(a.day) - rank(b.day));
+  $('wall').innerHTML = list.map(a => `<a href="#achievements" data-jump="${a.id}" class="${S.ra[a.id] ? 'got' : ''}" title="${esc(a.n)}" aria-label="${esc(a.n)}"><img src="icons/${a.ico}.png" alt="" width="64" height="64"></a>`).join('');
+  $('ralist').innerHTML = list.filter(a => filters.ra === 'all' || (filters.ra === 'done') === !!S.ra[a.id]).map(a => `
+    <li id="a${a.id}" class="${S.ra[a.id] ? 'got' : ''}"><img src="icons/${a.ico}.png" alt="" width="64" height="64">
+    <div><h3>${esc(a.n)}</h3><p><b>${esc(a.d)}</b></p><p class="tip">${esc(a.tip)}</p><p>${a.p} points${a.ng ? ', new game only' : ''}. <button data-go="${a.day}">${nice(a.day)}</button></p></div>
+    <input type="checkbox" data-g="ra" data-key="${a.id}" aria-label="Unlocked ${esc(a.n)}" ${S.ra[a.id] ? 'checked' : ''}></li>`).join('');
+  $('bosses').innerHTML = boss.map(([k, n, f]) => `<li><label><input type="checkbox" data-g="boss" data-key="${slug(n)}" ${S.boss[slug(n)] ? 'checked' : ''}><span>${esc(n)}<small>${nice(k)}${f ? ', ' + f : ''}</small></span></label></li>`).join('');
+  $('tv').tBodies[0].innerHTML = tv.map(([k, t, p, buy, off]) => `<tr class="${buy ? 'buy' : off ? 'off' : ''}"><td>${nice(k)}</td><td>${esc(t)}${off ? ' (you are out that day)' : ''}</td><td>${yen(p)}</td></tr>`).join('');
+}
+
+function drawReq() {
+  const n = req.filter(r => S.req[r.n]).length, q = $('rqq').value.trim().toLowerCase(), f = filters.rq;
+  $('rqcount').textContent = `${n} of 98 handed in. Number 55 needs New Game+.`;
+  const list = req.filter(r => (f === 'all' || (f === 'done' && S.req[r.n]) || (f === 'open' && !S.req[r.n]) || (f === 'due' && r.due)) && `${pad(r.n)} ${r.t} ${r.h}`.toLowerCase().includes(q));
+  $('rqlist').innerHTML = list.map(r => `<li class="${S.req[r.n] ? 'got' : ''}"><input type="checkbox" data-g="req" data-key="${r.n}" aria-label="Handed in number ${r.n}" ${S.req[r.n] ? 'checked' : ''}><span class="no">${pad(r.n)}</span><div><b>${esc(r.t)}</b><p>${esc(r.h)}</p><p><button data-go="${r.k}">${nice(r.k)}</button>${r.due ? `<span class="due">Due ${nice(r.due)}</span>` : ''}</p></div></li>`).join('');
+  $('rqnone').hidden = list.length > 0;
+}
+
+function drawLinks() {
+  const at = {};
+  for (const d of days) if (d.link) {
+    const put = (a, r) => ((at[a] ||= {})[r] = d.k);
+    if (/^\d+$/.test(d.link.r)) put(d.link.a, d.link.r);
+    if (d.link.also) put(...d.link.also.split(' '));
+  }
+  const ranks = Array.from({ length: 10 }, (_, i) => i + 1);
+  $('ranks').innerHTML = `<thead><tr><th class="name"></th>${ranks.map(r => `<th>${r === 10 ? 'Max' : r}</th>`).join('')}</tr></thead><tbody>${Object.keys(at).map(a => `<tr><th class="name">${a}<small>${who[a]}</small></th>${ranks.map(r => {
+    const k = at[a][r];
+    return `<td><button data-go="${k}" class="${S.day[k] ? 'got' : r === 10 ? 'max' : ''}" aria-label="${a} rank ${r}, ${nice(k)}">${nice(k)}</button></td>`;
+  }).join('')}</tr>`).join('')}</tbody>`;
+  $('eves').innerHTML = ['Tower', 'Devil'].map(a => `<div><h4>${a}: ${who[a]}</h4><p>${where[a]}.</p><ul>${night.filter(n => n.a === a).map(n => `<li><b>${n.r}</b><span>${n.init ? esc(n.init) : n.ans.length ? n.ans.map(esc).join('<br>') : 'Any answer'}</span></li>`).join('')}</ul></div>`).join('');
+}
+
+function drawExams() {
+  const T = [['May', '05', '0525', '80 Academics (rank 3) by May 17.'], ['July', '07', '0724', '155 Academics by July 13.'], ['October', '10', '1019', 'Max Academics by October 12.'], ['December', '12', '1221', 'Max Academics.']];
+  $('terms').innerHTML = T.map(([n, m, res, goal]) => `<div><h3>${n}</h3><p class="goal">${goal} Results on ${nice(res)}.</p><dl>${days.filter(d => d.exam && d.k.startsWith(m)).flatMap(d => d.st.filter(z => z[2] === 'exam' && / exam: /.test(z[1])).map(z => {
+    const [s, a] = z[1].split(' exam: ');
+    return `<dt>${nice(d.k)}, ${s}</dt><dd>${esc(a.replace(/\.$/, ''))}</dd>`;
+  })).join('')}</dl></div>`).join('');
+  $('quiz').innerHTML = days.flatMap(d => d.st.filter(z => / question: /.test(z[1])).map(z => {
+    const [s, a] = z[1].split(' question: ');
+    return `<li><button data-go="${d.k}">${nice(d.k)}</button><span>${esc(a.replace(/\. Charm \+2\.$/, ''))}<small>${s}</small></span></li>`;
+  })).join('');
+}
+
+const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, achievements: drawAch, requests: drawReq, links: drawLinks, exams: drawExams, rules: () => {} };
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'calendar';
+  for (const x of VIEWS) $('v-' + x).hidden = x !== v;
+  for (const a of document.querySelectorAll('header nav a')) a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  const tab = document.querySelector('header nav [aria-current]');
+  tab.parentNode.scrollLeft = tab.offsetLeft - 60;
+  DRAW[v]();
+}
+const pressed = () => {
+  for (const t of document.querySelectorAll('[data-tools]')) for (const b of t.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.f === filters[t.dataset.tools]);
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,a');
+  if (!b) return;
+  if (b.dataset.k) go(b.dataset.k);
+  else if (b.dataset.go) go(b.dataset.go);
+  else if (b.dataset.m) { month = b.dataset.m; drawGrid(); }
+  else if (b.dataset.jump) { e.preventDefault(); filters.ra = 'all'; pressed(); drawAch(); $('a' + b.dataset.jump).scrollIntoView({ block: 'center' }); }
+  else if (b.dataset.f) { filters[b.closest('[data-tools]').dataset.tools] = b.dataset.f; pressed(); drawAch(); drawReq(); }
+  else if (b.id === 'pprev') move(-1);
+  else if (b.id === 'pnext') move(1);
+  else if (b.id === 'pdone') finish();
+  else if (b.id === 'resume') go(firstOpen());
+  else if (b.id === 'mprev' || b.id === 'mnext') {
+    const i = MONTHS.findIndex(m => m[0] === month) + (b.id === 'mnext' ? 1 : -1);
+    if (MONTHS[i]) { month = MONTHS[i][0]; drawGrid(); }
+  } else if (b.id === 'copy') {
+    $('code').value = JSON.stringify(S);
+    navigator.clipboard?.writeText($('code').value).then(() => { $('codemsg').textContent = 'Progress copied.'; }, () => { $('code').select(); $('codemsg').textContent = 'Copy the code from the box.'; });
+  } else if (b.id === 'load') {
+    try {
+      const o = JSON.parse($('code').value);
+      if (!o || typeof o.day !== 'object') throw 0;
+      S = clean(o);
+      try { localStorage.setItem('p3fes-schedule', JSON.stringify(S)); } catch (e2) {}
+      cur = firstOpen(); month = cur.slice(0, 2);
+      $('codemsg').textContent = `Progress loaded. Your next day is ${nice(cur)}.`;
+    } catch (err) { $('codemsg').textContent = 'That code is not valid. Paste the whole thing.'; }
+  }
+});
+document.addEventListener('change', e => {
+  const { g, key } = e.target.dataset;
+  if (!g) return;
+  set(g, key, e.target.checked);
+  if (!$('v-calendar').hidden) { if (g === 'ra') { drawGrid(); e.target.closest('.badge').classList.toggle('got', e.target.checked); } }
+  else if (g === 'ra') drawAch();
+  else if (g === 'req') drawReq();
+});
+document.addEventListener('keydown', e => {
+  if ($('v-calendar').hidden || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowLeft') move(-1);
+  if (e.key === 'ArrowRight') move(1);
+});
+$('rqq').addEventListener('input', drawReq);
+addEventListener('hashchange', route);
+pressed();
+route();

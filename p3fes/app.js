@@ -134,7 +134,7 @@ function stepHtml(d, z) {
   if (t === '@link') {
     const l = d.link;
     return `<div class="lk">${box('step', id, S.step[id], `<b>${linkName(l)}</b><span class="where">${who[l.a]}. ${where[l.a]}.</span>`)}
-      ${l.p ? `<span class="need">Carry a ${l.a} Persona.</span>` : ''}
+      ${l.p ? `<span class="need">Carry a ${l.a} Persona. <button data-arcana="${l.a}">Find One</button></span>` : ''}
       ${l.init ? `<span class="need">${esc(l.init)}.</span>` : ''}
       ${l.ans.length ? `<ol>${l.ans.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : ''}</div>`;
   }
@@ -316,29 +316,6 @@ const pressed = () => {
   for (const t of document.querySelectorAll('[data-tools]')) for (const b of t.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.f === filters[t.dataset.tools]);
 };
 
-const TOOL = 'https://aqiu384.github.io/megaten-fusion-tool/p3f/personas', TOOL_WIDTH = 1080;
-const SPELLED = { 'Raja Naga': 'Naga Raja', Seiryu: 'Seiryuu', Okuninushi: 'Oukuninushi' };
-function fitFusion() {
-  const f = $('fbox').firstElementChild, w = $('fbox').clientWidth;
-  if (!f || !w) return;
-  const z = Math.min(1, Math.max(.58, w / TOOL_WIDTH));
-  f.style.width = `${Math.max(TOOL_WIDTH, w / z)}px`;
-  f.style.height = `${$('fbox').clientHeight / z}px`;
-  f.style.transform = `scale(${z})`;
-}
-function openFusion(name) {
-  $('fusion').hidden = false;
-  $('fuse').setAttribute('aria-expanded', true);
-  const url = name ? `${TOOL}/${encodeURIComponent(SPELLED[name] || name)}` : TOOL;
-  if (name || !$('fbox').firstElementChild) {
-    $('fbox').innerHTML = `<iframe src="${url}" title="Fusion Calculator"></iframe>`;
-    $('ftab').href = url;
-  }
-  fitFusion();
-}
-function closeFusion() { $('fusion').hidden = true; $('fuse').setAttribute('aria-expanded', false); $('fuse').focus({ preventScroll: true }); }
-new ResizeObserver(fitFusion).observe($('fbox'));
-
 let tipFor = '', touched = false;
 function hideTip() { tipFor = ''; $('tip').hidden = true; }
 function showTip(tile) {
@@ -371,7 +348,7 @@ $('grid').addEventListener('focusout', hideTip);
 $('wall').addEventListener('focusin', e => { const a = e.target.closest('a'); if (a && a.matches(':focus-visible')) showTip(a); });
 $('wall').addEventListener('focusout', hideTip);
 addEventListener('scroll', hideTip, { passive: true });
-addEventListener('keydown', e => { if (e.key === 'Escape') { hideTip(); if (!$('fusion').hidden) closeFusion(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button,a');
@@ -384,9 +361,6 @@ document.addEventListener('click', e => {
     if (touched && tipFor !== b.dataset.jump) return showTip(b);
     hideTip(); filters.ra = 'all'; group = achBy[b.dataset.jump].g; pressed(); drawAch(); $('a' + b.dataset.jump).scrollIntoView({ block: 'center' }); }
   else if (b.dataset.group) { group = b.dataset.group; drawAch(); }
-  else if (b.dataset.fuse) { e.preventDefault(); openFusion(b.dataset.fuse); }
-  else if (b.id === 'fuse') $('fusion').hidden ? openFusion() : closeFusion();
-  else if (b.id === 'fclose') closeFusion();
   else if (b.dataset.use) useSave(found[b.dataset.use]);
   else if (b.id === 'pick') $('cardfile').click();
   else if (b.dataset.view) location.hash = b.dataset.view;

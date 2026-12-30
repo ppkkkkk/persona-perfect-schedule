@@ -5,7 +5,7 @@
 <title>Persona 3 FES Perfect Schedule</title>
 <meta name="description" content="A day-by-day calendar for Persona 3 FES: every social link maxed, 98 requests, first place in all four exams, and all 170 RetroAchievements placed on their days.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=9ead7e31">
+<link rel="stylesheet" href="style.css?v=e157564e">
 </head>
 <body data-side="April">
 <header>
@@ -174,18 +174,27 @@
 <div id="tip" role="status" hidden></div>
 <button id="fuse" aria-expanded="false" aria-controls="fusion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.5h12M6.8 8l4.4 8.5M17.2 8l-4.4 8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="5" cy="6.5" r="3.6"/><circle cx="19" cy="6.5" r="3.6"/><circle cx="12" cy="18.2" r="3.6"/></svg>Fusion</button>
 <aside id="fusion" aria-label="Fusion Calculator" hidden>
-  <div class="fbar"><h2>Fusion Calculator</h2><a id="ftab" href="https://aqiu384.github.io/megaten-fusion-tool/p3f/personas" target="_blank" rel="noopener">Open in New Tab</a><button id="fclose">Close</button></div>
-  <div id="fbox"></div>
+  <div class="fbar"><h2>Fusion Calculator</h2><button id="fclose">Close</button></div>
+  <div class="ftabs" role="tablist"><button role="tab" data-ftab="recipes">Recipes</button><button role="tab" data-ftab="combine">Combine</button></div>
+  <div class="fopts">
+    <label><input type="checkbox" id="fmine"><span>Only Registered</span></label>
+    <label>Up to Level<input type="number" id="flv" min="1" max="99" inputmode="numeric"></label>
+  </div>
+  <div id="fbox" tabindex="-1"></div>
+  <p class="fby">Fusion rules and data from <a href="https://github.com/aqiu384/megaten-fusion-tool" target="_blank" rel="noopener">megaten-fusion-tool</a> by aqiu384.</p>
 </aside>
 
 <footer>
   <p>Built on the work of <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52512">penguin_knight</a> (social link route), <a href="https://docs.google.com/spreadsheets/d/1OIICOoAA4KmMxfJl5JoEFZg4EwJK3CFlvOyZVp4HCOA">toburr</a> (stat route), <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/61235">neoXsaga</a>, <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/82817">TidalsNotes</a>, <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52870">QueenMeshi</a> and <a href="https://docs.google.com/spreadsheets/d/1hJ-OVoIww5t4XXUdAEBe2djuX74NGs36nQk_7cgyhis">Ark Tolei</a>.</p>
-  <p>Fusion calculator by <a href="https://aqiu384.github.io/megaten-fusion-tool/home">aqiu384</a>. Achievement set and badges by Jenettebaghead on <a href="https://retroachievements.org/game/2657">RetroAchievements</a>. This is a fan project. Persona 3 FES and its logo belong to Atlus.</p>
+  <p>Fusion rules and data by <a href="https://github.com/aqiu384/megaten-fusion-tool">aqiu384</a>. Achievement set and badges by Jenettebaghead on <a href="https://retroachievements.org/game/2657">RetroAchievements</a>. This is a fan project. Persona 3 FES and its logo belong to Atlus.</p>
 </footer>
 <script src="../shared/ps2card.js?v=da59f828"></script>
 <script src="../shared/retroachievements.js?v=ef4dd5b7"></script>
 <script src="data.js?v=0f587ec8"></script>
+<script src="fusion-data.js?v=8c11f41d"></script>
+<script src="../shared/fusion.js?v=c925bd86"></script>
 <script src="save.js?v=563ed3fe"></script>
-<script src="app.js?v=07a4801d"></script>
+<script src="app.js?v=cdc215ac"></script>
+<script src="fusion.js?v=1c780b20"></script>
 </body>
 </html>

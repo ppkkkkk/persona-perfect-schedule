@@ -151,7 +151,7 @@ const spoilSwitch = () => `<button class="switch" data-spoil role="switch" aria-
 const hits = (name, list, cls) => list ? `<p class="hits"><b>${name}</b>${list.map(x => `<i class="${cls}">${x}</i>`).join('')}</p>` : '';
 const shown = new Set();
 const open = key => spoil || shown.has(key);
-const reveal = key => `<button class="reveal" data-show="${key}">Show How to Win</button>`;
+const reveal = key => `<button class="reveal" data-show="${key}">Show Boss Spoilers</button>`;
 const bossKey = b => 'b' + b[0] + slug(b[1]);
 const bossInfo = b => `${b.w || b.x ? hits('Weak To', b.w, 'weak') + hits('Avoid', b.x, 'bad') : b.f ? '' : '<p>No weakness.</p>'}
   <p><b>Bring:</b> ${esc(b.p)}.</p><p>${esc(b.t)}</p>
@@ -318,7 +318,7 @@ function stopHtml(door, x, i) {
     ${see && x.p ? `<p class="bring">${x.lv ? `<b>Around Level</b> ${x.lv} ` : ''}<b>Bring</b> ${esc(x.p)}</p>` : !see && x.lv ? `<p><b>Around Level</b> ${x.lv}</p>` : ''}
     ${see && x.e ? `<table class="ene"><thead><tr><th>Shadow</th><th>HP</th><th>Weak To</th><th>Avoid</th></tr></thead><tbody>${x.e.map(e => `<tr><th>${esc(e.n)}${e.q > 1 ? ` ×${e.q}` : ''}</th><td>${e.hp.toLocaleString('en-US')}</td><td>${(e.w || []).map(w => `<i class="weak">${w}</i>`).join('') || 'Nothing'}</td><td>${(e.x || []).map(w => `<i class="bad">${w}</i>`).join('') || 'Nothing'}</td></tr>`).join('')}</tbody></table>` : ''}
     ${x.g && !hide ? `<p><b>Reward:</b> ${esc(x.g)}.</p>` : ''}
-    ${see ? '' : reveal(key).replace('Show How to Win', hide ? 'Show This Boss' : 'Show How to Win')}
+    ${see ? '' : reveal(key)}
     ${a && !hide ? `<label class="anach ${S.ra[a.id] ? 'got' : ''}">${icon(a)}<span><b>${esc(a.n)}</b><small>${a.p} points</small></span><input type="checkbox" data-g="ra" data-key="${a.id}" aria-label="Unlocked ${esc(a.n)}" ${S.ra[a.id] ? 'checked' : ''}></label>` : ''}
   </div></li>`;
 }

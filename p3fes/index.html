@@ -5,7 +5,7 @@
 <title>Persona 3 FES Perfect Schedule</title>
 <meta name="description" content="A day-by-day calendar for Persona 3 FES: every social link maxed, 98 requests, first place in all four exams, and all 170 RetroAchievements placed on their days.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=ea055903">
+<link rel="stylesheet" href="style.css?v=9c1e5ba1">
 </head>
 <body data-side="April">
 <header>
@@ -113,8 +113,16 @@
 
   <section id="v-bosses" hidden>
     <div class="head"><h2>Bosses</h2><p id="bscount"></p></div>
+    <div class="tools duo"><a href="#bosses">Bosses</a><a href="#shadows">Shadows</a></div>
     <div class="anbar bossbar"><p>Reveal bosses one at a time, or turn on Boss Spoilers to see weaknesses, who to bring and how to win for all of them.</p><button class="switch" data-spoil role="switch"><i></i>Boss Spoilers</button></div>
     <div class="bosscols"><div id="bosstower"></div><div id="bosslist"></div></div>
+  </section>
+
+  <section id="v-shadows" hidden>
+    <div class="head"><h2>Shadows</h2><p>What each one is weak to, and what it blocks, absorbs or sends back.</p></div>
+    <div class="tools duo"><a href="#bosses">Bosses</a><a href="#shadows">Shadows</a></div>
+    <div class="tools"><span id="shtabs"></span><input type="search" id="shq" aria-label="Search Shadows" placeholder="Search Shadows"></div>
+    <div id="shlist"></div>
   </section>
 
   <section id="v-answer" hidden>
@@ -151,6 +159,9 @@
     <div class="terms" id="terms"></div>
     <h3>In Class</h3>
     <ul class="quiz" id="quiz"></ul>
+    <h3>Raise a Stat</h3>
+    <p class="lead">Use these when a day goes wrong and you need the points back. A film festival day adds 4 to one stat.</p>
+    <div class="gain" id="gain"></div>
   </section>
 
   <section id="v-rules" hidden>
@@ -166,6 +177,7 @@
       <ul>
         <li>Carry a Persona of the same Arcana when a day says so. It only has to be in stock, and it adds half again to every answer.</li>
         <li>Late night calls decide which Sundays you get. Only accept the ones on the calendar.</li>
+        <li>If a link falls behind, draw a fortune at Naganaki Shrine and think of that person. It takes the afternoon and adds 10 points, or 15 with a matching Persona.</li>
         <li>If a Justice or Strength day goes wrong, reload. Everything after June leans on them.</li>
       </ul>
       <h3>Stats</h3>
@@ -178,6 +190,7 @@
       <h3>Tartarus</h3>
       <ul>
         <li>A climb takes the evening and the late night.</li>
+        <li>On the night before a Full Moon your team lasts longer than usual, so it is a good night for extra levels. Everyone recovers before the fight.</li>
         <li>Items for “retrieve” requests only drop while the request is open.</li>
         <li>Elizabeth holds you to three requests at once.</li>
         <li>The calendar marks the nights that matter. From June 20 any free evening can be an extra climb, unless the day says Tartarus is closed.</li>
@@ -210,14 +223,16 @@
   <p>Fusion rules and data by <a href="https://github.com/aqiu384/megaten-fusion-tool">aqiu384</a>. Achievement set and badges by Jenettebaghead on <a href="https://retroachievements.org/game/2657">RetroAchievements</a>. This is a fan project. Persona 3 FES, its logo and its battle icons belong to Atlus.</p>
 </footer>
 <script src="../shared/glyphs.js?v=5e691832"></script>
-<script src="../shared/party.js?v=97f9e287"></script>
+<script src="../shared/party.js?v=c55e1166"></script>
 <script src="../shared/ps2card.js?v=da59f828"></script>
 <script src="../shared/retroachievements.js?v=ef4dd5b7"></script>
+<script src="../shared/shadows.js?v=c0cfe717"></script>
+<script src="shadow-data.js?v=47335c67"></script>
 <script src="data.js?v=1ec79e77"></script>
 <script src="fusion-data.js?v=8c11f41d"></script>
 <script src="../shared/fusion.js?v=c925bd86"></script>
 <script src="save.js?v=563ed3fe"></script>
-<script src="app.js?v=d3cdb1be"></script>
+<script src="app.js?v=87b4fce5"></script>
 <script src="../shared/fusion-panel.js?v=3ffd2cc3"></script>
 </body>
 </html>

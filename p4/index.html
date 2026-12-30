@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-ra">
 <head>
 <meta charset="utf-8">
 <title>Persona 4 Perfect Schedule</title>
 <meta name="description" content="A day-by-day calendar for Persona 4 on PlayStation 2: every Social Link maxed in one run, all 50 quests, every exam answer and the true ending.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=6bfbf189">
+<link rel="stylesheet" href="style.css?v=f09a0d6d">
 </head>
 <body>
 <header>
@@ -17,10 +17,13 @@
     <a href="#quests">Quests</a>
     <a href="#bosses">Bosses</a>
     <a href="#compendium">Personas</a>
+    <a href="#achievements" class="ra-only">Achievements</a>
     <a href="#exams">Exams</a>
-    <a href="#rules">Rules</a>
-    <a href="#save">Progress</a>
+    <a href="#town">Town</a>
+    <a href="#rules" class="low low-a">Rules</a>
+    <a href="#save" class="low low-b">Progress</a>
   </nav>
+  <button id="raswitch" class="switch" role="switch" aria-checked="false"><i></i>Achievements</button>
 </header>
 
 <main>
@@ -60,8 +63,16 @@
 
   <section id="v-bosses" hidden>
     <div class="head"><h2>Bosses</h2><p id="bcount"></p></div>
+    <div class="tools duo"><a href="#bosses">Bosses</a><a href="#shadows">Shadows</a></div>
     <div class="bar"><p>Reveal bosses one at a time, or turn on Boss Spoilers for all of them.</p><button class="switch" data-spoil role="switch"><i></i>Boss Spoilers</button></div>
     <div id="blist" class="tvs"></div>
+  </section>
+
+  <section id="v-shadows" hidden>
+    <div class="head"><h2>Shadows</h2><p>What each one is weak to, and what it blocks, absorbs or sends back.</p></div>
+    <div class="tools duo"><a href="#bosses">Bosses</a><a href="#shadows">Shadows</a></div>
+    <div class="tools"><span id="shtabs"></span><input type="search" id="shq" aria-label="Search Shadows" placeholder="Search Shadows"></div>
+    <div id="shlist"></div>
   </section>
 
   <section id="v-compendium" hidden>
@@ -70,11 +81,57 @@
     <div class="book" id="book"></div>
   </section>
 
+  <section id="v-achievements" hidden>
+    <div class="head"><h2>Achievements</h2><p id="racount"></p></div>
+    <form class="sync" id="rasync" hidden>
+      <h3>RetroAchievements</h3>
+      <div id="raform">
+        <p>Connect your account to tick everything you have already unlocked. You find the key under Applications, API Access in your <a href="https://retroachievements.org/settings" target="_blank" rel="noopener">RetroAchievements settings</a>. It stays in this browser and is only sent to RetroAchievements.</p>
+        <label>Username<input id="rauser" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label>Web API Key<input id="rakey" type="password" autocomplete="off"></label>
+        <button type="submit">Connect</button>
+      </div>
+      <div id="raon" hidden>
+        <p><b id="raname"></b></p>
+        <button type="button" id="rago">Sync Now</button>
+        <label class="live"><input type="checkbox" id="ralive"><span>Follow my game, checking every minute</span></label>
+        <button type="button" id="raoff">Disconnect</button>
+      </div>
+      <p id="ranow" hidden></p>
+      <p id="ramsg" role="status"></p>
+    </form>
+    <nav id="wall" aria-label="All achievements"></nav>
+    <ul class="key wallkey">
+      <li><i class="k-gold"></i>Red Border: Missable</li>
+      <li><i class="k-grey"></i>Grey: Still Locked</li>
+      <li><i class="k-colour"></i>Colour: Unlocked</li>
+    </ul>
+    <div class="tools groups" id="groups"></div>
+    <div class="tools" data-tools="ra">
+      <button data-f="all">All</button><button data-f="open">Missing</button><button data-f="done">Unlocked</button>
+    </div>
+    <p class="none" id="ranone" hidden>Nothing here yet.</p>
+    <ul class="cards" id="ralist"></ul>
+  </section>
+
   <section id="v-exams" hidden>
     <div class="head"><h2>Exams and Class Questions</h2><p>First place needs every exam answer right and enough Knowledge.</p></div>
     <div class="terms" id="terms"></div>
     <h3>In Class</h3>
     <ul class="quiz" id="quiz"></ul>
+  </section>
+
+  <section id="v-town" hidden>
+    <div class="head"><h2>Town</h2><p>Jobs, fishing, books and shopping.</p></div>
+    <h3>Jobs</h3>
+    <p class="lead">Take them from the notice board next to Aiya. Working at home sometimes asks how fast to go. The right pace pays three times as much.</p>
+    <div class="scroll"><table id="jobs"><thead><tr><th>Job</th><th>When and Where</th><th>Raises</th><th>Pay by Rank</th></tr></thead><tbody></tbody></table></div>
+    <h3>Fishing</h3>
+    <p class="lead">Fish by the river from May 1. A higher Diligence rank gives more tries, up to five. Mash the button as soon as the hook sinks. The Huge Fish and the Guardian like rain, and the Guardian also needs the Angler’s Set.</p>
+    <div class="scroll"><table id="fish"><thead><tr><th>Month</th><th>The Old Man Trades</th><th>For</th></tr></thead><tbody></tbody></table></div>
+    <h3>Books</h3>
+    <p class="lead">Reading a book thoroughly takes four evenings and raises more. Skimming takes two. Finish all twenty for the Reader King, which adds 10 Magic.</p>
+    <div class="scroll"><table id="books"><thead><tr><th>Book</th><th>Where It Comes From</th><th>Raises</th></tr></thead><tbody></tbody></table></div>
     <h3>Tanaka’s Offers</h3>
     <p class="lead">Turn on the TV on a Sunday morning. The marked offers are the ones the schedule uses.</p>
     <div class="scroll"><table id="tv"><thead><tr><th>Sunday</th><th>Offer</th><th>Price</th></tr></thead><tbody></tbody></table></div>
@@ -136,15 +193,18 @@
 </aside>
 
 <footer>
-  <p>Built on the work of <a href="https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/60532">neoXsaga</a> (route and stats), <a href="https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/55038">penguin_knight</a> (Social Link route), the <a href="https://megatenwiki.com/wiki/Calendar_in_Persona_4">Megami Tensei Wiki</a> (availability) and the <a href="https://megamitensei.fandom.com/wiki/Calendar/Persona_4">Megami Tensei Fandom wiki</a> (answers and quests). Fusion rules and data by <a href="https://github.com/aqiu384/megaten-fusion-tool">aqiu384</a>.</p>
+  <p>Built on the work of <a href="https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/60532">neoXsaga</a> (route and stats), <a href="https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/55038">penguin_knight</a> (Social Link route), the <a href="https://megatenwiki.com/wiki/Calendar_in_Persona_4">Megami Tensei Wiki</a> (availability) and the <a href="https://megamitensei.fandom.com/wiki/Calendar/Persona_4">Megami Tensei Fandom wiki</a> (answers and quests). Town details and Shadows are checked against the GameFAQs guides by <a href="https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/53550">Zoel</a> and <a href="https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/65252">KADFC</a>. Achievements by the <a href="https://retroachievements.org/game/3030">RetroAchievements</a> set’s authors. Fusion rules and data by <a href="https://github.com/aqiu384/megaten-fusion-tool">aqiu384</a>.</p>
   <p>This is a fan project. Persona 4, its logo and its menu icons belong to Atlus.</p>
 </footer>
 <script src="../shared/glyphs.js?v=5e691832"></script>
-<script src="../shared/party.js?v=97f9e287"></script>
-<script src="data.js?v=ca613bbc"></script>
+<script src="../shared/party.js?v=c55e1166"></script>
+<script src="../shared/retroachievements.js?v=ef4dd5b7"></script>
+<script src="../shared/shadows.js?v=c0cfe717"></script>
+<script src="shadow-data.js?v=502e232b"></script>
+<script src="data.js?v=0eabf1de"></script>
 <script src="fusion-data.js?v=897a952c"></script>
 <script src="../shared/fusion.js?v=c925bd86"></script>
-<script src="app.js?v=65ed5891"></script>
+<script src="app.js?v=27bf1980"></script>
 <script src="../shared/fusion-panel.js?v=3ffd2cc3"></script>
 </body>
 </html>

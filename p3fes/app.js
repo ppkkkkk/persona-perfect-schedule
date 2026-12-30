@@ -10,7 +10,7 @@ const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 const SLOTS = [['school', 'School'], ['day', 'Daytime'], ['eve', 'Evening'], ['dark', 'Dark Hour'], ['late', 'Late Night']];
 const GOAL = [['Academics', 260], ['Charm', 80], ['Courage', 80]];
 const ABBR = { Hierophant: 'Hiero', Temperance: 'Temp', 'Hanged Man': 'Hanged', Priestess: 'Priest', Magician: 'Mag', Strength: 'Str', Chariot: 'Char', Hermit: 'Herm', Emperor: 'Emp', Empress: 'Empr' };
-const VIEWS = ['calendar', 'achievements', 'requests', 'links', 'compendium', 'bosses', 'answer', 'exams', 'rules', 'save'];
+const VIEWS = ['calendar', 'achievements', 'requests', 'links', 'compendium', 'bosses', 'shadows', 'answer', 'exams', 'rules', 'save'];
 const GROUPS = [['miss', 'Missable'], ['story', 'Story and Bosses'], ['link', 'Social Links'], ['comp', 'Compendium'], ['weapon', 'Weapons'], ['other', 'Requests and Extras'], ['plus', 'New Game+'], ['answer', 'The Answer']];
 
 const dateOf = k => new Date(+k.slice(0, 2) < 4 ? 2010 : 2009, +k.slice(0, 2) - 1, +k.slice(2));
@@ -118,7 +118,7 @@ function icon(a) {
   return `<img class="own" src="${on ? `${ART}${id}.png` : grey.has(id) ? own : `${ART}${id}_lock.png`}" data-own="${own}" alt="" width="64" height="64">`;
 }
 const type = n => `<i class="ty" style="--i:url(ui/${n.toLowerCase()}.png)"></i>`;
-const bring = partyOf(['Yukari', 'Junpei', 'Akihiko', 'Mitsuru', 'Aigis', 'Koromaru', 'Ken', 'Metis']);
+const bring = partyOf(['Yukari', 'Junpei', 'Akihiko', 'Mitsuru', 'Aigis', 'Koromaru', 'Ken', 'Shinjiro', 'Metis']);
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 26);
 const box = (g, key, on, inner, cls = '') => `<label class="step ${cls}"><input type="checkbox" data-g="${g}" data-key="${key}" ${on ? 'checked' : ''}><span>${inner}</span></label>`;
 const badge = (a) => `<div class="badge ${S.ra[a.id] ? 'got' : ''}">${icon(a)}<div><h3>${esc(a.n)}</h3><p><b>${esc(a.d)}</b> ${a.p} points.</p>${a.tip ? `<p>${esc(a.tip)}</p>` : ''}${box('ra', a.id, S.ra[a.id], 'Unlocked')}</div></div>`;
@@ -206,7 +206,7 @@ function drawPanel(focus) {
     ${raOf(d).filter(id => achBy[id].g === 'miss').map(id => badge(achBy[id])).join('')}
     ${bossSlot(d)}
     ${d.open ? `<div class="new"><h3>New Requests</h3><p>Take them from Elizabeth in the Velvet Room.</p><ul>${d.open.map(n => reqLine(n, true)).join('')}</ul></div>` : ''}
-    ${slots.map(([s, n, z]) => `<div class="slot ${s}"><h3>${n}</h3>${s === 'dark' && climbOf(d.k) ? tower(climbOf(d.k)) : ''}${z.map(x => stepHtml(d, x)).join('')}</div>`).join('')}
+    ${slots.map(([s, n, z]) => `<div class="slot ${s}"><h3>${n}</h3>${s === 'dark' && climbOf(d.k) ? `${tower(climbOf(d.k))}<button class="look" data-shadows="${BLOCKS[blockAt(climbOf(d.k)[1])][0]}">Shadows in ${BLOCKS[blockAt(climbOf(d.k)[1])][0]}</button>` : ''}${z.map(x => stepHtml(d, x)).join('')}</div>`).join('')}
         ${i === days.length - 1 ? '<div class="more"><h3>The Answer</h3><p>The story goes on for Aigis on March 31.</p><button data-view="answer">Open The Answer</button></div>' : ''}
     ${plain.length ? `<div class="more"><h3>Achievements Today</h3>${plain.map(a => `<label class="${S.ra[a.id] ? 'got' : ''}">${icon(a)}<span><b>${esc(a.n)}</b><small>${esc(a.d)}${a.tip ? ' ' + esc(a.tip) : ''}</small></span><input type="checkbox" data-g="ra" data-key="${a.id}" ${S.ra[a.id] ? 'checked' : ''}></label>`).join('')}</div>` : ''}
     ${d.s ? `<div class="stats">${GOAL.map(([n, g], j) => {
@@ -362,13 +362,19 @@ function drawExams() {
     const [s, a] = z[1].split(' exam: ');
     return `<dt>${nice(d.k)}, ${s}</dt><dd>${esc(a.replace(/\.$/, ''))}</dd>`;
   })).join('')}</dl></div>`).join('');
+  $('gain').innerHTML = GAIN.map(([n, l]) => `<div><h4>${n}</h4><ul>${l.map(([t, v]) => `<li><b>+${v}</b><span>${t}</span></li>`).join('')}</ul></div>`).join('');
   $('quiz').innerHTML = days.flatMap(d => d.st.filter(z => / question: /.test(z[1])).map(z => {
     const [s, a] = z[1].split(' question: ');
     return `<li><button data-go="${d.k}">${nice(d.k)}</button><span>${esc(a.replace(/\. Charm \+2\.$/, ''))}<small>${s}</small></span></li>`;
   })).join('');
 }
 
-const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, achievements: drawAch, requests: drawReq, links: drawLinks, compendium: drawBook, bosses: drawBosses, answer: drawAnswer, exams: drawExams, rules: () => {}, save: drawSave };
+const GAIN = [
+  ['Academics', [['Offer ¥100 at the shrine while Great', 4], ['Quiz Game at the arcade, Wednesday and Saturday', 4], ['Study in your room during the day', 4], ['Offer ¥100 at the shrine while Good', 3], ['Prodigy Platter at Wakatsu, closed on Tuesday', 3], ['Summer school', 3], ['Study in your room at night', 2], ['Study in the library', 2], ['Stay awake in class', 2]]],
+  ['Charm', [['Print Club at the arcade, Monday and Thursday', 4], ['First place in an exam', 4], ['Pheromone Coffee at Chagall Café', 2], ['Tuna at Hagakure', 2], ['Right answer in class', 2]]],
+  ['Courage', [['Horror House at the arcade, Tuesday and Friday', 4], ['Karaoke at Mandragora, Sunday to Thursday', 2], ['Mystery Burger at Wild-Duck Burger', 2], ['Odd medicine in the infirmary while Tired or Sick', 2]]]];
+const shades = shadowList({ list: SHADOWS, tabs: $('shtabs'), input: $('shq'), hits: (n, l, c) => hits(n, l, c) });
+const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, achievements: drawAch, requests: drawReq, links: drawLinks, compendium: drawBook, bosses: drawBosses, shadows: shades.draw, answer: drawAnswer, exams: drawExams, rules: () => {}, save: drawSave };
 let view = 'calendar', whenRaOn = () => {};
 function showRa(on) {
   withRa = on;
@@ -381,7 +387,8 @@ function route() {
   const v = view = VIEWS.includes(h) && (withRa || h !== 'achievements') ? h : 'calendar';
   if (h && h !== v) history.replaceState(null, '', '#' + v);
   for (const x of VIEWS) $('v-' + x).hidden = x !== v;
-  for (const a of document.querySelectorAll('header nav a')) a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  for (const a of document.querySelectorAll('header nav a')) a.getAttribute('href') === '#' + (v === 'shadows' ? 'bosses' : v) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  for (const a of document.querySelectorAll('.duo a')) a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   const tab = document.querySelector('header nav [aria-current]');
   tab.parentNode.scrollLeft = tab.offsetLeft - 60;
   document.body.className = v === 'links' || v === 'compendium' ? 'velvet' : '';
@@ -431,6 +438,7 @@ document.addEventListener('click', e => {
   if (!b) return;
   if (b.dataset.k) { hideTip(); go(b.dataset.k); }
   else if (b.dataset.go) go(b.dataset.go);
+  else if (b.dataset.shadows) { shades.pick(b.dataset.shadows); location.hash = 'shadows'; scrollTo(0, 0); }
   else if (b.dataset.block) {
     const list = document.querySelectorAll(`[data-in="${b.dataset.block}"]`);
     document.querySelectorAll('[data-in]').forEach(x => x.classList.toggle('found', x.dataset.in === b.dataset.block));

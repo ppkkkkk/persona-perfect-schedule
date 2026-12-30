@@ -46,4 +46,4 @@ The Persona 3 FES schedule is based on guides by [penguin_knight](https://gamefa
 
 The Persona 4 schedule is based on guides by [neoXsaga](https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/60532) and [penguin_knight](https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/55038), with availability from the [Megami Tensei Wiki](https://megatenwiki.com/wiki/Calendar_in_Persona_4) and answers and quests from the [Megami Tensei Fandom wiki](https://megamitensei.fandom.com/wiki/Calendar/Persona_4).
 
-Persona and Metaphor, their logos and the menu icons and portraits used here belong to Atlus. This is a fan project.
+Persona and Metaphor, their logos and the menu icons, portraits and Tartarus art used here belong to Atlus. This is a fan project.

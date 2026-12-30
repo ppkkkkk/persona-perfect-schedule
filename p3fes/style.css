@@ -519,3 +519,30 @@ table{border-collapse:collapse;width:100%}
 .party span{display:grid;justify-items:center;font-weight:700;line-height:1.1}
 .party img{filter:none!important;width:64px;height:64px;padding:4px 4px 0;object-fit:contain;object-position:bottom;background:radial-gradient(circle at 50% 54%,#5fb0fa 0 27px,#03293f 28px 31px,transparent 32px)}
 .party em{align-self:center;font-style:normal;font-weight:700}
+.tower{--u:.9px;position:relative;box-sizing:content-box;height:calc(var(--h)*var(--u));margin:8px 0 10px;padding:16px 14px 12px;border-radius:6px;overflow:hidden;background:#02140f url(ui/night.jpg) center/cover;color:#effff4}
+.tower img{filter:none!important}
+.blk{position:absolute;right:12px;bottom:calc(var(--y)*var(--u) + 12px);width:calc(184*var(--u));height:auto}
+.tower .blk.lit{filter:brightness(.62)!important}
+.tower .blk.dim{filter:grayscale(1) brightness(.6)!important;opacity:.5}
+.lab{position:absolute;left:14px;bottom:calc(var(--y)*var(--u) + 20px);margin:0!important;display:grid;text-align:left;line-height:1.15;color:#a8d8c4}
+.lab b{font:800 15px/1.2 var(--wide);font-stretch:112%;letter-spacing:-.03em}
+.lab span{font-size:15px;font-weight:700}
+.lab.now{color:#fff}
+.lab.now b{font-size:19px}
+.lab.now span{font-size:17px;color:#d6ffb8}
+.arrow{position:absolute;right:calc(172*var(--u));bottom:calc(var(--y)*var(--u) + 12px);width:34px;height:auto}
+.bosscols{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:0 18px;align-items:start}
+#bosslist{order:-1}
+#bosstower{position:sticky;top:88px;margin-top:22px;padding:14px 16px 8px;border-radius:7px;background:var(--dark);color:#effff4}
+#bosstower h3{font-size:24px;letter-spacing:-.03em;color:#d6ffb8}
+#bosstower p{margin:4px 0 0}
+#bosstower p button{background:var(--panel);color:var(--navy);min-height:30px;padding:0 10px;font-size:14px;border-radius:4px}
+.tower.whole{--u:1.02px;margin:10px -8px 0}
+.whole .lab{background:none;min-height:0;padding:3px 6px;margin-left:-6px!important;border-radius:4px;cursor:pointer;font-family:inherit;letter-spacing:0;font-style:normal}
+.whole .lab small{font:700 14px "Alegreya Sans",sans-serif}
+.whole .lab:hover,.whole .lab:focus-visible{background:var(--cyan);color:var(--navy)}
+.whole .lab:hover span,.whole .lab:focus-visible span{color:inherit}
+[data-in]{scroll-margin-top:16px}
+.found{outline:4px solid var(--peach);outline-offset:-4px}
+@media(max-width:1300px){.bosscols{display:block}#bosstower{position:static;max-width:460px;margin-top:0}}
+@media(max-width:620px){#panel .tower{--u:.78px}.arrow{width:28px}}

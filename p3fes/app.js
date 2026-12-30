@@ -169,12 +169,30 @@ function drawBosses() {
   const n = boss.filter(b => S.boss[slug(b[1])]).length;
   $('bscount').textContent = withRa ? `${n} of ${boss.length} analyzed. Let the analysis finish on each one before you win.` : `${boss.length} bosses, in the order of the calendar.`;
   document.querySelector('.bossbar [data-spoil]').setAttribute('aria-checked', spoil);
+  const next = climbs.find(c => !S.day[c[0]]);
+  $('bosstower').innerHTML = `<h3>Tartarus</h3>${next ? `<p>Next climb: <button data-go="${next[0]}">${nice(next[0])}</button> ${next[1]}F to ${next[2]}F.</p>` : '<p>Every climb is done.</p>'}${tower(next, true)}`;
   $('bosslist').innerHTML = MONTHS.map(([m, name]) => {
     const list = boss.filter(b => b[0].startsWith(m));
-    return list.length ? `<h3>${name}</h3><div class="bossgrid">${list.map(b => `<div class="foes ${withRa && S.boss[slug(b[1])] ? 'got' : ''}"><h4>${esc(b[1])}<small>${b[2] || (b[0] === '1122' ? '' : byKey[b[0]].full ? 'Full Moon' : '')}</small></h4>
+    return list.length ? `<h3>${name}</h3><div class="bossgrid">${list.map(b => `<div ${b[2] ? `data-in="${blockAt(parseInt(b[2]))}"` : ''} class="foes ${withRa && S.boss[slug(b[1])] ? 'got' : ''}"><h4>${esc(b[1])}<small>${b[2] || (b[0] === '1122' ? '' : byKey[b[0]].full ? 'Full Moon' : '')}</small></h4>
       <p class="when"><button data-go="${b[0]}">${nice(b[0])}</button>${withRa ? `<label><input type="checkbox" data-g="boss" data-key="${slug(b[1])}" ${S.boss[slug(b[1])] ? 'checked' : ''}>Analyzed</label>` : ''}</p>
       ${bossGoal(b)}${open(bossKey(b)) ? bossInfo(b[3]) : reveal(bossKey(b))}</div>`).join('')}</div>` : '';
   }).join('');
+}
+
+const BLOCKS = [['Thebel', 2, 16, 0, 94], ['Arqa', 17, 64, 57, 97], ['Yabbashah', 65, 114, 130, 91], ['Tziah', 115, 164, 203, 94], ['Harabah', 165, 214, 256, 99], ['Adamah', 215, 264, 327, 98]];
+const LABEL = [0, 63, 128, 193, 258, 325];
+const climbs = days.map(d => { const m = d.st.map(z => /^Tartarus: \w+, (\d+)F to (\d+)F/.exec(z[1])).find(Boolean); return m ? [d.k, +m[1], +m[2]] : d.k === '0131' ? [d.k, 255, 264] : null; }).filter(Boolean);
+const climbOf = k => climbs.find(c => c[0] === k);
+const blockAt = f => BLOCKS.findIndex(b => f <= b[2]);
+function tower(c, whole) {
+  const now = c ? blockAt(c[1]) : 6, top = BLOCKS[whole ? 5 : Math.min(5, now + 1)];
+  return `<div class="tower ${whole ? 'whole' : ''}" style="--h:${top[3] + top[4]}">${BLOCKS.map(([name, lo, hi, y, h], i) => {
+    if (!whole && i > now + 1) return '';
+    const cls = i < now ? 'lit' : i === now ? 'now' : 'dim', known = whole || i <= now;
+    const count = boss.filter(b => b[2] && blockAt(parseInt(b[2])) === i).length;
+    const at = LABEL[i], label = known ? `<b>${name}</b><span>${i === now && !whole ? `${c[1]}F to ${c[2]}F` : `${lo}F to ${hi}F`}</span>${whole ? `<small>${count} bosses</small>` : ''}` : '';
+    return `<img class="blk ${cls}" src="ui/block${i + 1}.png" alt="" width="184" height="${h}" style="--y:${y}">${label ? (whole ? `<button data-block="${i}" class="lab ${cls}" style="--y:${at}">${label}</button>` : `<p class="lab ${cls}" style="--y:${at}">${label}</p>`) : ''}`;
+  }).join('')}${c ? `<img class="arrow" src="ui/arrow.png" alt="" width="46" height="39" style="--y:${LABEL[now] + 26}">` : ''}</div>`;
 }
 
 function drawPanel(focus) {
@@ -188,7 +206,7 @@ function drawPanel(focus) {
     ${raOf(d).filter(id => achBy[id].g === 'miss').map(id => badge(achBy[id])).join('')}
     ${bossSlot(d)}
     ${d.open ? `<div class="new"><h3>New Requests</h3><p>Take them from Elizabeth in the Velvet Room.</p><ul>${d.open.map(n => reqLine(n, true)).join('')}</ul></div>` : ''}
-    ${slots.map(([s, n, z]) => `<div class="slot ${s}"><h3>${n}</h3>${z.map(x => stepHtml(d, x)).join('')}</div>`).join('')}
+    ${slots.map(([s, n, z]) => `<div class="slot ${s}"><h3>${n}</h3>${s === 'dark' && climbOf(d.k) ? tower(climbOf(d.k)) : ''}${z.map(x => stepHtml(d, x)).join('')}</div>`).join('')}
         ${i === days.length - 1 ? '<div class="more"><h3>The Answer</h3><p>The story goes on for Aigis on March 31.</p><button data-view="answer">Open The Answer</button></div>' : ''}
     ${plain.length ? `<div class="more"><h3>Achievements Today</h3>${plain.map(a => `<label class="${S.ra[a.id] ? 'got' : ''}">${icon(a)}<span><b>${esc(a.n)}</b><small>${esc(a.d)}${a.tip ? ' ' + esc(a.tip) : ''}</small></span><input type="checkbox" data-g="ra" data-key="${a.id}" ${S.ra[a.id] ? 'checked' : ''}></label>`).join('')}</div>` : ''}
     ${d.s ? `<div class="stats">${GOAL.map(([n, g], j) => {
@@ -413,6 +431,11 @@ document.addEventListener('click', e => {
   if (!b) return;
   if (b.dataset.k) { hideTip(); go(b.dataset.k); }
   else if (b.dataset.go) go(b.dataset.go);
+  else if (b.dataset.block) {
+    const list = document.querySelectorAll(`[data-in="${b.dataset.block}"]`);
+    document.querySelectorAll('[data-in]').forEach(x => x.classList.toggle('found', x.dataset.in === b.dataset.block));
+    list[0].scrollIntoView({ block: 'start' });
+  }
   else if (b.dataset.m) { month = b.dataset.m; drawGrid(); }
   else if (b.dataset.jump) {
     e.preventDefault();

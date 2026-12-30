@@ -1,17 +1,19 @@
 # Persona Perfect Schedules
 
-A website with day-by-day calendars for getting everything done in the Persona games.
+A website with day-by-day calendars for getting everything done in the Persona games and Metaphor: ReFantazio.
 
 **[Open the site](https://ppkkkkk.github.io/persona-perfect-schedule/)**
 
 | Game | Status |
 | --- | --- |
 | [Persona 3 FES](https://ppkkkkk.github.io/persona-perfect-schedule/p3fes/) | Ready |
+| Persona 3 Reload | Planned |
 | Persona 3 Portable (FeMC Route) | Planned |
 | Persona 4 | Planned |
 | Persona 4 Golden | Planned |
 | Persona 5 | Planned |
 | Persona 5 Royal | Planned |
+| Metaphor: ReFantazio | Planned |
 
 ## Persona 3 FES
 
@@ -28,4 +30,4 @@ Tick things off as you play. The site remembers your progress in your browser, a
 
 The Persona 3 FES schedule is based on guides by [penguin_knight](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52512), [toburr](https://docs.google.com/spreadsheets/d/1OIICOoAA4KmMxfJl5JoEFZg4EwJK3CFlvOyZVp4HCOA), [neoXsaga](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/61235), [TidalsNotes](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/82817), [QueenMeshi](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52870) and [Ark Tolei](https://docs.google.com/spreadsheets/d/1hJ-OVoIww5t4XXUdAEBe2djuX74NGs36nQk_7cgyhis), with Persona and weapon data from [Megaten Wiki](https://megatenwiki.com/) and the [Megami Tensei Wiki](https://megamitensei.fandom.com/). The achievement set and badges are by Jenettebaghead.
 
-Persona belongs to Atlus. This is a fan project.
+Persona and Metaphor belong to Atlus. This is a fan project.

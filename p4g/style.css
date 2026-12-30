@@ -160,7 +160,7 @@ ol.ans li::before{background:#ff9a12;color:#fff;font:700 14px/22px var(--text)}
 
 .dial>:is(i,svg){color:#ffff1f}
 .ch .gl{margin-right:5px;color:#a3001a}
-.miss{position:relative;padding-top:20px}.miss .check{position:absolute;z-index:2;top:0;right:12px;width:150px;height:auto;transform:rotate(3deg)}
+.heed:has(.check){position:relative;padding-top:20px}.heed .check{position:absolute;z-index:2;top:0;right:12px;width:150px;height:auto;transform:rotate(3deg)}
 
 /* bosses wait on a television */
 .tvbox,.shades li{background:radial-gradient(circle at 50% 120%,#ff3b5c55,transparent 60%),linear-gradient(#3b1470,#7a0f3a)}

@@ -203,7 +203,7 @@ function drawPanel(focus) {
       <div class="dial">${sky(d.w[0])}</div></div>
     <div class="pnav"><button id="pprev" ${i ? '' : 'disabled'}>Previous</button><button id="pdone" aria-pressed="${!!S.day[cur]}">${S.day[cur] ? 'Day Done' : blind && cur === firstOpen() ? 'Open Next Day' : 'Finish This Day'}</button><button id="pnext" ${i < days.length - 1 && near(days[i + 1].k) ? '' : 'disabled'}>Next</button></div>${forecast(i)}
     ${d.dead ? `<p class="alarm">${glyph('fog')}<span><b>Last day for ${d.dead[0]}.</b> The fog comes tomorrow. It has been open since ${nice(d.dead[1])}.</span></p>` : ''}
-    ${misses.length ? `<div class="miss">${GAME.listings ? '<img class="check" src="ui/check.webp" alt="" width="488" height="98">' : ''}${misses.map(badge).join('')}</div>` : ''}
+    ${misses.length ? `<div class="heed">${GAME.listings ? '<img class="check" src="ui/check.webp" alt="" width="488" height="98">' : ''}${misses.map(badge).join('')}</div>` : ''}
     ${foes.length ? `<div class="tvbox"><div class="tvhead"><h3>${foes.length > 1 ? 'Bosses' : 'Boss'}</h3>${spoilSwitch()}</div>${foes.map(bossCard).join('')}</div>` : ''}
     ${places(d).map(g => `<button class="mini wide" data-shadows="${g}">Shadows in ${g}</button>`).join('')}
     ${slots.map(([s, z]) => `<section class="say at-${s}"><h3>${slotName(s, cur)}</h3><div>${z.map(x => stepHtml(d, x)).join('') || ''}${s === 'eve' && end && d.st.some(x => x[2] === 'ending' && x[0] === 'eve') || s === 'day' && d.st.some(x => x[2] === 'ending' && x[0] === 'day') ? spoil || shown.has('end' + d.k) ? '' : `<button class="reveal" data-show="end${d.k}">Show the Way to the True Ending</button>` : ''}</div></section>`).join('')}

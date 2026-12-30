@@ -83,7 +83,7 @@ const wear = (key, d, place) => {
   const order = [place === 'inn' && 'y', (place === 'track' || place === 'tennis' || place === 'volley') && 't', off && (mild ? 'cs' : 'cw'), off && 'c', warm ? 's' : 'w', 'x'];
   return order.find(x => x && o[x]);
 };
-const stand = (key, d, place, cls = '') => { const x = wear(key, d, place), [w, h, hx, top] = CAST[key][x]; return `<img class="${cls}" src="cast/${key}-${x}.webp" alt="" width="${w}" height="${h}" style="--h:${(h / 614).toFixed(3)};--x:${hx};--t:${top}" loading="lazy">`; };
+const stand = (key, d, place, cls = '') => { const x = wear(key, d, place), [w, h, hx, top] = CAST[key][x]; return `<img class="${cls}" src="../shared/cast3/${key}-${x}.webp" alt="" width="${w}" height="${h}" style="--h:${(h / 614).toFixed(3)};--x:${hx};--t:${top}" loading="lazy">`; };
 const keysOf = name => NAMES.filter(([, r]) => r.test(name)).map(([k]) => k);
 function castOf(d, place, st) {
   if (place === 'velvet') return [side === 'm' ? 'elizabeth' : 'theodore'];

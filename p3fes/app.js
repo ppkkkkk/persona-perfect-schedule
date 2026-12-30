@@ -129,13 +129,24 @@ function reqLine(n, open) {
   return `<li><b>#${pad(n)}</b><span>${esc(r.t)}${extra ? `<small>${extra}</small>` : ''}</span></li>`;
 }
 
+const FACES = [...Object.keys(CAST), 'hiraga'];
+function figure(name, d) {
+  const keys = FACES.filter(k => new RegExp(`\\b${k}\\b`, 'i').test(name)).map(k => k === 'hiraga' ? 'keisuke' : k);
+  if (!keys.length) return '';
+  const k = d.k, off = dateOf(k).getDay() === 0 || d.hol, warm = k >= '0601' && k < '1001';
+  return `<i class="fig n${keys.length}" aria-hidden="true">${keys.map(key => {
+    const o = CAST[key], x = [off && (k >= '0429' && k < '1001' ? 'cs' : 'cw'), off && 'c', warm ? 's' : 'w', 'x'].find(n => n && o[n]), [w, h, hx, top] = o[x];
+    return `<img src="../shared/cast3/${key}-${x}.webp" alt="" width="${w}" height="${h}" style="--x:${hx};--t:${top}" >`;
+  }).join('')}</i>`;
+}
 function stepHtml(d, z) {
   const [, t, kind] = z;
   if (kind === 'note') return `<p class="note">${esc(t)}</p>`;
   const id = `${d.k}-${slug(t)}`;
   if (t === '@link') {
     const l = d.link;
-    return `<div class="lk">${box('step', id, S.step[id], `<b>${glyph(l.a)}${linkName(l)}</b><span class="where">${who[l.a]}. ${where[l.a]}.</span>`)}
+    const fig = figure(who[l.a], d);
+    return `<div class="lk ${fig ? 'has' : ''}">${fig}${box('step', id, S.step[id], `<b>${glyph(l.a)}${linkName(l)}</b><span class="where">${who[l.a]}. ${where[l.a]}.</span>`)}
       ${l.p ? `<span class="need">Carry a ${l.a} Persona. <button data-arcana="${l.a}">Find One</button></span>` : ''}
       ${l.init ? `<span class="need">${esc(l.init)}.</span>` : ''}
       ${l.ans.length ? `<ol>${l.ans.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : ''}</div>`;
@@ -144,7 +155,8 @@ function stepHtml(d, z) {
     const r = reqBy[+t.slice(4)];
     return box('req', r.n, S.req[r.n], `<b>#${pad(r.n)} ${esc(r.t)}</b><span class="sub">${esc(r.h)}${r.due ? ` Due ${nice(r.due)}.` : ''}</span>`);
   }
-  return box('step', id, S.step[id], esc(t), kind);
+  const fig = kind === 'night' || kind === 'flag' && !(z[0] === 'day' && d.link) && !(z[0] === 'eve' && d.st.some(x => x[2] === 'night')) ? figure(t.replace(/\(.*?\)/g, '').split('.')[0], d) : '';
+  return fig ? `<div class="talk">${fig}${box('step', id, S.step[id], esc(t), kind)}</div>` : box('step', id, S.step[id], esc(t), kind);
 }
 
 let spoil = false;
@@ -270,7 +282,7 @@ function drawLinks() {
   const behind = Object.keys(at).some(a => Object.keys(at[a]).some(r => late(a, +r, at[a][r])));
   $('lknote').textContent = behind ? 'Pick a rank to open its day. Red ranks are behind the schedule in your save.' : 'Pick a rank to open its day.';
   const ranks = Array.from({ length: 10 }, (_, i) => i + 1);
-  $('ranks').innerHTML = `<thead><tr><th class="name"></th>${ranks.map(r => `<th>${r === 10 ? 'Max' : r}</th>`).join('')}</tr></thead><tbody>${Object.keys(at).map(a => `<tr><th class="name arc">${glyph(a)}${a}<small>${who[a]}</small></th>${ranks.map(r => {
+  $('ranks').innerHTML = `<thead><tr><th class="name"></th>${ranks.map(r => `<th>${r === 10 ? 'Max' : r}</th>`).join('')}</tr></thead><tbody>${Object.keys(at).map(a => `<tr><th class="name arc">${glyph(a)}${a}<small>${who[a]}</small>${figure(who[a], byKey[cur])}</th>${ranks.map(r => {
     const k = at[a][r];
     return `<td><button data-go="${k}" class="${late(a, r, k) ? 'late' : reached(a, r, k) ? 'got' : r === 10 ? 'max' : ''}" aria-label="${a} rank ${r}, ${nice(k)}">${nice(k)}</button></td>`;
   }).join('')}</tr>`).join('')}</tbody>`;

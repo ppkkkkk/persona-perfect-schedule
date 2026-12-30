@@ -400,6 +400,16 @@ table{border-collapse:collapse;width:100%}
 .velvet .head p::before,.velvet .lead::before{background:var(--indigo)}
 .velvet section>h3{color:#fff}
 .velvet footer p{background:#0f0b2c}
+.fig{position:absolute;right:0;top:0;bottom:0;width:136px;overflow:hidden;pointer-events:none}
+.fig::before{content:"";position:absolute;left:14px;bottom:-62px;width:190px;height:190px;border-radius:50%;background:var(--sky)}
+.fig img{filter:none!important;opacity:1!important;--z:.46;--at:54%;--y:10px;position:absolute;left:var(--at);top:var(--y);width:auto;height:auto;max-width:none;transform-origin:0 0;transform:scale(var(--z)) translate(calc(var(--x)*-1px),calc(var(--t)*-1px))}
+.fig.n2 img:first-child{--at:32%;--z:.4}.fig.n2 img+img{--at:74%;--y:46px;--z:.4}
+.lk.has{position:relative;min-height:152px;padding-right:136px}
+.talk{position:relative;display:grid;align-content:center;min-height:132px;margin:4px -14px;padding:6px 140px 6px 14px;background:var(--navy)}
+.talk:last-child{margin-bottom:-12px}
+.ranks .name{position:relative}
+.ranks .fig{width:58px}.ranks .fig::before{left:6px;bottom:-22px;width:60px;height:60px;background:var(--cellpale)}
+.ranks .fig img{--z:.24;--y:4px}.ranks .fig.n2 img:first-child{--at:26%;--z:.2}.ranks .fig.n2 img+img{--at:74%;--y:10px;--z:.2}
 .arc{background:var(--cell);color:var(--indigo);clip-path:polygon(0 50%,16px 0,100% 0,100% 100%,16px 100%)}
 .ranks{min-width:820px;border-collapse:separate;border-spacing:4px}
 .ranks th{text-align:left;font:800 16px/1.05 var(--wide);font-stretch:112%;letter-spacing:-.03em;padding:4px 8px 4px 28px;white-space:nowrap}
@@ -407,7 +417,7 @@ table{border-collapse:collapse;width:100%}
 .ranks thead th{text-align:center;padding:5px 0;background:var(--cell);color:var(--indigo);font-size:17px}
 .ranks thead .name{background:none}
 .ranks td{padding:0;min-width:58px}
-.ranks .name{width:208px}
+.ranks .name{width:232px;min-width:232px;padding-right:62px}
 .ranks button{width:100%;padding:0;min-height:42px;background:#221b56;color:var(--cellpale);font:italic 700 14px/1 var(--wide);font-stretch:88%;border-radius:0;box-shadow:inset 0 0 0 1px #3a3383}
 .ranks button:hover{background:var(--ribbon)}
 .ranks button.max{background:var(--cell);color:var(--indigo)}
@@ -564,3 +574,5 @@ table{border-collapse:collapse;width:100%}
 .gain li b{font:italic 800 17px var(--wide)}
 .gain{margin-top:12px}
 .bossgrid h4 small{flex:none}
+
+@media(max-width:640px){.ranks .fig{display:none}.ranks .name{width:170px;min-width:0;padding-right:8px}}

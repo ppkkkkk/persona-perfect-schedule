@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Persona 4 Perfect Schedule</title>
+<meta name="description" content="A day-by-day calendar for Persona 4 on PlayStation 2: every Social Link maxed in one run, all 50 quests, every exam answer and the true ending.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css?v=6b075900">
+</head>
+<body>
+<header>
+  <h1><a class="logo" href="../index.html" title="All Games"><img src="../logos/p4.png" alt="Persona 4" width="600" height="535"></a><span>Perfect Schedule</span></h1>
+  <nav aria-label="Sections">
+    <a href="#calendar">Calendar</a>
+    <a href="#links">S. Links</a>
+    <a href="#quests">Quests</a>
+    <a href="#bosses">Bosses</a>
+    <a href="#compendium">Personas</a>
+    <a href="#exams">Exams</a>
+    <a href="#rules">Rules</a>
+    <a href="#save">Progress</a>
+  </nav>
+  <a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4 6.5 12l8 8M7 12h12" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>All Games</a>
+</header>
+
+<main>
+  <section id="v-calendar">
+    <div class="cal">
+      <div class="monthbar">
+        <h2 id="mname"></h2>
+        <button id="mprev" aria-label="Previous month">‹</button>
+        <button id="mnext" aria-label="Next month">›</button>
+        <button id="resume">Go to My Day</button>
+      </div>
+      <div class="strip" id="months"></div>
+      <div class="week" aria-hidden="true"><span>Su</span><span>M</span><span>Tu</span><span>W</span><span>Th</span><span>F</span><span>Sa</span></div>
+      <div class="grid" id="grid"></div>
+      <ul class="key" id="key"></ul>
+    </div>
+    <article class="panel" id="panel" tabindex="-1"></article>
+  </section>
+
+  <section id="v-links" hidden>
+    <div class="head"><h2>Social Links</h2><p id="lknote"></p></div>
+    <ul class="slinks" id="slinks"></ul>
+    <h3>Margaret’s Personas</h3>
+    <p class="lead">Fuse each Persona with the skill on it, then show it to her in the Velvet Room.</p>
+    <ul class="marg" id="marg"></ul>
+  </section>
+
+  <section id="v-quests" hidden>
+    <div class="head"><h2>Quests</h2><p id="qcount"></p></div>
+    <div class="tools" data-tools="q">
+      <button data-f="all">All</button><button data-f="open">To Do</button><button data-f="fox">From the Fox</button><button data-f="done">Handed In</button>
+      <input type="search" id="qq" aria-label="Search Quests" placeholder="Search Quests">
+    </div>
+    <ul class="rows" id="qlist"></ul>
+    <p class="none" id="qnone" hidden>No quests match.</p>
+  </section>
+
+  <section id="v-bosses" hidden>
+    <div class="head"><h2>Bosses</h2><p id="bcount"></p></div>
+    <div class="bar"><p>Reveal bosses one at a time, or turn on Boss Spoilers for all of them.</p><button class="switch" data-spoil role="switch"><i></i>Boss Spoilers</button></div>
+    <div id="blist" class="tvs"></div>
+  </section>
+
+  <section id="v-compendium" hidden>
+    <div class="head"><h2>Personas</h2><p id="pcount"></p></div>
+    <p class="lead">Tick a Persona once it is registered. The level is the lowest you need to fuse it. Pick Fuse to see its recipes.</p>
+    <div class="book" id="book"></div>
+  </section>
+
+  <section id="v-exams" hidden>
+    <div class="head"><h2>Exams and Class Questions</h2><p>First place needs every exam answer right and enough Knowledge.</p></div>
+    <div class="terms" id="terms"></div>
+    <h3>In Class</h3>
+    <ul class="quiz" id="quiz"></ul>
+    <h3>Tanaka’s Offers</h3>
+    <p class="lead">Turn on the TV on a Sunday morning. The marked offers are the ones the schedule uses.</p>
+    <div class="scroll"><table id="tv"><thead><tr><th>Sunday</th><th>Offer</th><th>Price</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="v-rules" hidden>
+    <div class="head"><h2>Rules of the Run</h2></div>
+    <div class="prose">
+      <h3>Saving</h3>
+      <ul>
+        <li>Save before you study, read, work or eat at Aiya. The gain is partly luck, and the schedule counts on the bigger one. Reload if you only get the small one.</li>
+        <li>Keep a second save from the start of every week, and one from December 2.</li>
+      </ul>
+      <h3>Social Links</h3>
+      <ul>
+        <li>Carry a Persona of the same Arcana to every link day. It only has to be in your stock. The first rank and the last one do not need it.</li>
+        <li>Join the Soccer Club and the Band. Their answers raise stats that this route needs.</li>
+        <li>Nanako and Dojima end in early November. If one of their evenings goes wrong, reload.</li>
+        <li>When the day asks you to turn down a call, do. Accepting it uses up the afternoon.</li>
+        <li>You can start a romance and still fill every link. The day tells you which answer does it.</li>
+      </ul>
+      <h3>The TV World</h3>
+      <ul>
+        <li>A trip uses the afternoon and leaves you too tired to go out or study at night. You can still talk to your family.</li>
+        <li>Save everyone before the fog. The last day is marked on the calendar, and missing it ends the game.</li>
+        <li>Quest items only drop while you have the quest, so take the quests first.</li>
+        <li>After a rescue, an extra boss moves into the dungeon. Each one gives Courage and a strong weapon.</li>
+      </ul>
+      <h3>If a Link Falls Behind</h3>
+      <ul>
+        <li>Once the fox’s link is full, you can pray at the shrine to bring anyone closer, rain included.</li>
+        <li>Everything here is done by December 12. The days up to December 22 are spare.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="v-save" hidden>
+    <div class="head"><h2>Progress</h2><p>Ticks are kept in this browser.</p></div>
+    <div class="prose">
+      <p>Copy the code to move your ticks to another browser.</p>
+      <div class="tools"><button id="copy">Copy Progress</button><button id="load">Load Progress</button></div>
+      <textarea id="code" rows="5" aria-label="Progress code" placeholder="Paste a progress code, then choose Load Progress"></textarea>
+      <p id="codemsg" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<div id="tip" role="status" hidden></div>
+<button id="fuse" aria-expanded="false" aria-controls="fusion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.5h12M6.8 8l4.4 8.5M17.2 8l-4.4 8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="5" cy="6.5" r="3.6"/><circle cx="19" cy="6.5" r="3.6"/><circle cx="12" cy="18.2" r="3.6"/></svg>Fusion</button>
+<aside id="fusion" aria-label="Fusion Calculator" hidden>
+  <div class="fbar"><h2>Fusion Calculator</h2><button id="fclose">Close</button></div>
+  <div class="ftabs" role="tablist"><button role="tab" data-ftab="recipes">Recipes</button><button role="tab" data-ftab="combine">Combine</button></div>
+  <div class="fopts">
+    <label><input type="checkbox" id="fmine"><span>Only Registered</span></label>
+    <label>Up to Level<input type="number" id="flv" min="1" max="99" inputmode="numeric"></label>
+  </div>
+  <div id="fbox" tabindex="-1"></div>
+  <p class="fby">Fusion rules and data from <a href="https://github.com/aqiu384/megaten-fusion-tool" target="_blank" rel="noopener">megaten-fusion-tool</a> by aqiu384.</p>
+</aside>
+
+<footer>
+  <p>Built on the work of <a href="https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/60532">neoXsaga</a> (route and stats), <a href="https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/55038">penguin_knight</a> (Social Link route), the <a href="https://megatenwiki.com/wiki/Calendar_in_Persona_4">Megami Tensei Wiki</a> (availability) and the <a href="https://megamitensei.fandom.com/wiki/Calendar/Persona_4">Megami Tensei Fandom wiki</a> (answers and quests). Fusion rules and data by <a href="https://github.com/aqiu384/megaten-fusion-tool">aqiu384</a>.</p>
+  <p>This is a fan project. Persona 4, its logo and its menu icons belong to Atlus.</p>
+</footer>
+<script src="../shared/glyphs.js?v=5e691832"></script>
+<script src="../shared/party.js?v=97f9e287"></script>
+<script src="data.js?v=44f3f14b"></script>
+<script src="fusion-data.js?v=897a952c"></script>
+<script src="../shared/fusion.js?v=c925bd86"></script>
+<script src="app.js?v=c0cddfe7"></script>
+<script src="../shared/fusion-panel.js?v=3ffd2cc3"></script>
+</body>
+</html>

@@ -511,3 +511,11 @@ table{border-collapse:collapse;width:100%}
   .ene .weak,.ene .bad{padding:1px 6px;font-size:11px;font-stretch:88%}
   .prose{padding-inline:16px}
 }
+
+.gl{width:1.15em;height:1.15em;margin-right:7px;vertical-align:-.2em;flex:none}
+.ty{display:inline-block;width:18px;height:16px;margin-right:6px;vertical-align:-3px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.party{display:flex;flex-wrap:wrap;align-items:end;gap:4px 10px;margin:9px 0 7px}
+.party>b{align-self:center;margin-right:2px}
+.party span{display:grid;justify-items:center;font-weight:700;line-height:1.1}
+.party img{filter:none!important;width:64px;height:64px;padding:4px 4px 0;object-fit:contain;object-position:bottom;background:radial-gradient(circle at 50% 54%,#5fb0fa 0 27px,#03293f 28px 31px,transparent 32px)}
+.party em{align-self:center;font-style:normal;font-weight:700}

@@ -17,10 +17,9 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .jump img{width:48px;height:48px}
 .jump a:hover{transform:translateY(-4px)}
 .jump a:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.game:target{outline:6px solid #03293f;outline-offset:-6px}
 @media(prefers-reduced-motion:reduce){.jump a{transition:none}}
 h1{margin:0;font-size:clamp(20px,2.4vw,30px);line-height:1.1;font-weight:800;color:#fff}
-main{flex:1;display:grid;grid-template-rows:2fr 1fr 1.5fr 1.2fr 1fr}
+main{flex:1;display:grid;grid-template-rows:2fr 1fr 1.8fr 1.1fr 1fr}
 .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .game{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;min-height:92px;padding:20px var(--pad);background:var(--b);color:var(--c);text-decoration:none}
 h2{margin:0;font-weight:850;line-height:1;font-size:clamp(23px,2.9vw,50px);letter-spacing:-.03em}
@@ -52,7 +51,20 @@ h2 img{display:block;height:auto}
 @container(max-width:620px){.fesin{padding-right:0}.cmd{flex-direction:column;align-items:start;gap:16px}.cmd::before{right:-34px;top:calc(50% - 620px)}.logo img{width:196px}.menu{margin-left:58px}.menu a{min-height:46px}}
 .p3r{--b:#1236c4;--c:#7fe9ff}.p3r h2{font-stretch:75%;font-size:clamp(28px,3.8vw,66px);color:#fff}
 .p3p{--b:#f59ac1;--c:#4a0f2f}.p3p h2{font-stretch:125%}
-.p4{--b:#ffe21f;--c:#1d1a00}.p4 img{width:auto;height:clamp(110px,11vw,170px)}
+.p4{container-type:inline-size;--b:#ffe100;--c:#1a1a1a;position:relative;isolation:isolate;overflow:hidden;flex-wrap:nowrap;justify-content:space-between;min-height:270px}
+.p4::before{content:"";position:absolute;z-index:-1;inset:50% 0 auto;height:104px;transform:translateY(-50%);background:linear-gradient(180deg,#8f8a00 0 5%,#ffcf0a 0 9%,#ffd9a0 0 15%,#d60a12 0 19%,#2fae3f 0 28%,#fff 0 31%,#ffc21a 0 40%,#d8001e 0 53%,#ff8a00 0 58%,#5c0a2a 0 63%,#d9c7e8 0 66%,#ff7a00 0 70%,#c4003d 0 84%,#fff0a0 0 90%,#c5f000 0 94%,#d8cc50 0 100%)}
+.logo4{display:block;position:relative;padding:14px 26px 14px 0}
+.logo4::before{content:"";position:absolute;z-index:-1;inset:0 0 0 calc(var(--pad)*-1);background:#ffe100;clip-path:polygon(0 0,100% 0,calc(100% - 34px) 100%,0 100%)}
+.logo4 img{display:block;width:auto;height:clamp(150px,29cqw,190px)}
+.wheel{flex:none;width:212px;height:212px;border-radius:50%;background:#fff53d;box-shadow:0 0 0 4px #1a1a1a;display:grid;align-content:center}
+.wheel a{position:relative;display:grid;place-items:center;height:32px;color:#1a1a1a;text-decoration:none;text-transform:uppercase;font-size:16px;font-weight:750;font-stretch:125%;line-height:1}
+.wheel:not(:has(:hover,:focus-visible)) a:first-child,.wheel a:is(:hover,:focus-visible){margin:0 -5px;background:#1a1a1a;color:#fff96b;font-size:18px;outline:0}
+.wheel:not(:has(:hover,:focus-visible)) a:first-child::before,.wheel a:is(:hover,:focus-visible)::before{content:"";position:absolute;left:16px;width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:184px 0}
+.logo4:focus-visible{outline:4px solid #1a1a1a;outline-offset:4px}
+.next4{flex:none;min-width:132px;padding:9px 16px;border-radius:26px;background:#1a1a1a;color:#fff;text-align:center;font-size:15px;line-height:1.25}
+.next4 b{display:block;font-size:clamp(30px,5cqw,44px);font-weight:850;font-stretch:125%;letter-spacing:-.04em;line-height:1;color:#ffe100}
+@container(max-width:560px){.next4{display:none}}
+@container(max-width:460px){.wheel{width:184px;height:184px}.wheel a{height:29px;font-size:14px}.wheel:not(:has(:hover,:focus-visible)) a:first-child,.wheel a:is(:hover,:focus-visible){font-size:16px}.wheel:not(:has(:hover,:focus-visible)) a:first-child::before,.wheel a:is(:hover,:focus-visible)::before{box-shadow:164px 0;left:12px}.logo4 img{height:120px}}
 .p4g{--b:#ffc400;--c:#2a1a00}
 .p5{--b:#d9001b;--c:#fff}.p5r{--b:#0a0a0a;--c:#fff}
 .p5 h2,.p5r h2{font-stretch:68%;font-style:italic;font-weight:900}
@@ -66,7 +78,7 @@ footer{padding:14px var(--pad);font-size:14px;color:#03293f}
   <h1>Persona Perfect Schedules</h1>
   <nav class="jump" aria-label="Games">
     <a href="p3fes/index.html" title="Persona 3 FES"><img src="logos/p3f-icon.png" alt="Persona 3 FES" width="132" height="132"></a>
-    <a href="#p4" title="Persona 4 (Planned)"><img src="logos/p4-icon.png" alt="Persona 4, planned" width="132" height="132"></a>
+    <a href="p4/index.html" title="Persona 4"><img src="logos/p4-icon.png" alt="Persona 4" width="132" height="132"></a>
   </nav>
 </header>
 <main>
@@ -90,7 +102,17 @@ footer{padding:14px var(--pad);font-size:14px;color:#03293f}
     <div class="game p3p"><h2>Persona 3 Portable</h2><span>Planned (FeMC Route)</span></div>
   </div>
   <div class="row">
-    <div class="game p4" id="p4"><h2><img src="logos/p4.png" alt="Persona 4" width="600" height="535"></h2><span>Planned</span></div>
+    <div class="game p4">
+      <h2><a class="logo4" href="p4/index.html"><img src="logos/p4.png" alt="Persona 4" width="600" height="535"></a></h2>
+      <nav class="wheel" aria-label="Persona 4">
+        <a href="p4/index.html#calendar">Calendar</a>
+        <a href="p4/index.html#links">S. Links</a>
+        <a href="p4/index.html#quests">Quests</a>
+        <a href="p4/index.html#bosses">Bosses</a>
+        <a href="p4/index.html#compendium">Personas</a>
+      </nav>
+      <div class="next4" id="next4"></div>
+    </div>
     <div class="game p4g"><h2>Persona 4 Golden</h2><span>Planned</span></div>
   </div>
   <div class="row">
@@ -117,6 +139,14 @@ const left = over ? 0 : Math.round((at(MOONS.find(k => at(k) >= day)) - day) / 8
 const turn = left / 29.5, r = 27, wide = Math.abs(r * Math.cos(turn * 2 * Math.PI)), gibbous = turn < .25 || turn > .75;
 document.getElementById('month').textContent = NAMES[day.getMonth()];
 document.getElementById('today').innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="${r}" fill="#0d4766"/>${left ? `<path fill="#ffc64a" d="M30 3A27 27 0 0 ${turn < .5 ? 1 : 0} 30 57A${wide} 27 0 0 ${(turn < .5) === gibbous ? 1 : 0} 30 3"/>` : `<circle cx="30" cy="30" r="${r}" fill="#ffc64a"/>`}</svg><b>${day.getMonth() + 1}/${day.getDate()}</b><span>${WEEK[day.getDay()]}</span><span>${over ? 'Epilogue' : left ? `Full Moon in ${left} ${left === 1 ? 'Day' : 'Days'}` : 'Full Moon'}</span>${done.length ? `<span>${done.length} of 303 Days Done</span>` : ''}`;
+
+let done4 = [];
+const at4 = k => new Date(+k.slice(0, 2) < 4 ? 2012 : 2011, +k.slice(0, 2) - 1, +k.slice(2));
+try { done4 = Object.keys(JSON.parse(localStorage.getItem('p4-schedule')).day).filter(k => /^\d{4}$/.test(k)).sort((a, b) => at4(a) - at4(b)); } catch (e) {}
+const day4 = done4.length ? at4(done4.at(-1)) : at4('0410');
+day4.setDate(day4.getDate() + 1);
+if (day4 > at4('1225')) day4.setTime(at4('0320').getTime());
+document.getElementById('next4').innerHTML = `<b>${day4.getMonth() + 1}/${day4.getDate()}</b>${WEEK[day4.getDay()]}${done4.length ? `<br>${done4.length} of 260 Days Done` : ''}`;
 </script>
 </body>
 </html>

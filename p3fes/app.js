@@ -117,6 +117,8 @@ function icon(a) {
   const own = grey.has(id) ? `icons/${id}.png` : `icons/${a.ico}.png`;
   return `<img class="own" src="${on ? `${ART}${id}.png` : grey.has(id) ? own : `${ART}${id}_lock.png`}" data-own="${own}" alt="" width="64" height="64">`;
 }
+const type = n => `<i class="ty" style="--i:url(ui/${n.toLowerCase()}.png)"></i>`;
+const bring = partyOf(['Yukari', 'Junpei', 'Akihiko', 'Mitsuru', 'Aigis', 'Koromaru', 'Ken', 'Metis']);
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 26);
 const box = (g, key, on, inner, cls = '') => `<label class="step ${cls}"><input type="checkbox" data-g="${g}" data-key="${key}" ${on ? 'checked' : ''}><span>${inner}</span></label>`;
 const badge = (a) => `<div class="badge ${S.ra[a.id] ? 'got' : ''}">${icon(a)}<div><h3>${esc(a.n)}</h3><p><b>${esc(a.d)}</b> ${a.p} points.</p>${a.tip ? `<p>${esc(a.tip)}</p>` : ''}${box('ra', a.id, S.ra[a.id], 'Unlocked')}</div></div>`;
@@ -133,7 +135,7 @@ function stepHtml(d, z) {
   const id = `${d.k}-${slug(t)}`;
   if (t === '@link') {
     const l = d.link;
-    return `<div class="lk">${box('step', id, S.step[id], `<b>${linkName(l)}</b><span class="where">${who[l.a]}. ${where[l.a]}.</span>`)}
+    return `<div class="lk">${box('step', id, S.step[id], `<b>${glyph(l.a)}${linkName(l)}</b><span class="where">${who[l.a]}. ${where[l.a]}.</span>`)}
       ${l.p ? `<span class="need">Carry a ${l.a} Persona. <button data-arcana="${l.a}">Find One</button></span>` : ''}
       ${l.init ? `<span class="need">${esc(l.init)}.</span>` : ''}
       ${l.ans.length ? `<ol>${l.ans.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : ''}</div>`;
@@ -148,14 +150,14 @@ function stepHtml(d, z) {
 let spoil = false;
 try { spoil = localStorage.getItem('p3fes-spoilers') === '1'; } catch (e) {}
 const spoilSwitch = () => `<button class="switch" data-spoil role="switch" aria-checked="${spoil}"><i></i>Boss Spoilers</button>`;
-const hits = (name, list, cls) => list ? `<p class="hits"><b>${name}</b>${list.map(x => `<i class="${cls}">${x}</i>`).join('')}</p>` : '';
+const hits = (name, list, cls) => list ? `<p class="hits"><b>${name}</b>${list.map(x => `<i class="${cls}">${type(x)}${x}</i>`).join('')}</p>` : '';
 const shown = new Set();
 const open = key => spoil || shown.has(key);
 const reveal = key => `<button class="reveal" data-show="${key}">Show Boss Spoilers</button>`;
 const bossKey = b => 'b' + b[0] + slug(b[1]);
 const bossInfo = b => `${b.w || b.x ? hits('Weak To', b.w, 'weak') + hits('Avoid', b.x, 'bad') : b.f ? '' : '<p>No weakness.</p>'}
-  <p><b>Bring:</b> ${esc(b.p)}.</p><p>${esc(b.t)}</p>
-  ${b.f ? `<table><thead><tr><th>Form</th><th>Avoid</th></tr></thead><tbody>${b.f.map(([form, x]) => `<tr><td>${form}</td><td>${x}</td></tr>`).join('')}</tbody></table>` : ''}`;
+  ${bring(b.p)}<p>${esc(b.t)}</p>
+  ${b.f ? `<table><thead><tr><th>Form</th><th>Avoid</th></tr></thead><tbody>${b.f.map(([form, x]) => `<tr><td>${form}</td><td>${/^(Slash|Strike|Pierce|Fire|Ice|Elec|Wind|Light|Dark)$/.test(x) ? `<i class="bad">${type(x)}${x}</i>` : x}</td></tr>`).join('')}</tbody></table>` : ''}`;
 const bossGoal = b => !withRa ? '' : ach.filter(a => a.g === 'miss' && a.day === b[0] && new RegExp('^Defeat (the )?([\\w ]+ and )?' + b[1].split(/,| and /)[0] + 's?\\b').test(a.d) || a.d.includes('defeat Strength and Fortune') && /Strength|Fortune/.test(b[1])).map(a => `<p class="goal"><b>For ${esc(a.n)}:</b> ${esc(a.d)}</p>`).join('');
 const bossCard = b => `<div class="foe"><h4>${esc(b[1])}${b[2] ? `<small>${b[2]}</small>` : ''}</h4>${bossGoal(b)}${open(bossKey(b)) ? bossInfo(b[3]) : reveal(bossKey(b))}</div>`;
 function bossSlot(d) {
@@ -250,18 +252,18 @@ function drawLinks() {
   const behind = Object.keys(at).some(a => Object.keys(at[a]).some(r => late(a, +r, at[a][r])));
   $('lknote').textContent = behind ? 'Pick a rank to open its day. Red ranks are behind the schedule in your save.' : 'Pick a rank to open its day.';
   const ranks = Array.from({ length: 10 }, (_, i) => i + 1);
-  $('ranks').innerHTML = `<thead><tr><th class="name"></th>${ranks.map(r => `<th>${r === 10 ? 'Max' : r}</th>`).join('')}</tr></thead><tbody>${Object.keys(at).map(a => `<tr><th class="name arc">${a}<small>${who[a]}</small></th>${ranks.map(r => {
+  $('ranks').innerHTML = `<thead><tr><th class="name"></th>${ranks.map(r => `<th>${r === 10 ? 'Max' : r}</th>`).join('')}</tr></thead><tbody>${Object.keys(at).map(a => `<tr><th class="name arc">${glyph(a)}${a}<small>${who[a]}</small></th>${ranks.map(r => {
     const k = at[a][r];
     return `<td><button data-go="${k}" class="${late(a, r, k) ? 'late' : reached(a, r, k) ? 'got' : r === 10 ? 'max' : ''}" aria-label="${a} rank ${r}, ${nice(k)}">${nice(k)}</button></td>`;
   }).join('')}</tr>`).join('')}</tbody>`;
-  $('eves').innerHTML = ['Tower', 'Devil'].map(a => `<div><h4>${a}: ${who[a]}</h4><p>${where[a]}.</p><ul>${night.filter(n => n.a === a).map(n => `<li><b>${n.r}</b><span>${n.init ? esc(n.init) : n.ans.length ? n.ans.map(esc).join('<br>') : 'Any answer'}</span></li>`).join('')}</ul></div>`).join('');
+  $('eves').innerHTML = ['Tower', 'Devil'].map(a => `<div><h4>${glyph(a)}${a}: ${who[a]}</h4><p>${where[a]}.</p><ul>${night.filter(n => n.a === a).map(n => `<li><b>${n.r}</b><span>${n.init ? esc(n.init) : n.ans.length ? n.ans.map(esc).join('<br>') : 'Any answer'}</span></li>`).join('')}</ul></div>`).join('');
 }
 
 const inBook = ps => ps.filter(p => S.per[slug(p[0])]).length;
 function drawBook() {
   const all = comp.flatMap(c => c[1]);
   $('pcount').textContent = `${inBook(all)} of ${all.length} registered.`;
-  $('book').innerHTML = comp.map(([a, ps]) => `<div class="${inBook(ps) === ps.length ? 'all' : ''}"><h3 class="arc"><i>${num[a]}</i>${a}<span>${inBook(ps)}/${ps.length}</span></h3>${ps.map(([n, lv, note]) => `<label><input type="checkbox" data-g="per" data-key="${slug(n)}" ${S.per[slug(n)] ? 'checked' : ''}><span><b>${esc(n)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span><em>${lv}</em><button data-fuse="${esc(n)}" aria-label="Fuse ${esc(n)}">Fuse</button></label>`).join('')}</div>`).join('');
+  $('book').innerHTML = comp.map(([a, ps]) => `<div class="${inBook(ps) === ps.length ? 'all' : ''}"><h3 class="arc"><i>${num[a]}</i>${glyph(a)}${a}<span>${inBook(ps)}/${ps.length}</span></h3>${ps.map(([n, lv, note]) => `<label><input type="checkbox" data-g="per" data-key="${slug(n)}" ${S.per[slug(n)] ? 'checked' : ''}><span><b>${esc(n)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span><em>${lv}</em><button data-fuse="${esc(n)}" aria-label="Fuse ${esc(n)}">Fuse</button></label>`).join('')}</div>`).join('');
 }
 function register(key) {
   const mark = (name, on) => set('ra', ach.find(a => a.n === name).id, on);
@@ -316,8 +318,8 @@ function stopHtml(door, x, i) {
   return `<li class="stop ${S.ans[key] ? 'got' : ''}"><span class="fno">${x.f}</span><div>
     ${box('ans', key, S.ans[key], hide ? 'Story Boss' : esc(x.n))}
     ${see ? `<p>${esc(x.t)}</p>` : ''}
-    ${see && x.p ? `<p class="bring">${x.lv ? `<b>Around Level</b> ${x.lv} ` : ''}<b>Bring</b> ${esc(x.p)}</p>` : !see && x.lv ? `<p><b>Around Level</b> ${x.lv}</p>` : ''}
-    ${see && x.e ? `<table class="ene"><thead><tr><th>Shadow</th><th>HP</th><th>Weak To</th><th>Avoid</th></tr></thead><tbody>${x.e.map(e => `<tr><th>${esc(e.n)}${e.q > 1 ? ` ×${e.q}` : ''}</th><td>${e.hp.toLocaleString('en-US')}</td><td>${(e.w || []).map(w => `<i class="weak">${w}</i>`).join('') || 'Nothing'}</td><td>${(e.x || []).map(w => `<i class="bad">${w}</i>`).join('') || 'Nothing'}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${see && x.p ? `${x.lv ? `<p><b>Around Level</b> ${x.lv}</p>` : ''}${bring(x.p)}` : !see && x.lv ? `<p><b>Around Level</b> ${x.lv}</p>` : ''}
+    ${see && x.e ? `<table class="ene"><thead><tr><th>Shadow</th><th>HP</th><th>Weak To</th><th>Avoid</th></tr></thead><tbody>${x.e.map(e => `<tr><th>${esc(e.n)}${e.q > 1 ? ` ×${e.q}` : ''}</th><td>${e.hp.toLocaleString('en-US')}</td><td>${(e.w || []).map(w => `<i class="weak">${type(w)}${w}</i>`).join('') || 'Nothing'}</td><td>${(e.x || []).map(w => `<i class="bad">${type(w)}${w}</i>`).join('') || 'Nothing'}</td></tr>`).join('')}</tbody></table>` : ''}
     ${x.g && !hide ? `<p><b>Reward:</b> ${esc(x.g)}.</p>` : ''}
     ${see ? '' : reveal(key)}
     ${a && !hide ? `<label class="anach ${S.ra[a.id] ? 'got' : ''}">${icon(a)}<span><b>${esc(a.n)}</b><small>${a.p} points</small></span><input type="checkbox" data-g="ra" data-key="${a.id}" aria-label="Unlocked ${esc(a.n)}" ${S.ra[a.id] ? 'checked' : ''}></label>` : ''}

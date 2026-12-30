@@ -9,7 +9,7 @@ A website with day-by-day calendars for getting everything done in the Persona g
 | [Persona 3 FES](https://ppkkkkk.github.io/persona-perfect-schedule/p3fes/) | Ready |
 | Persona 3 Reload | Planned |
 | Persona 3 Portable (FeMC Route) | Planned |
-| Persona 4 | Planned |
+| [Persona 4](https://ppkkkkk.github.io/persona-perfect-schedule/p4/) | Ready |
 | Persona 4 Golden | Planned |
 | Persona 5 | Planned |
 | Persona 5 Royal | Planned |
@@ -29,8 +29,21 @@ A website with day-by-day calendars for getting everything done in the Persona g
 
 Tick things off as you play. The site remembers your progress in your browser, can fill in your achievements from your RetroAchievements account, and can read your PS2 memory card to jump to where you are.
 
+## Persona 4
+
+- What to do each day and evening, from April to the true ending
+- Every social link maxed in one playthrough, with the best answers and the romance choices
+- All 50 quests, with the day to take each one and the day to hand it in
+- Exam and classroom answers, and Tanaka's offers
+- Every boss in order, with weaknesses and who to bring, hidden until you ask
+- Your five stats for every day, and which day each new rank should come
+- The last day to clear each dungeon, marked on the calendar
+- A checklist of all 186 Personas and the same fusion calculator
+
 ## Credits
 
 The Persona 3 FES schedule is based on guides by [penguin_knight](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52512), [toburr](https://docs.google.com/spreadsheets/d/1OIICOoAA4KmMxfJl5JoEFZg4EwJK3CFlvOyZVp4HCOA), [neoXsaga](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/61235), [TidalsNotes](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/82817), [QueenMeshi](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52870), [_Ultimate_Sora_](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/53747) and [Ark Tolei](https://docs.google.com/spreadsheets/d/1hJ-OVoIww5t4XXUdAEBe2djuX74NGs36nQk_7cgyhis), with Persona and weapon data from [Megaten Wiki](https://megatenwiki.com/) and the [Megami Tensei Wiki](https://megamitensei.fandom.com/). The achievement set and badges are by Jenettebaghead, and the fusion calculator uses the rules and data of [megaten-fusion-tool](https://github.com/aqiu384/megaten-fusion-tool) by aqiu384.
 
-Persona and Metaphor belong to Atlus. This is a fan project.
+The Persona 4 schedule is based on guides by [neoXsaga](https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/60532) and [penguin_knight](https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/55038), with availability from the [Megami Tensei Wiki](https://megatenwiki.com/wiki/Calendar_in_Persona_4) and answers and quests from the [Megami Tensei Fandom wiki](https://megamitensei.fandom.com/wiki/Calendar/Persona_4).
+
+Persona and Metaphor, their logos and the menu icons and portraits used here belong to Atlus. This is a fan project.

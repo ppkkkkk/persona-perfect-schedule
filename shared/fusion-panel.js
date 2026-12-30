@@ -30,7 +30,7 @@
       <h4>Skills</h4><div class="fsk">${p.sk.map(([s, l]) => `<span>${esc(s)}${l ? `<small>Lv ${l}</small>` : ''}</span>`).join('')}</div>
       <h4>How to Fuse</h4>
       ${fixed ? `<p><b>${SPREAD[fixed.length]}</b></p>${recipe(fixed)}` : `
-        ${pairs.length ? `<p>${pairs.length} ${pairs.length === 1 ? 'pair' : 'pairs'}, lowest levels first. Purple names are registered.</p>${pairs.slice(0, shown).map(recipe).join('')}` : '<p>No pair works with these settings.</p>'}
+        ${pairs.length ? `<p>${pairs.length} ${pairs.length === 1 ? 'pair' : 'pairs'}, lowest levels first. Marked names are registered.</p>${pairs.slice(0, shown).map(recipe).join('')}` : '<p>No pair works with these settings.</p>'}
         ${pairs.length > shown ? '<button class="fact" data-fmore>Show More</button>' : ''}
         <h4>Triangle Spread</h4>
         ${trios ? (list.length ? `<p>${list.length} ${list.length === 1 ? 'way' : 'ways'}, lowest levels first.</p>${list.slice(0, 60).map(recipe).join('')}` : '<p>No trio works with these settings.</p>') : '<button class="fact" data-ftrio>Show Triangle Spreads</button>'}`}

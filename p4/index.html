@@ -5,7 +5,7 @@
 <title>Persona 4 Perfect Schedule</title>
 <meta name="description" content="A day-by-day calendar for Persona 4 on PlayStation 2: every Social Link maxed in one run, all 50 quests, every exam answer and the true ending.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=b12ec68a">
+<link rel="stylesheet" href="style.css?v=1e8d1f50">
 </head>
 <body>
 <header>
@@ -23,6 +23,7 @@
     <a href="#rules" class="low low-a">Rules</a>
     <a href="#save" class="low low-b">Progress</a>
   </nav>
+  <button id="blind" class="switch" role="switch" aria-checked="false"><i></i>Spoiler-Free</button>
   <button id="raswitch" class="switch" role="switch" aria-checked="false"><i></i>Achievements</button>
 </header>
 
@@ -38,6 +39,7 @@
       <div class="strip" id="months"></div>
       <div class="week" aria-hidden="true"><span>Su</span><span>M</span><span>Tu</span><span>W</span><span>Th</span><span>F</span><span>Sa</span></div>
       <div class="grid" id="grid"></div>
+      <p class="blindnote">Later days are locked. Finish a day to open the next one.</p>
       <ul class="key" id="key"></ul>
     </div>
     <article class="panel" id="panel" tabindex="-1"></article>
@@ -46,6 +48,7 @@
   <section id="v-links" hidden>
     <div class="head"><h2>Social Links</h2><p id="lknote"></p></div>
     <ul class="slinks" id="slinks"></ul>
+    <div id="lklater"></div>
     <h3>Margaret’s Personas</h3>
     <p class="lead">Fuse each Persona with the skill on it, then show it to her in the Velvet Room.</p>
     <ul class="marg" id="marg"></ul>
@@ -58,6 +61,7 @@
       <input type="search" id="qq" aria-label="Search Quests" placeholder="Search Quests">
     </div>
     <ul class="rows" id="qlist"></ul>
+    <div id="qlater"></div>
     <p class="none" id="qnone" hidden>No quests match.</p>
   </section>
 
@@ -66,6 +70,7 @@
     <div class="tools duo"><a href="#bosses">Bosses</a><a href="#shadows">Shadows</a></div>
     <div class="bar"><p>Reveal bosses one at a time, or turn on Boss Spoilers for all of them.</p><button class="switch" data-spoil role="switch"><i></i>Boss Spoilers</button></div>
     <div id="blist" class="tvs"></div>
+    <div id="blater"></div>
   </section>
 
   <section id="v-shadows" hidden>
@@ -112,11 +117,13 @@
     </div>
     <p class="none" id="ranone" hidden>Nothing here yet.</p>
     <ul class="cards" id="ralist"></ul>
+    <div id="ralater"></div>
   </section>
 
   <section id="v-exams" hidden>
     <div class="head"><h2>Exams and Class Questions</h2><p>First place needs every exam answer right and enough Knowledge.</p></div>
     <div class="terms" id="terms"></div>
+    <div id="exlater"></div>
     <h3>In Class</h3>
     <ul class="quiz" id="quiz"></ul>
   </section>
@@ -143,13 +150,14 @@
       <h3>Saving</h3>
       <ul>
         <li>Save before you study, read, work or eat at Aiya. The gain is partly luck, and the schedule counts on the bigger one. Reload if you only get the small one.</li>
-        <li>Keep a second save from the start of every week, and one from December 2.</li>
+        <li>Keep a second save from the start of every week<span class="spoils">, and one from December 2</span>.</li>
+        <li>Turn on Spoiler-Free to lock the days ahead. Finishing a day opens the next one, and every page only shows what you have reached.</li>
       </ul>
       <h3>Social Links</h3>
       <ul>
         <li>Carry a Persona of the same Arcana to every link day. It only has to be in your stock. The first rank and the last one do not need it.</li>
         <li>Join the Soccer Club and the Band. Their answers raise stats that this route needs.</li>
-        <li>Nanako and Dojima end in early November. If one of their evenings goes wrong, reload.</li>
+        <li class="spoils">Nanako and Dojima end in early November. If one of their evenings goes wrong, reload.</li>
         <li>When the day asks you to turn down a call, do. Accepting it uses up the afternoon.</li>
         <li>Dating is up to you, and either way fills the link. Choose who to date on the Social Links page, and the deciding days show what to answer. You can date more than one girl without losing a link.</li>
       </ul>
@@ -203,10 +211,11 @@
 <script src="../shared/shadows.js?v=23e6ae29"></script>
 <script src="shadow-data.js?v=364af6c5"></script>
 <script src="cast.js?v=d25034c1"></script>
+<script src="../shared/lock.js?v=f15d2a29"></script>
 <script src="data.js?v=a54b0fda"></script>
 <script src="fusion-data.js?v=deab5376"></script>
 <script src="../shared/fusion.js?v=65db0182"></script>
-<script src="app.js?v=2dddf094"></script>
+<script src="app.js?v=716fdacf"></script>
 <script src="../shared/fusion-panel.js?v=c97b4ed5"></script>
 </body>
 </html>

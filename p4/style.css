@@ -440,3 +440,17 @@ header nav .low[aria-current]{margin:0;background:var(--ink);font-size:13.5px}he
 @media(max-width:860px){.pic .fig.set img{width:52px;bottom:4px}}
 .fig.glasses img{width:138px;right:4px;bottom:26px}.pic .fig.glasses img{width:76px;bottom:16px}
 @media(max-width:860px){.pic .fig.glasses img{width:60px;bottom:13px}}
+
+.blindnote{display:none;margin:12px 0 0;font-weight:700}.blind .blindnote{display:block}.blind:not(.ended) .spoils{display:none!important}
+.lock{width:18px;height:18px;fill:currentColor;flex:none}
+.closed{display:grid;justify-items:center;gap:11px;margin:18px 6px;border-radius:26px;background:var(--pale);color:var(--ink);padding:30px 20px;text-align:center}
+.closed .lock{width:50px;height:50px}.closed h2{font-size:28px}.closed p{max-width:30ch;margin:0}
+.later{display:flex;align-items:center;gap:10px;margin:14px 0;padding:11px 15px;font-weight:700;border-radius:22px;background:var(--pale);color:var(--ink)}
+#wall .hid{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:#0002;color:#0006}
+.day.shut{background:color-mix(in srgb,var(--pale) 45%,transparent);box-shadow:none;color:#6b6420}.day.shut .lock{position:absolute;left:50%;top:60%;translate:-50% -50%;width:24px;height:24px;opacity:.5}
+.day.shut:hover .lock,.day.shut[aria-pressed=true] .lock{opacity:1}
+.day.shut[aria-pressed=true]{background:var(--coal);color:#fff96b}.day.shut .t>b{opacity:.65}
+.pill .lock{width:13px;height:13px;margin:0 auto}
+@media(max-width:560px){#wall .hid{width:36px;height:36px}}
+#blind{min-height:38px;padding:0 15px 0 12px;font-size:14px}
+@media(max-width:560px){h1{grid-row:1/4}#blind{grid-column:2;justify-self:end}}

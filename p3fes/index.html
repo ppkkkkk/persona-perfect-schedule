@@ -5,7 +5,7 @@
 <title>Persona 3 FES Perfect Schedule</title>
 <meta name="description" content="A day-by-day calendar for Persona 3 FES: every social link maxed, 98 requests, first place in all four exams, and all 170 RetroAchievements placed on their days.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=e61814ea">
+<link rel="stylesheet" href="style.css?v=600e0a4f">
 </head>
 <body data-side="April">
 <header>
@@ -18,7 +18,7 @@
     <a href="#links">Social Links</a>
     <a href="#compendium">Compendium</a>
     <a href="#bosses">Bosses</a>
-    <a href="#answer">The Answer</a>
+    <a href="#answer" class="spoils">The Answer</a>
     <a href="#exams">Exams</a>
     <a href="#rules">Rules</a>
     <a href="#save">Save Data</a>
@@ -33,11 +33,13 @@
         <h2 id="mname"></h2>
         <button id="mnext" aria-label="Next month">›</button>
         <button id="resume">Go to My Day</button>
+        <button id="blind" class="switch" role="switch" aria-checked="false"><i></i>Spoiler-Free</button>
         <button id="raswitch" class="switch" role="switch" aria-checked="false"><i></i>Achievements</button>
       </div>
       <div class="strip" id="months"></div>
       <div class="week" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
       <div class="grid" id="grid"></div>
+      <p class="blindnote">Later days are locked. Finish a day to open the next one.</p>
       <ul class="key">
         <li><i class="k-day"></i>Afternoon</li>
         <li><i class="k-night"></i>Evening</li>
@@ -83,6 +85,7 @@
     </div>
     <p class="none" id="ranone" hidden>Nothing here yet.</p>
     <ul class="cards" id="ralist"></ul>
+    <div id="ralater"></div>
     <p><button data-view="bosses">Bosses to Analyze</button></p>
     <details class="wide"><summary>Tanaka’s Offers</summary><p>Turn on the TV in your room on a Sunday. A day out by phone invitation skips the show.</p><div class="scroll"><table id="tv"><thead><tr><th>Sunday</th><th>Offer</th><th>Price</th></tr></thead><tbody></tbody></table></div></details>
   </section>
@@ -94,16 +97,18 @@
       <input type="search" id="rqq" aria-label="Search Requests" placeholder="Search Requests">
     </div>
     <ul class="rows" id="rqlist"></ul>
+    <div id="rqlater"></div>
     <p class="none" id="rqnone" hidden>No requests match.</p>
   </section>
 
   <section id="v-links" hidden>
     <div class="head"><h2>Social Links</h2><p id="lknote"></p></div>
-    <p class="lead">Yuko, Chihiro, Yukari, Mitsuru and Fuuka become your girlfriends by themselves as their links grow. They get jealous of each other, so keep to these dates.</p>
+    <p class="lead spoils">Yuko, Chihiro, Yukari, Mitsuru and Fuuka become your girlfriends by themselves as their links grow. They get jealous of each other, so keep to these dates.</p>
     <div class="scroll"><table class="ranks" id="ranks"></table></div>
-    <h3>Evening Links</h3>
-    <p class="lead">Neither one uses your afternoon. Mutatsu wants a Tower Persona from rank 4 on. Tanaka never needs one.</p>
-    <div class="eves" id="eves"></div>
+    <div id="lklater"></div>
+    <h3 class="spoils">Evening Links</h3>
+    <p class="lead spoils">Neither one uses your afternoon. Mutatsu wants a Tower Persona from rank 4 on. Tanaka never needs one.</p>
+    <div class="eves spoils" id="eves"></div>
   </section>
 
   <section id="v-compendium" hidden>
@@ -117,6 +122,7 @@
     <div class="tools duo"><a href="#bosses">Bosses</a><a href="#shadows">Shadows</a></div>
     <div class="anbar bossbar"><p>Reveal bosses one at a time, or turn on Boss Spoilers to see weaknesses, who to bring and how to win for all of them.</p><button class="switch" data-spoil role="switch"><i></i>Boss Spoilers</button></div>
     <div class="bosscols"><div id="bosstower"></div><div id="bosslist"></div></div>
+    <div id="bslater"></div>
   </section>
 
   <section id="v-shadows" hidden>
@@ -158,6 +164,7 @@
   <section id="v-exams" hidden>
     <div class="head"><h2>Exams and Class Questions</h2><p>First place needs every exam answer right and enough Academics.</p></div>
     <div class="terms" id="terms"></div>
+    <div id="exlater"></div>
     <h3>In Class</h3>
     <ul class="quiz" id="quiz"></ul>
     <h3>Raise a Stat</h3>
@@ -172,6 +179,7 @@
       <ul>
         <li class="ra-only">Start on Hard. Beating the final boss on Hard is its own achievement, and nothing unlocks on Easy.</li>
         <li class="ra-only">Stay on your first cycle. 27 of the 35 missables only count on a new game.</li>
+        <li>Turn on Spoiler-Free to lock the days ahead. Finishing a day opens the next one, and every page only shows what you have reached.</li>
         <li>Keep one save per week and one from the night before every Full Moon.</li>
       </ul>
       <h3>Social Links</h3>
@@ -179,9 +187,9 @@
         <li>Carry a Persona of the same Arcana when a day says so. It only has to be in stock, and it adds half again to every answer.</li>
         <li>Late night calls decide which Sundays you get. Only accept the ones on the calendar.</li>
         <li>If a link falls behind, draw a fortune at Naganaki Shrine and think of that person. It takes the afternoon and adds 10 points, or 15 with a matching Persona.</li>
-        <li>Yuko, Chihiro, Yukari, Mitsuru and Fuuka become girlfriends as their links grow. There is no way to stay friends, so filling every link means dating all five.</li>
-        <li>A girlfriend gets jealous. Her link reverses if you do not see her for 60 days, and every day with another of the five takes 15 days off that. This calendar is built around the limit, and it is tightest with Yukari, so do not skip December 2.</li>
-        <li>If a Justice or Strength day goes wrong, reload. Everything after June leans on them.</li>
+        <li class="spoils">Yuko, Chihiro, Yukari, Mitsuru and Fuuka become girlfriends as their links grow. There is no way to stay friends, so filling every link means dating all five.</li>
+        <li class="spoils">A girlfriend gets jealous. Her link reverses if you do not see her for 60 days, and every day with another of the five takes 15 days off that. This calendar is built around the limit, and it is tightest with Yukari, so do not skip December 2.</li>
+        <li class="spoils">If a Justice or Strength day goes wrong, reload. Everything after June leans on them.</li>
       </ul>
       <h3>Stats</h3>
       <ul>
@@ -198,8 +206,8 @@
         <li>Elizabeth holds you to three requests at once.</li>
         <li>The calendar marks the nights that matter. From June 20 any free evening can be an extra climb, unless the day says Tartarus is closed.</li>
       </ul>
-      <h3>Before January 31</h3>
-      <ul>
+      <h3 class="spoils">Before January 31</h3>
+      <ul class="spoils">
         <li>Finish the Compendium. You need level 90 and every social link maxed for the last ones.</li>
         <li class="ra-only">Pick up all 16 unique weapons from Shinshoudo Antiques. Each one uses a Nihil weapon of any type, so keep every one that golden hand Shadows drop.</li>
         <li class="ra-only">Watch the ten dorm recordings in the command room on the fourth floor.</li>
@@ -233,11 +241,12 @@
 <script src="../shared/shadows.js?v=23e6ae29"></script>
 <script src="shadow-data.js?v=47335c67"></script>
 <script src="../shared/cast3.js?v=23d02510"></script>
+<script src="../shared/lock.js?v=f15d2a29"></script>
 <script src="data.js?v=c7dcc1e7"></script>
 <script src="fusion-data.js?v=80765760"></script>
 <script src="../shared/fusion.js?v=65db0182"></script>
 <script src="save.js?v=563ed3fe"></script>
-<script src="app.js?v=6bed2a2e"></script>
+<script src="app.js?v=aaded4a8"></script>
 <script src="../shared/fusion-panel.js?v=c97b4ed5"></script>
 </body>
 </html>

@@ -42,6 +42,14 @@ const set = (g, key, on) => { if (on) S[g][key] = 1; else delete S[g][key]; save
 const firstOpen = () => days[Math.min(days.length - 1, days.findLastIndex(d => S.day[d.k]) + 1)].k;
 let cur = firstOpen(), month = cur.slice(0, 2), view = 'calendar', filter = 'all', spoil = read('p4-spoilers') === '1';
 let group = 'miss', raFilter = 'all', withRa = read('p4-achievements') ? read('p4-achievements') === '1' : Object.keys(S.ra).length > 0;
+let blind = read('p4-blind') === '1';
+const near = k => !blind || !k || dateOf(k) <= dateOf(firstOpen());
+const ended = () => !blind || firstOpen() === days.at(-1).k;
+function shade() {
+  document.documentElement.classList.toggle('blind', blind);
+  document.documentElement.classList.toggle('ended', ended());
+}
+const hushed = x => blind && !S.ra[x.id] && !(x.k ? near(x.k) : x.g === 'comp' || ended());
 const raOf = k => withRa ? ach.filter(x => x.k === k) : [];
 const ART = 'https://media.retroachievements.org/Badge/';
 const icon = x => `<img src="${ART}${S.art[x.id] || x.ico}${S.ra[x.id] ? '' : '_lock'}.png" alt="" width="64" height="64" loading="lazy">`;
@@ -73,6 +81,7 @@ function cellNight(d) {
 }
 
 function drawGrid() {
+  shade();
   const list = days.filter(d => d.k.startsWith(month)), i = MONTHS.findIndex(m => m[0] === month);
   $('mname').textContent = MONTHS[i][1];
   $('mprev').disabled = !i; $('mnext').disabled = i === MONTHS.length - 1;
@@ -82,6 +91,10 @@ function drawGrid() {
   }).join('');
   const lead = dateOf(list[0].k).getDay();
   $('grid').innerHTML = '<span></span>'.repeat(lead) + list.map(d => {
+    if (!near(d.k)) {
+      const w = dateOf(d.k).getDay();
+      return `<button class="day shut ${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}" data-k="${d.k}" aria-pressed="${d.k === cur}" aria-label="${WEEK[w]} ${nice(d.k)}, locked"><span class="t"><b>${+d.k.slice(2)}</b></span>${LOCK}</button>`;
+    }
     const w = dateOf(d.k).getDay(), [kind, name, ic, r] = cellDay(d), [en, ei, er] = cellNight(d);
     const got = d.st.filter(z => z[2] === 'take').length;
     const cls = ['day', kind, w === 0 && 'sun', w === 6 && 'sat', d.hol && 'sun', d.dead && 'dead', S.day[d.k] && 'past'].filter(Boolean).join(' ');
@@ -177,11 +190,17 @@ function drawPanel(focus) {
   const d = byKey[cur], i = days.indexOf(d), foes = boss.filter(b => b.k === cur), end = d.st.some(z => z[2] === 'ending');
   const slots = ['school', 'day', 'eve'].map(s => [s, d.st.filter(z => z[0] === s)]).filter(x => x[1].length);
   const prev = days[i - 1];
+  if (!near(cur)) {
+    $('panel').innerHTML = `<div class="phead"><p class="date"><b>${cur.slice(0, 2)}/${cur.slice(2)}</b> ${WK[dateOf(cur).getDay()]}</p><p class="when">${WEEK[dateOf(cur).getDay()]}</p></div>${closedDay(nice(firstOpen()))}`;
+    $('panel').scrollTop = 0;
+    if (focus && innerWidth <= 1100) $('panel').scrollIntoView({ block: 'start' });
+    return;
+  }
   $('panel').innerHTML = `
     <div class="phead"><p class="date"><b>${cur.slice(0, 2)}/${cur.slice(2)}</b> ${WK[dateOf(cur).getDay()]}</p>
       <p class="when">${d.hol || WEEK[dateOf(cur).getDay()]}<small>${d.w.map(w => WEATHER[w]).join(', then ')}</small></p>
       <div class="dial">${sky(d.w[0])}</div></div>
-    <div class="pnav"><button id="pprev" ${i ? '' : 'disabled'}>Previous</button><button id="pdone" aria-pressed="${!!S.day[cur]}">${S.day[cur] ? 'Day Done' : 'Finish This Day'}</button><button id="pnext" ${i < days.length - 1 ? '' : 'disabled'}>Next</button></div>
+    <div class="pnav"><button id="pprev" ${i ? '' : 'disabled'}>Previous</button><button id="pdone" aria-pressed="${!!S.day[cur]}">${S.day[cur] ? 'Day Done' : blind && cur === firstOpen() ? 'Open Next Day' : 'Finish This Day'}</button><button id="pnext" ${i < days.length - 1 && near(days[i + 1].k) ? '' : 'disabled'}>Next</button></div>
     ${d.dead ? `<p class="alarm">${glyph('fog')}<span><b>Last day for ${d.dead[0]}.</b> The fog comes tomorrow. It has been open since ${nice(d.dead[1])}.</span></p>` : ''}
     ${raOf(cur).filter(x => x.g === 'miss').map(badge).join('')}
     ${foes.length ? `<div class="tvbox"><div class="tvhead"><h3>${foes.length > 1 ? 'Bosses' : 'Boss'}</h3>${spoilSwitch()}</div>${foes.map(bossCard).join('')}</div>` : ''}
@@ -208,27 +227,33 @@ function finish() {
 
 function drawLinks() {
   $('lknote').textContent = 'Pick a rank to open its day.';
+  let late = 0;
   $('slinks').innerHTML = ARCANA.map(a => {
+    if (!near(Object.values(links[a]).sort((x, y) => dateOf(x) - dateOf(y))[0])) { late++; return ''; }
     const at = links[a], keys = Object.keys(at).map(Number), got = keys.filter(r => S.day[at[r]]).length ? Math.max(...keys.filter(r => S.day[at[r]])) : 0;
     return `<li class="${got === 10 ? 'max' : ''}">${tarot(a)}<span class="pic">${figure(who[a], cur)}</span><div class="sl"><p class="rk">${got === 10 ? '<b>Max</b>' : `Rank <b>${got}</b>`}</p><span class="ar">${a}</span></div>
       <div class="nm"><h3>${who[a]}</h3><p>${where[a]}.</p>${DATES.includes(a) ? heart(a) : ''}</div>
-      <div class="pill">${Array.from({ length: 10 }, (_, i) => i + 1).map(r => at[r] ? `<button data-go="${at[r]}" class="${S.day[at[r]] ? 'got' : ''}" aria-label="${a} ${r === 10 ? 'max' : 'rank ' + r}, ${nice(at[r])}"><i></i><span>${nice(at[r])}</span></button>` : '<span class="skip"><i></i></span>').join('')}</div></li>`;
+      <div class="pill">${Array.from({ length: 10 }, (_, i) => i + 1).map(r => at[r] && !near(at[r]) ? `<span class="skip"><i></i>${LOCK}</span>` : at[r] ? `<button data-go="${at[r]}" class="${S.day[at[r]] ? 'got' : ''}" aria-label="${a} ${r === 10 ? 'max' : 'rank ' + r}, ${nice(at[r])}"><i></i><span>${nice(at[r])}</span></button>` : '<span class="skip"><i></i></span>').join('')}</div></li>`;
   }).join('');
-  $('marg').innerHTML = Object.entries(marg).map(([r, m]) => `<li><span class="card">${r === '10' ? 'Max' : r}</span><div><h4>${esc(m[0])} with ${esc(m[1])}</h4><p>${esc(m[2])}</p></div><button data-go="${links.Empress[r]}">${nice(links.Empress[r])}</button><button data-fuse="${esc(m[0])}">Fuse</button></li>`).join('');
+  $('lklater').innerHTML = laterLine(late, 'Social Links open');
+  $('marg').innerHTML = Object.entries(marg).filter(([r]) => near(links.Empress[r])).map(([r, m]) => `<li><span class="card">${r === '10' ? 'Max' : r}</span><div><h4>${esc(m[0])} with ${esc(m[1])}</h4><p>${esc(m[2])}</p></div><button data-go="${links.Empress[r]}">${nice(links.Empress[r])}</button><button data-fuse="${esc(m[0])}">Fuse</button></li>`).join('');
 }
 
 function drawQuests() {
   const q = $('qq').value.trim().toLowerCase();
   $('qcount').textContent = `${quest.filter(x => S.quest[x.n]).length} of 50 handed in.`;
-  const list = quest.filter(x => (filter === 'all' || filter === 'done' && S.quest[x.n] || filter === 'open' && !S.quest[x.n] || filter === 'fox' && x.w === 'Fox') && `${num(x.n)} ${x.t} ${x.w} ${x.h}`.toLowerCase().includes(q));
+  const known = quest.filter(x => near(x.o || x.k));
+  $('qlater').innerHTML = laterLine(quest.length - known.length, 'quests open');
+  const list = known.filter(x => (filter === 'all' || filter === 'done' && S.quest[x.n] || filter === 'open' && !S.quest[x.n] || filter === 'fox' && x.w === 'Fox') && `${num(x.n)} ${x.t} ${x.w} ${x.h}`.toLowerCase().includes(q));
   $('qlist').innerHTML = list.map(x => `<li class="${S.quest[x.n] ? 'got' : ''}"><input type="checkbox" data-g="quest" data-key="${x.n}" aria-label="Handed in ${num(x.n)}" ${S.quest[x.n] ? 'checked' : ''}><span class="no">${String(x.n).padStart(3, '0')}</span><div><h3>${esc(x.t)}</h3><p>${esc(x.h)}</p><p class="meta"><span>${esc(x.w)}</span><span>Reward: ${/^Hermit/.test(x.r) ? `Hermit ${x.r === 'Hermit Max' ? 'toward max' : 'rank ' + x.r.split(' ')[1]}` : esc(x.r)}</span></p><p>${x.k ? `<button data-go="${x.k}">Take on ${nice(x.k)}</button>` : `<button data-go="${x.o}">Opens ${nice(x.o)}</button>`}${x.d ? `<button data-go="${x.d}">Hand In on ${nice(x.d)}</button>` : ''}</p></div></li>`).join('');
-  $('qnone').hidden = list.length > 0;
+  $('qnone').hidden = list.length > 0 || !known.length;
 }
 
 function drawBosses() {
   $('bcount').textContent = `${boss.filter(b => S.boss[slug(b.n)]).length} of ${boss.length} beaten.`;
   document.querySelector('.bar [data-spoil]').setAttribute('aria-checked', spoil);
-  $('blist').innerHTML = boss.map(b => `<div class="tvbox ${S.boss[slug(b.n)] ? 'got' : ''}"><h4>${bossName(b)}</h4><p class="tag">${bossTag(b)}</p>
+  $('blater').innerHTML = laterLine(boss.filter(b => !near(b.k)).length, 'bosses appear');
+  $('blist').innerHTML = boss.filter(b => near(b.k)).map(b => `<div class="tvbox ${S.boss[slug(b.n)] ? 'got' : ''}"><h4>${bossName(b)}</h4><p class="tag">${bossTag(b)}</p>
     <p class="act"><button data-go="${b.k}">${nice(b.k)}</button><label><input type="checkbox" data-g="boss" data-key="${slug(b.n)}" ${S.boss[slug(b.n)] ? 'checked' : ''}>Beaten</label></p>
     ${seen(b) ? bossInfo(b) : reveal(bossKey(b))}</div>`).join('');
 }
@@ -243,22 +268,26 @@ function drawBook() {
 function drawExams() {
   const T = [['May Midterms', '05', '0519', 'Knowledge rank 3 puts you in the top ten.'], ['July Finals', '07', '0725', 'Knowledge rank 4 for first place.'], ['October Midterms', '10', '1024', 'Knowledge rank 5 for first place.'], ['December Finals', '1', '1208', 'Knowledge rank 5 for first place.']];
   const ex = d => d.st.filter(z => z[2] === 'exam');
-  $('terms').innerHTML = T.map(([n, m, res, goal]) => `<div class="say"><h3>${n}</h3><div><p>${goal} Results on ${nice(res)}.</p><dl>${days.filter(d => ex(d).length && (m === '1' ? d.k >= '1128' && d.k <= '1202' : d.k.startsWith(m))).map(d => `<dt><button data-go="${d.k}">${nice(d.k)}</button></dt><dd>${ex(d).flatMap(z => z[1].split(' | ')).map(a => `<span>${esc(a)}</span>`).join('')}</dd>`).join('')}</dl></div></div>`).join('');
-  $('quiz').innerHTML = days.flatMap(d => d.st.filter(z => z[2] === 'class').map(z => `<li><button data-go="${d.k}">${nice(d.k)}</button><span>${esc(z[1])}<small>${z[3]}</small></span></li>`)).join('');
+  const here = days.filter(d => near(d.k)), of = m => here.filter(d => ex(d).length && (m === '1' ? d.k >= '1128' && d.k <= '1202' : d.k.startsWith(m)));
+  $('exlater').innerHTML = blind ? `<p class="later">${LOCK}Later answers open with their days.</p>` : '';
+  $('terms').innerHTML = T.filter(t => of(t[1]).length).map(([n, m, res, goal]) => `<div class="say"><h3>${n}</h3><div><p>${goal} Results on ${nice(res)}.</p><dl>${of(m).map(d => `<dt><button data-go="${d.k}">${nice(d.k)}</button></dt><dd>${ex(d).flatMap(z => z[1].split(' | ')).map(a => `<span>${esc(a)}</span>`).join('')}</dd>`).join('')}</dl></div></div>`).join('');
+  $('quiz').innerHTML = here.flatMap(d => d.st.filter(z => z[2] === 'class').map(z => `<li><button data-go="${d.k}">${nice(d.k)}</button><span>${esc(z[1])}<small>${z[3]}</small></span></li>`)).join('');
 }
 
 const PLACES = [...new Set(SHADOWS.map(x => x.g))];
-const shades = shadowList({ list: SHADOWS, tabs: $('shtabs'), input: $('shq'), hits });
+const shades = shadowList({ list: SHADOWS, tabs: $('shtabs'), input: $('shq'), hits, may: g => !blind || near(days.find(d => places(d).includes(g))?.k || days.at(-1).k) });
 
 function drawAch() {
   const got = ach.filter(x => S.ra[x.id]), at = x => x.k ? days.indexOf(byKey[x.k]) : 999;
   const of = g => ach.filter(x => x.g === g).sort((x, y) => at(x) - at(y));
   $('racount').textContent = `${got.length} of ${ach.length} unlocked, ${got.reduce((n, x) => n + x.p, 0)} of ${ach.reduce((n, x) => n + x.p, 0).toLocaleString('en-US')} points.`;
-  $('wall').innerHTML = GROUPS.flatMap(([g]) => of(g)).map(x => `<a href="#achievements" data-jump="${x.id}" class="${x.g === 'miss' ? 'miss' : ''}" aria-label="${esc(x.n)}">${icon(x)}</a>`).join('');
+  $('wall').innerHTML = GROUPS.flatMap(([g]) => of(g)).map(x => hushed(x) ? `<span class="hid">${LOCK}</span>` : `<a href="#achievements" data-jump="${x.id}" class="${x.g === 'miss' ? 'miss' : ''}" aria-label="${esc(x.n)}">${icon(x)}</a>`).join('');
   $('groups').innerHTML = GROUPS.map(([g, n]) => `<button data-group="${g}" aria-pressed="${g === group}">${n} <small>${of(g).filter(x => S.ra[x.id]).length}/${of(g).length}</small></button>`).join('');
-  const list = of(group).filter(x => raFilter === 'all' || (raFilter === 'done') === !!S.ra[x.id]);
+  const quiet = of(group).filter(hushed).length;
+  $('ralater').innerHTML = laterLine(quiet, 'achievements show up');
+  const list = of(group).filter(x => !hushed(x) && (raFilter === 'all' || (raFilter === 'done') === !!S.ra[x.id]));
   $('ralist').innerHTML = list.map(x => `<li id="r${x.id}" class="${S.ra[x.id] ? 'got' : ''}">${icon(x)}<div><h3>${esc(x.n)}</h3><p><b>${esc(x.d)}</b></p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}<p>${x.k ? `<button data-go="${x.k}">${nice(x.k)}</button> ` : ''}${x.p} points${x.ng ? ', new game only' : ''}</p></div><input type="checkbox" data-g="ra" data-key="${x.id}" aria-label="Unlocked ${esc(x.n)}" ${S.ra[x.id] ? 'checked' : ''}></li>`).join('');
-  $('ranone').hidden = list.length > 0;
+  $('ranone').hidden = list.length > 0 || quiet > 0;
 }
 
 const JOBS = [
@@ -285,9 +314,10 @@ const BOOKS = [
   ['Witch Detective', 'Kou, on May 29', 'Understanding and Diligence'], ['Guide to Pests', 'Quest #022', 'Knowledge and Courage'], ['Fun with Numbers', 'Kou, on July 17', 'Understanding and Diligence'], ['Riddlemania', 'Quest #027', 'Understanding and Diligence'], ['Who Am I?', 'Quest #034', 'Knowledge and Diligence']];
 function drawTown() {
   $('jobs').tBodies[0].innerHTML = JOBS.map(([n, w, r, p, by]) => `<tr><td>${n}</td><td>${w}</td><td>${r}</td><td>${p ? `${p.map(v => v ? yen(v) : 'None').join(', ')}${by ? `<small>By ${by}</small>` : ''}` : 'None'}</td></tr>`).join('');
-  $('fish').tBodies[0].innerHTML = FISH.map(([m, t, f], i) => `<tr class="${FISH[i - 1]?.[0] === m ? '' : 'top'}"><td>${FISH[i - 1]?.[0] === m ? '' : m}</td><td>${t}</td><td>${f}</td></tr>`).join('');
+  const until = MONTHS.findIndex(m => firstOpen().startsWith(m[0]));
+  $('fish').tBodies[0].innerHTML = FISH.filter(([m]) => !blind || MONTHS.findIndex(x => x[1] === m) <= until || ended()).map(([m, t, f], i) => `<tr class="${FISH[i - 1]?.[0] === m ? '' : 'top'}"><td>${FISH[i - 1]?.[0] === m ? '' : m}</td><td>${t}</td><td>${f}</td></tr>`).join('');
   $('books').tBodies[0].innerHTML = BOOKS.map(([n, w, r]) => `<tr><td>${n}</td><td>${w}</td><td>${r}</td></tr>`).join('');
-  $('tv').tBodies[0].innerHTML = tv.map(([k, t, p, buy]) => `<tr class="${buy ? 'buy' : ''}"><td><button data-go="${k}">${nice(k)}</button></td><td>${esc(t)}</td><td>${yen(p)}</td></tr>`).join('');
+  $('tv').tBodies[0].innerHTML = tv.filter(t => near(t[0])).map(([k, t, p, buy]) => `<tr class="${buy ? 'buy' : ''}"><td><button data-go="${k}">${nice(k)}</button></td><td>${esc(t)}</td><td>${yen(p)}</td></tr>`).join('');
 }
 
 const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, links: drawLinks, quests: drawQuests, bosses: drawBosses, shadows: shades.draw, compendium: drawBook, achievements: drawAch, exams: drawExams, town: drawTown, rules: () => {}, save: () => {} };
@@ -305,7 +335,7 @@ function route() {
   DRAW[v]();
 }
 
-const marked = e => { const c = e.target.closest('.day'); return c && (byKey[c.dataset.k].st.some(z => z[2] === 'take') || raOf(c.dataset.k).length) ? c : null; };
+const marked = e => { const c = e.target.closest('.day'); return c && near(c.dataset.k) && (byKey[c.dataset.k].st.some(z => z[2] === 'take') || raOf(c.dataset.k).length) ? c : null; };
 function showDay(cell) {
   const k = cell.dataset.k, got = byKey[k].st.filter(z => z[2] === 'take').map(z => qBy[+z[1].slice(1)]), ra = raOf(k);
   $('tip').innerHTML = `${got.length ? `<h3>New Quests</h3><ul>${got.map(q => `<li><b>${num(q.n)}</b><span>${esc(q.t)}<small>${esc(q.w)}</small></span></li>`).join('')}</ul>` : ''}${ra.length ? `<h3>Achievements</h3><ul>${ra.map(x => `<li><span>${esc(x.n)}<small>${esc(x.d)}</small></span></li>`).join('')}</ul>` : ''}`;
@@ -337,6 +367,14 @@ $('grid').addEventListener('focusin', e => { const c = marked(e); if (c && c.mat
 $('grid').addEventListener('focusout', hideTip);
 addEventListener('scroll', hideTip, { passive: true });
 
+function setBlind(on) {
+  blind = on; write('p4-blind', on ? '1' : '0'); shade();
+  $('blind').setAttribute('aria-checked', on);
+  if (on && !near(cur)) { cur = firstOpen(); month = cur.slice(0, 2); }
+  DRAW[view]();
+}
+shade();
+$('blind').setAttribute('aria-checked', blind);
 let whenRaOn = () => {};
 function showRa(on) {
   withRa = on;
@@ -379,6 +417,14 @@ document.addEventListener('click', e => {
   else if (b.dataset.f) { if (b.closest('[data-tools=ra]')) { raFilter = b.dataset.f; pressed(); drawAch(); } else { filter = b.dataset.f; pressed(); drawQuests(); } }
   else if (b.dataset.group) { group = b.dataset.group; drawAch(); }
   else if (b.dataset.shadows) { shades.pick(b.dataset.shadows); location.hash = 'shadows'; scrollTo(0, 0); }
+  else if (b.id === 'blind') setBlind(!blind);
+  else if (b.id === 'myday') go(firstOpen());
+  else if (b.id === 'here') {
+    const upto = days.slice(0, days.indexOf(byKey[cur])).filter(d => !S.day[d.k]);
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = `Mark ${upto.length} ${upto.length === 1 ? 'Day' : 'Days'} as Done`; return; }
+    for (const d of upto) S.day[d.k] = 1;
+    save(); go(cur);
+  }
   else if (b.id === 'raswitch') {
     showRa(!withRa); write('p4-achievements', withRa ? '1' : '0');
     if (!withRa && view === 'achievements') location.hash = 'calendar'; else if (view === 'calendar') DRAW.calendar();

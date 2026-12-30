@@ -581,3 +581,19 @@ table{border-collapse:collapse;width:100%}
 .bossgrid h4 small{flex:none}
 
 @media(max-width:640px){.ranks{border-spacing:4px}.ranks .fig{display:none}.ranks .name{width:170px;min-width:0;padding-right:8px}.ranks tbody .name{height:auto}.ranks tbody button{min-height:44px}}
+
+.blindnote{display:none;margin:12px 0 0;font-weight:700}.blind .blindnote{display:block}.blind:not(.ended) .spoils{display:none!important}
+.lock{width:18px;height:18px;fill:currentColor;flex:none}
+.closed{display:grid;justify-items:center;gap:11px;margin:6px 10px 14px;border-radius:8px;background:var(--panel2);color:var(--navy);padding:30px 20px;text-align:center}
+.closed .lock{width:50px;height:50px}.closed h2{font-size:28px}.closed p{max-width:30ch;margin:0}
+.later{display:flex;align-items:center;gap:10px;margin:14px 0;padding:11px 15px;font-weight:700;border-radius:6px;background:var(--panel2);color:var(--navy)}
+#wall .hid{display:grid;place-items:center;width:44px;height:44px;border-radius:4px;background:#0003;color:#fff9}
+.day.shut{background:#7fbdf0;color:#0a4a78}.day.shut .lock{position:absolute;left:50%;top:60%;translate:-50% -50%;width:24px;height:24px;opacity:.5}
+.day.shut:hover .lock,.day.shut[aria-pressed=true] .lock{opacity:1}
+.day.shut .t{border-color:transparent}.day.shut .n{opacity:.7}.day.shut[aria-pressed=true]{background:var(--navy);color:var(--peach)}
+.closed .lock{color:var(--sky)}#blind{order:3}
+.ranks td.shut{text-align:center;background:#1a1442;color:#6f67b8}.ranks td.shut .lock{width:15px;height:15px;vertical-align:middle}
+@media(max-width:560px){#wall .hid{width:36px;height:36px}}
+.blind:not(.ended) #bosstower{display:none}.blind:not(.ended) .bosscols{display:block}
+.blind .blindnote{width:fit-content;padding:9px 14px;border-radius:6px;background:var(--panel);color:var(--navy)}
+@container(max-width:745px){.monthbar #blind,.monthbar #raswitch{flex:1 1 calc(50% - 6px);justify-content:center;padding:0 10px}.monthbar #resume{flex:1 0 100%}}

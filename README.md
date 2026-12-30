@@ -15,6 +15,8 @@ A website with day-by-day calendars for getting everything done in the Persona g
 | Persona 5 Royal | Planned |
 | Metaphor: ReFantazio | Planned |
 
+Every guide has a Spoiler-Free switch. It locks the days ahead, and finishing a day opens the next one.
+
 ## Persona 3 FES
 
 - What to do each day and night, from April to the ending

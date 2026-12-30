@@ -187,7 +187,7 @@ function stepHtml(d, z) {
     const l = d.link;
     const fig = figure(who[l.a], d);
     return `<div class="lk ${fig ? 'has' : ''} ${fig.includes('fig n2') ? 'pair' : ''}">${fig}${box('step', id, S.step[id], `<b>${glyph(l.a)}${linkName(l)}</b><span class="where">${who[l.a]}. ${where[l.a]}.</span>`)}
-      ${l.p ? `<span class="need">Carry a ${l.a} Persona. <button data-arcana="${l.a}">Find One</button></span>` : ''}
+      ${l.p ? `<span class="need">Carry ${/^E/.test(l.a) ? 'an' : 'a'} ${l.a} Persona. <button data-arcana="${l.a}">Find One</button></span>` : ''}
       ${l.init ? `<span class="need">${esc(l.init)}.</span>` : ''}
       ${l.ans.length ? `<ol>${l.ans.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : ''}</div>`;
   }

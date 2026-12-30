@@ -71,13 +71,13 @@ footer p{max-width:100ch}footer p+p{margin-top:6px}
 /* Date and countdown */
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,30vw);gap:26px;align-items:start}
 .side1{min-width:0;scroll-margin-top:8px}
-#date{position:relative;isolation:isolate;width:max-content;max-width:100%;padding:19px 56px 18px 34px;transform:rotate(-3deg);margin:2px 0 0 -4px}
+#date{position:relative;isolation:isolate;width:max-content;max-width:100%;min-width:min(100%,290px);padding:20px 40px 22px;display:grid;justify-items:center;text-align:center;transform:rotate(-3deg);margin:2px auto 0}
 #date::before,#date::after{content:"";position:absolute;z-index:-1;inset:0;background:#fff;clip-path:polygon(3% 8%,34% 2%,62% 6%,100% 0,96% 46%,99% 78%,72% 95%,30% 100%,0 92%,4% 50%)}
 #date::after{inset:5px;background:#000}
 .dt{display:flex;align-items:center;line-height:.82}
 .dt .m{font:400 50px/.9 Slab,serif;align-self:flex-start;margin-top:4px}
 .dt i{width:7px;height:74px;background:#fff;transform:rotate(24deg);margin:0 10px 0 12px}
-.dt .d{font-weight:900;font-size:86px;letter-spacing:-.06em;margin-right:22px}
+.dt .d{font-weight:900;font-size:86px;letter-spacing:-.06em;margin-right:6px}
 .wd{font-size:36px;color:#fff;--tile:#fff;--on:#000}
 .dt+.wd{margin-top:12px}
 .wd.sun{color:#ff3b4c;--tile:#ff3b4c;--on:#fff}.wd.sat{color:var(--cyan);--tile:var(--cyan)}

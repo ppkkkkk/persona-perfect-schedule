@@ -175,7 +175,7 @@ function linkHtml(d, z, i) {
     <p class="by">${at ? esc(at) + '.' : ''}${line ? ` ${esc(line)}.` : ''}</p>
     ${z.t ? `<p class="by">${esc(z.t)}</p>` : ''}${choices(z)}
     ${rom ? `<div class="love"><p>${dating(z.a) ? 'This answer makes you a couple.' : 'This answer keeps you friends.'}</p>${heart(z.a)}</div>` : ''}
-    <div class="more">${show ? `<button class="mini" data-fuse="${esc(show[1])}">Fuse ${esc(show[1])}</button>` : ''}${z.r > 1 && z.r < 10 && !show && !['Moon', 'Strength'].includes(z.a) ? `<button class="mini" data-arcana="${z.a}">Bring a ${z.a} Persona</button>` : ''}</div></div>`;
+    <div class="more">${show ? `<button class="mini" data-fuse="${esc(show[1])}">Fuse ${esc(show[1])}</button>` : ''}${z.r > 1 && z.r < 10 && !show && !['Moon', 'Strength'].includes(z.a) ? `<button class="mini" data-arcana="${z.a}">Bring ${/^E/.test(z.a) ? 'an' : 'a'} ${z.a} Persona</button>` : ''}</div></div>`;
 }
 function stepHtml(d, z, i) {
   if (z.k === 'conf' || z.k === 'auto') return linkHtml(d, z, i);

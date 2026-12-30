@@ -3,7 +3,7 @@ const shadowList = ({ list, tabs, input, hits, floor = 'Floor', first, may = () 
   const groups = [...new Set(list.map(s => s.g))];
   let on = first || groups[0];
   const safe = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const card = s => `<li><b>${safe(s.n)}</b><small>Level ${s.lv}. ${/\d/.test(s.f) ? `${floor}${/ |,/.test(s.f) ? 's' : ''} ${s.f}` : s.f}.${s.c ? ` ${s.c}.` : ''}</small>${s.w.length ? hits('Weak To', s.w, 'weak') : ''}${s.x.length ? hits('Avoid', s.x, 'bad') : ''}${s.w.length || s.x.length ? '' : '<p>Nothing works better or worse.</p>'}</li>`;
+  const card = s => `<li><b>${safe(s.n)}</b><small>Level ${s.lv}. ${!s.f ? '' : /^\D*\d/.test(s.f) && !/area/i.test(s.f) ? `${floor}${/ |,/.test(s.f) ? 's' : ''} ${s.f}.` : `${s.f}.`}${s.c ? ` ${s.c}.` : ''}</small>${s.w.length ? hits('Weak To', s.w, 'weak') : ''}${s.x.length ? hits('Avoid', s.x, 'bad') : ''}${s.w.length || s.x.length ? '' : '<p>Nothing works better or worse.</p>'}</li>`;
   function draw() {
     const q = input.value.trim().toLowerCase(), near = groups.filter(may);
     if (!near.includes(on) && near.length) on = near[0];

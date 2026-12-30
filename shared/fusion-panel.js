@@ -3,6 +3,7 @@
   const book = FusionBook(FUSION), P = book.personas;
   const STATS = ['St', 'Ma', 'En', 'Ag', 'Lu'];
   const SPREAD = { 2: 'Normal Spread', 3: 'Triangle Spread', 4: 'Cross Spread', 5: 'Pentagon Spread', 6: 'Hexagon Spread' };
+  const spread = book.spread || (n => SPREAD[n]);
   const notes = Object.fromEntries(comp.flatMap(([, ps]) => ps.map(p => [p[0], p[2]])));
   const has = n => !!S.per[slug(n)];
   const shut = n => $('flock').checked && !!notes[n] && !has(n) && !(tab === 'recipes' && n === name);
@@ -10,7 +11,7 @@
   const allowed = n => (!$('fmine').checked || has(n)) && P[n].lv <= level() && !shut(n);
   const pool = () => book.names.filter(allowed);
   const sum = parts => parts.reduce((t, n) => t + P[n].lv, 0);
-  let tab = 'recipes', name = '', trail = [], find = '', arcana = '', picks = ['', '', ''], shown = 40, trios = null;
+  let tab = 'recipes', name = '', trail = [], find = '', arcana = '', picks = book.trio ? ['', '', ''] : ['', ''], shown = 40, trios = null;
 
   const row = n => `<button data-fopen="${esc(n)}"><i>${P[n].a}</i><span>${esc(n)}</span><span class="${has(n) ? 'reg' : 'no'}"${has(n) ? ' title="Registered"' : ''}></span><em>${P[n].lv}</em></button>`;
   const part = n => `<button data-fopen="${esc(n)}" class="${has(n) ? 'has' : ''}">${esc(n)}<small>${P[n].a} ${P[n].lv}</small></button>`;
@@ -30,13 +31,13 @@
       ${notes[name] ? `<p><b>${esc(notes[name])}.</b></p>` : ''}
       <div class="fst">${STATS.map((s, i) => `<span>${s}<b>${p.st[i]}</b></span>`).join('')}</div>
       <p>${Object.entries(p.rs).map(([k, v]) => `<b>${k}:</b> ${v.join(', ')}`).join('. ') || 'No resistances or weaknesses'}.</p>
-      <h4>Skills</h4><div class="fsk">${p.sk.map(([s, l]) => `<span>${esc(s)}${l ? `<small>Lv ${l}</small>` : ''}</span>`).join('')}</div>
+      <h4>Skills</h4><div class="fsk">${p.sk.map(([s, l]) => `<span>${esc(s)}${l ? `<small>Lv ${l}</small>` : ''}</span>`).join('')}</div>${p.ec ? `
+      <h4>Electric Chair</h4><p>${esc(p.ec)}.</p>` : ''}
       <h4>How to Fuse</h4>
-      ${fixed ? `<p><b>${SPREAD[fixed.length]}</b></p>${recipe(fixed)}` : `${book.extra[name] ? `<p><b>${SPREAD[book.extra[name].length]}</b></p>${recipe(book.extra[name])}` : ''}
+      ${fixed ? `<p><b>${spread(fixed.length)}</b></p>${recipe(fixed)}` : book.caught?.(name) ? '<p>Never comes out of a fusion. Catch it, and use it to move another Persona up or down inside its own Arcana.</p>' : `${book.extra[name] ? `<p><b>${SPREAD[book.extra[name].length]}</b></p>${recipe(book.extra[name])}` : ''}
         ${pairs.length ? `<p>${pairs.length} ${pairs.length === 1 ? 'pair' : 'pairs'}, lowest levels first. Marked names are registered.</p>${pairs.slice(0, shown).map(recipe).join('')}` : '<p>No pair works with these settings.</p>'}
         ${pairs.length > shown ? '<button class="fact" data-fmore>Show More</button>' : ''}
-        <h4>Triangle Spread</h4>
-        ${trios ? (list.length ? `<p>${list.length} ${list.length === 1 ? 'way' : 'ways'}, lowest levels first. Levels you have gained can change a result, so check your trio under Combine.</p>${list.slice(0, 60).map(recipe).join('')}` : '<p>No trio works with these settings.</p>') : '<button class="fact" data-ftrio>Show Triangle Spreads</button>'}`}
+        ${!book.trio ? '' : `<h4>Triangle Spread</h4>${trios ? (list.length ? `<p>${list.length} ${list.length === 1 ? 'way' : 'ways'}, lowest levels first. Levels you have gained can change a result, so check your trio under Combine.</p>${list.slice(0, 60).map(recipe).join('')}` : '<p>No trio works with these settings.</p>') : '<button class="fact" data-ftrio>Show Triangle Spreads</button>'}`}`}
     </div>`;
   }
   function combineHtml() {
@@ -56,7 +57,7 @@
       const all = pool().filter(n => n !== chosen[0]).map(n => [n, book.pair(chosen[0], n)]).filter(x => x[1]).sort((x, y) => P[x[1]].lv - P[y[1]].lv);
       out = `<h4>What ${esc(chosen[0])} Makes</h4><p>With each Persona on the left, you get the one on the right.</p>${all.map(x => recipe(x)).join('') || '<p>Nothing with these settings.</p>'}`;
     }
-    return `<div class="fcard"><p>Pick two Personas, or three for a Triangle Spread.</p>${picks.map((v, i) => `<p><input type="text" list="fnames" data-fpick="${i}" value="${esc(v)}" placeholder="${['First Persona', 'Second Persona', 'Third Persona (Optional)'][i]}" aria-label="${['First Persona', 'Second Persona', 'Third Persona, optional'][i]}"></p>`).join('')}<div id="fres">${out}</div><datalist id="fnames">${book.names.map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>`;
+    return `<div class="fcard"><p>${book.trio ? 'Pick two Personas, or three for a Triangle Spread.' : 'Pick two Personas.'}</p>${picks.map((v, i) => `<p><input type="text" list="fnames" data-fpick="${i}" value="${esc(v)}" placeholder="${['First Persona', 'Second Persona', 'Third Persona (Optional)'][i]}" aria-label="${['First Persona', 'Second Persona', 'Third Persona, optional'][i]}"></p>`).join('')}<div id="fres">${out}</div><datalist id="fnames">${book.names.map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>`;
   }
   function draw(top) {
     for (const t of document.querySelectorAll('[data-ftab]')) t.setAttribute('aria-selected', t.dataset.ftab === tab);

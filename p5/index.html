@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Persona 5 Perfect Schedule</title>
+<meta name="description" content="A day-by-day calendar for Persona 5 on PS3 and PS4: every Confidant maxed in one playthrough, all 26 requests, every answer, and the trophies on their days.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="../fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=5f96a655">
+</head>
+<body>
+<div class="scene" aria-hidden="true"><i class="shard"></i><i class="dots"></i><i class="burst"></i><i class="wedge"></i></div>
+<header>
+  <a class="logo" href="../index.html" title="All Games"><img src="logo.svg" alt="Persona 5" width="437" height="247"></a>
+  <a class="home" href="../index.html">All Games</a>
+  <nav id="nav" aria-label="Sections">
+    <a href="#calendar"><i class="cy"></i><i class="ma"></i><i class="wh"></i><span data-cut>Calendar</span></a>
+    <a href="#confidants"><i class="cy"></i><i class="ma"></i><i class="wh"></i><span data-cut>Confidants</span></a>
+    <a href="#requests"><i class="cy"></i><i class="ma"></i><i class="wh"></i><span data-cut>Requests</span></a>
+    <a href="#bosses"><i class="cy"></i><i class="ma"></i><i class="wh"></i><span data-cut>Bosses</span></a>
+    <a href="#compendium"><i class="cy"></i><i class="ma"></i><i class="wh"></i><span data-cut>Personas</span></a>
+    <a href="#trophies" class="ra-only"><i class="cy"></i><i class="ma"></i><i class="wh"></i><span data-cut>Trophies</span></a>
+    <a href="#answers"><i class="cy"></i><i class="ma"></i><i class="wh"></i><span data-cut>Answers</span></a>
+    <a href="#town"><i class="cy"></i><i class="ma"></i><i class="wh"></i><span data-cut>Town</span></a>
+    <a href="#rules"><i class="cy"></i><i class="ma"></i><i class="wh"></i><span data-cut>Rules</span></a>
+    <a href="#save"><i class="cy"></i><i class="ma"></i><i class="wh"></i><span data-cut>Progress</span></a>
+  </nav>
+  <div class="track">
+    <button id="blind" class="switch" role="switch" aria-checked="false"><i></i>Spoiler-Free</button>
+    <button id="raswitch" class="switch" role="switch" aria-checked="false"><i></i>Trophies</button>
+  </div>
+</header>
+<main>
+  <section id="v-calendar">
+    <h1 class="sr">Calendar</h1>
+    <div class="hud" id="hud"><div id="date"></div><div id="until"></div></div>
+    <div class="two">
+      <div class="left">
+        <div class="pnav"><button id="pprev">Previous</button><button id="pdone" aria-pressed="false">Finish This Day</button><button id="pnext">Next</button></div>
+        <article id="panel" tabindex="-1"></article>
+      </div>
+      <div class="cal">
+        <div class="monthbar"><button id="mprev" aria-label="Previous month">◀</button><h2 id="mname"></h2><button id="mnext" aria-label="Next month">▶</button></div>
+        <div class="months" id="months"></div>
+        <div class="week" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+        <div class="grid" id="grid"></div>
+        <ul class="key" id="key"></ul>
+        <button id="resume">Go to My Day</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-confidants" hidden>
+    <div class="head"><img class="pose" src="ui/p9.webp" alt="" width="672" height="570" loading="lazy"><h1 data-cut>Confidants</h1><p>Every one reaches rank 10 in a single playthrough. Pick a rank to open its day.</p></div>
+    <ul class="links" id="clist"></ul>
+    <div id="clater"></div>
+    <h2 class="sub">What the Twins Want to See</h2>
+    <p class="lead">Caroline and Justine ask for ten Personas, each with one skill. Showing them takes no time.</p>
+    <ul class="rows" id="twins"></ul>
+  </section>
+
+  <section id="v-requests" hidden>
+    <div class="head"><img class="pose" src="ui/p6.webp" alt="" width="481" height="484" loading="lazy"><h1 data-cut>Requests</h1><p id="rqcount"></p></div>
+    <div class="tools" data-tools="rq"><button data-f="all">All</button><button data-f="open">To Do</button><button data-f="miss">Missable</button><button data-f="done">Finished</button><input type="search" id="rqq" aria-label="Search Requests" placeholder="Search Requests"></div>
+    <ul class="rows" id="rqlist"></ul>
+    <div id="rqlater"></div>
+    <p class="none" id="rqnone" hidden>No requests match.</p>
+  </section>
+
+  <section id="v-bosses" hidden>
+    <div class="head"><img class="pose" src="ui/p2.webp" alt="" width="768" height="604" loading="lazy"><h1 data-cut>Bosses</h1><p id="bcount"></p></div>
+    <div class="tools duo"><a href="#bosses">Bosses</a><a href="#shadows">Shadows</a></div>
+    <div class="spoilbar"><p>Reveal bosses one at a time, or turn on Boss Spoilers for all of them.</p><button class="switch" data-spoil role="switch"><i></i>Boss Spoilers</button></div>
+    <div class="foes2" id="blist"></div>
+    <div id="blater"></div>
+    <div id="depths"><h2 class="sub">Depths of Mementos</h2><p class="lead">Press the directions in this order to open each floor puzzle.</p><ul class="puz" id="puz"></ul></div>
+  </section>
+
+  <section id="v-shadows" hidden>
+    <div class="head"><img class="pose" src="ui/p3.webp" alt="" width="764" height="562" loading="lazy"><h1 data-cut>Shadows</h1><p>What to hit them with, and what they block, absorb or send back.</p></div>
+    <div class="tools duo"><a href="#bosses">Bosses</a><a href="#shadows">Shadows</a></div>
+    <h2 class="sub">Talking to Them</h2>
+    <p class="lead">Knock everyone down, then pick answers that suit the mood shown under the name.</p>
+    <div class="scroll"><table class="mood"><thead><tr><th>Mood</th><th>Likes</th><th>Hates</th></tr></thead><tbody id="mood"></tbody></table></div>
+    <h2 class="sub">By Area</h2>
+    <div class="tools"><span id="shtabs"></span><input type="search" id="shq" aria-label="Search Shadows" placeholder="Search Shadows"></div>
+    <div id="shlist"></div>
+    <h2 class="sub">Treasure Demons</h2>
+    <p class="lead">Rare, fast to run, and full of money. Knock one down on its weakness before it flees.</p>
+    <ul class="shades" id="demons"></ul>
+  </section>
+
+  <section id="v-compendium" hidden>
+    <div class="head"><img class="pose" src="ui/p0.webp" alt="" width="768" height="561" loading="lazy"><h1 data-cut>Personas</h1><p id="pcount"></p></div>
+    <p class="lead">Register each one once. The number is its base level, and the Compendium carries over to New Game+.</p>
+    <div class="book" id="book"></div>
+  </section>
+
+  <section id="v-trophies" hidden>
+    <div class="head"><img class="pose" src="ui/p12.webp" alt="" width="428" height="367" loading="lazy"><h1 data-cut>Trophies</h1><p id="racount"></p></div>
+    <ul class="grades" id="grades"></ul>
+    <p class="lead">Both versions share this list. One playthrough gets you 45 of the 49. Beyond Rehabilitation, Mask Collector, One Who Rebels Against a God and the platinum finish in New Game+.</p>
+    <nav id="wall" aria-label="All trophies"></nav>
+    <div class="tools" id="groups"></div>
+    <div class="tools" data-tools="ra"><button data-f="all">All</button><button data-f="open">Missing</button><button data-f="done">Earned</button></div>
+    <ul class="rows achs" id="ralist"></ul>
+    <div id="ralater"></div>
+    <p class="none" id="ranone" hidden>Nothing here yet.</p>
+  </section>
+
+  <section id="v-answers" hidden>
+    <div class="head"><img class="pose" src="ui/p7.webp" alt="" width="768" height="569" loading="lazy"><h1 data-cut>Answers</h1><p>First place in an exam needs every answer right and Knowledge at rank 5.</p></div>
+    <div id="exlater"></div>
+    <div class="terms" id="terms"></div>
+    <div class="terms"><section class="slab"><h2>In Class</h2><div><ul class="quiz" id="quiz"></ul></div></section>
+    <section class="slab"><h2>TV Quiz</h2><div><p>On the TV at Leblanc in the evening. Each right answer raises Knowledge.</p><ul class="quiz" id="tvq"></ul></div></section></div>
+    <div class="terms"><section class="slab"><h2>Crosswords</h2><div><p>A puzzle book lies on the booth at Leblanc on some evenings. It takes the evening and raises Knowledge by 2. Only the highlighted word counts, and they come in this order.</p><ol class="quiz words" id="crossw"></ol><p>Days it shows up:</p><p class="go" id="crossd"></p></div></section>
+    <section class="slab"><h2>Raise a Stat</h2><div><p>For when a day goes wrong and you need the points back.</p><ul class="gain" id="gain"></ul></div></section></div>
+  </section>
+
+  <section id="v-town" hidden>
+    <div class="head"><img class="pose" src="ui/p5.webp" alt="" width="644" height="541" loading="lazy"><h1 data-cut>Town</h1><p>What to buy, read, drink and beat, and the day it fits.</p></div>
+    <div class="shops" id="shops"></div>
+    <h2 class="sub">Books</h2><p class="lead"><span id="bookn"></span> The trophy needs every one. The school library closes to you after November 18.</p>
+    <div class="scroll"><table id="booktab"><thead><tr><th>Title</th><th>What It Does</th><th>Where</th><th>From</th><th>Sittings</th><th>Read On</th></tr></thead><tbody id="books"></tbody></table></div>
+    <h2 class="sub">Vending Machines</h2><p class="lead"><span id="drinkn"></span> Buying one of each is enough. The route does it in a single afternoon on <button data-go="1109">Nov 9</button></p>
+    <ul class="tiles" id="drinks"></ul>
+    <h2 class="sub">Video Games</h2><p class="lead">Save before every stage and reload when you lose.</p>
+    <ul class="tiles" id="games"></ul>
+    <h2 class="sub">Infiltration Tools</h2><p class="lead">Make each kind yourself once for Craftworker. Sitting down at the desk raises Proficiency.</p>
+    <ul class="tiles small" id="tools"></ul>
+    <h2 class="sub">Laundry</h2><p class="lead">Dirty gear from Palaces, Mementos and Shady Commodities turns into good armor at the laundromat. ¥200 a piece, up to four at once. Save first, since each piece can become any of its four. The number is defense.</p>
+    <div class="scroll"><table class="washing"><thead><tr><th>Dirty Gear</th><th>Everyone</th><th>Men</th><th>Women</th><th>Morgana</th></tr></thead><tbody id="wash"></tbody></table></div>
+    <h2 class="sub">Room Decorations</h2><p class="lead">Souvenirs from hangouts. None of them count for a trophy, so collect them on free days or in New Game+.</p>
+    <ul class="tiles small" id="decor"></ul>
+    <div id="bye"><h2 class="sub">Goodbyes on March 19</h2><p class="lead">Everyone you maxed gives you a keepsake for New Game+. Talk to Morgana last.</p>
+    <ul class="tiles small" id="leave"></ul></div>
+  </section>
+
+  <section id="v-rules" hidden>
+    <div class="head"><img class="pose" src="ui/p10.webp" alt="" width="768" height="568" loading="lazy"><h1 data-cut>Rules</h1></div>
+    <div class="prose">
+      <section class="slab"><h2>Ranking Up</h2><div><p>Carry a Persona of the same Arcana whenever you meet a Confidant. The answers here assume you have one.</p><p>The notes next to an answer show how much it helps. Where a line says any answer, nothing changes.</p><p>Finish every day before you open the next one. The later ranks only fit if nothing is late.</p></div></section>
+      <section class="slab"><h2>Free Time</h2><div><p>You get one action after school and one in the evening. Reading on the train, answering in class, shopping and showing Personas to the twins are free.</p><p>A day in a Palace or Mementos uses up the evening too. Kawakami’s rank 10 massage gives it back. On the night of a calling card you can still craft, read and cook at Leblanc.</p></div></section>
+      <section class="slab"><h2>Palaces</h2><div><p>Each Palace takes one or two days to reach the treasure, plus the day of the calling card. The counter above the calendar shows how many days you have left.</p><p>Rain in Mementos brings rarer Shadows, and flu season can leave the Reaper in despair.</p></div></section>
+      <section class="slab"><h2>Money</h2><div><p>A Shadow under confusion throws money away. Keep a Persona with Pulinpa for the request bosses marked in green.</p><p>Sell every treasure at Untouchable. It has no other use.</p></div></section>
+      <section class="slab"><h2>Romance</h2><div><p>Nine Confidants can become your girlfriend at rank 9. The answers here keep everyone a friend until you press Date.</p><p>One of them is enough for My Best Partner. Dating several ends in a painful scene on February 14, but it costs no trophy.</p></div></section>
+      <section class="slab"><h2>Save Files</h2><div><p>Keep a save from the start of each month. Save before exams, work shifts, video games, tool making and big fish.</p><p>Shortcut keys: the left and right arrows change the day.</p></div></section>
+    </div>
+  </section>
+
+  <section id="v-save" hidden>
+    <div class="head"><img class="pose" src="ui/p4.webp" alt="" width="651" height="565" loading="lazy"><h1 data-cut>Progress</h1><p>Your ticks stay in this browser. Copy the code to take them to another one.</p></div>
+    <div class="slab saver"><h2>Move Your Progress</h2><div><textarea id="code" aria-label="Progress code" spellcheck="false" placeholder="Paste a code here"></textarea><p class="go"><button id="copy">Copy My Progress</button><button id="load">Load This Code</button></p><p id="codemsg" role="status"></p></div></div>
+  </section>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<button id="fuse" aria-expanded="false" aria-controls="fusion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.5h12M6.8 8l4.4 8.5M17.2 8l-4.4 8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="5" cy="6.5" r="3.6"/><circle cx="19" cy="6.5" r="3.6"/><circle cx="12" cy="18.2" r="3.6"/></svg>Fusion</button>
+<aside id="fusion" aria-label="Fusion Calculator" hidden>
+  <div class="fbar"><h2>Fusion Calculator</h2><button id="fclose">Close</button></div>
+  <div class="ftabs" role="tablist"><button role="tab" data-ftab="recipes">Recipes</button><button role="tab" data-ftab="combine">Combine</button></div>
+  <div class="fopts">
+    <label><input type="checkbox" id="fmine"><span>Only Registered</span></label>
+    <label title="Leaves out Personas that still need a request or a maxed Confidant"><input type="checkbox" id="flock" checked><span>Skip Locked</span></label>
+    <label>Up to Level<input type="number" id="flv" min="1" max="99" inputmode="numeric"></label>
+  </div>
+  <div id="fbox" tabindex="-1"></div>
+  <p class="fby">Fusion rules and data from <a href="https://github.com/aqiu384/megaten-fusion-tool" target="_blank" rel="noopener">megaten-fusion-tool</a> by aqiu384.</p>
+</aside>
+<footer>
+  <p>Built on the work of <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74735">Vaelis_RHS</a> (route), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74549">KillScottKill</a> (answers and requests), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/76146">Kazerok</a> (calendar and Mementos), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74653">Bkstunt_31</a> (walkthrough), <a href="https://docs.google.com/spreadsheets/d/1dM4MZ_CKiu_EtcSL588-I2avd040YnGfARKEk3ViBck/">YokA_sun and Finn527</a> (schedule sheet), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74802">RagingTasmanian</a> (crosswords and electric chair), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/77431">ridjenite</a> (confusion odds), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74758">P_D_N_C</a> (laundry), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/77554">nineline</a> (decorations), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/map/14069-weather-chart">Cogito</a> (weather), the <a href="https://psnprofiles.com/guide/5919-persona-5-trophy-guide">PSNProfiles trophy guide</a> and the <a href="https://megamitensei.fandom.com/wiki/Calendar/Persona_5">Megami Tensei Wiki</a>.</p>
+  <p>This is a fan project. Persona 5, its logo, art and characters belong to Atlus. The graphics come from The Spriters Resource.</p>
+</footer>
+<script src="../shared/glyphs.js?v=4b2d336e"></script>
+<script src="../shared/shadows.js?v=fc0abc6f"></script>
+<script src="shadow-data.js?v=47c56b7a"></script>
+<script src="../shared/lock.js?v=f15d2a29"></script>
+<script src="data.js?v=afe82e16"></script>
+<script src="fusion-data.js?v=d555dbde"></script>
+<script src="fusion.js?v=6502f7e0"></script>
+<script src="app.js?v=1a81c60d"></script>
+<script src="../shared/fusion-panel.js?v=248ddfc6"></script>
+</body>
+</html>

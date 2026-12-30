@@ -1,0 +1,495 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const { days, ach, req, boss, conf, twins, comp, palace, books, games, drinks, tools, demons, mood, puz, leave, cross, gain, decor, wash } = DATA;
+const KEEP = 'p5', ARCANA = FUSION.arcana;
+const byKey = Object.fromEntries(days.map(d => [d.k, d]));
+const MONTHS = [['04', 'April'], ['05', 'May'], ['06', 'June'], ['07', 'July'], ['08', 'August'], ['09', 'September'], ['10', 'October'], ['11', 'November'], ['12', 'December'], ['03', 'March']];
+const SHORT = Object.fromEntries(MONTHS.map(([m, n]) => [m, n.slice(0, 3)]));
+const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const VIEWS = ['calendar', 'confidants', 'requests', 'bosses', 'shadows', 'compendium', 'trophies', 'answers', 'town', 'rules', 'save'];
+const GROUPS = [['miss', 'Missable'], ['story', 'Story'], ['conf', 'Confidants'], ['velvet', 'Velvet Room'], ['battle', 'Battle'], ['town', 'Around Town'], ['plus', 'New Game+']];
+const GRADE = { P: 'Platinum', G: 'Gold', S: 'Silver', B: 'Bronze' };
+const RANKS = {
+  Knowledge: ['Oblivious', 'Learned', 'Scholarly', 'Encyclopedic', 'Erudite'],
+  Guts: ['Milquetoast', 'Bold', 'Staunch', 'Dauntless', 'Lionhearted'],
+  Proficiency: ['Bumbling', 'Decent', 'Skilled', 'Masterful', 'Transcendent'],
+  Kindness: ['Inoffensive', 'Considerate', 'Empathetic', 'Selfless', 'Angelic'],
+  Charm: ['Existent', 'Head-turning', 'Suave', 'Charismatic', 'Debonair']
+};
+const STATS = Object.keys(RANKS);
+const OFF = { '0429': 'Showa Day', '0503': 'Constitution Day', '0504': 'Greenery Day', '0505': 'Children’s Day', '0718': 'Marine Day', '0919': 'Respect for the Aged Day', '0922': 'Autumnal Equinox', '1010': 'Health and Sports Day', '1103': 'Culture Day', '1123': 'Labor Thanksgiving Day', '1223': 'The Emperor’s Birthday' };
+const WEATHER = { rain: 'Rain', storm: 'Heavy Rain', snow: 'Snow', pollen: 'Pollen Warning', flu: 'Flu Season', hot: 'Heat Wave' };
+
+const dateOf = k => new Date(+k.slice(0, 2) < 4 ? 2017 : 2016, +k.slice(0, 2) - 1, +k.slice(2));
+const gap = (a, b) => Math.round((dateOf(b) - dateOf(a)) / 864e5);
+const nice = k => `${SHORT[k.slice(0, 2)]} ${+k.slice(2)}`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 26);
+const free = k => dateOf(k).getDay() === 0 || OFF[k] || (k >= '0721' && k <= '0831') || k === '0319';
+
+/* Extra icons on the same 24 by 24 grid as the shared set. */
+Object.assign(GLYPHS, (() => {
+  const L = d => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>`, F = d => `<path d="${d}" fill="currentColor" fill-rule="evenodd"/>`;
+  return {
+    Gun: F('M2 6H21V11H13.5L12.5 14H9L7 21H2.5L5 13 2 11Z'),
+    Psy: L('M12 12C12 9 16 9 16 12.5 16 17 8 17 8 11.5 8 5 19 5 19.5 13'),
+    Nuclear: F('M12 9.6A2.4 2.4 0 1 0 12 14.4 2.4 2.4 0 0 0 12 9.6ZM8.4 10 3 6.9A10.5 10.5 0 0 1 12 1.8V8A4 4 0 0 0 8.4 10ZM15.6 10A4 4 0 0 0 12 8V1.8A10.5 10.5 0 0 1 21 6.9ZM12 16A4 4 0 0 0 15.5 14L20.9 17.1A10.5 10.5 0 0 1 3.1 17.1L8.5 14A4 4 0 0 0 12 16Z'),
+    Bless: GLYPHS.Light, Curse: GLYPHS.Dark,
+    mask: F('M1 7 9 8 12 10.5 15 8 23 7 21 14.5 15.5 17 12 14 8.5 17 3 14.5ZM5 10.6 8 13.8 10 11.8ZM19 10.6 14 11.8 16 13.8Z'),
+    rail: L('M8 3 4 21M16 3 20 21M7 8H17M6 13H18M5 18H19'),
+    cup: L('M4 8H16V16L14 19H6L4 16ZM16 10H20V14L16 15M8 5V3M12 5V3'),
+    can: L('M7 4H17V20H7ZM7 8H17M7 16H17'),
+    pad: F('M6 7H18L22 18 19 19 15.5 15H8.5L5 19 2 18ZM8 9V10.5H6.5V12.5H8V14H10V12.5H11.5V10.5H10V9ZM16 10V13H18V10Z'),
+    wrench: F('M20 6.5 16.8 9.7 14.3 7.2 17.5 4A6 6 0 0 0 10 11.5L2.5 19 5 21.5 12.5 14A6 6 0 0 0 20 6.5Z'),
+    leaf: F('M3 21C3 11 8 3 21 3 21 14 15 19 7.5 18L5 21ZM7 15.5 15 9 8.5 17Z'),
+    bag: L('M4 8H20L18.5 21H5.5ZM8.5 8V6L10 3H14L15.5 6V8'),
+    gem: F('M6 3H18L23 9 12 22 1 9ZM6.5 9 12 17 17.5 9Z'),
+    steam: L('M3 15H21L19 21H5ZM7 11C5.5 9 8.5 7 7 4M12 11C10.5 9 13.5 7 12 4M17 11C15.5 9 18.5 7 17 4'),
+    yen: L('M5 3 12 12 19 3M12 12V21M6 13H18M6 17H18'),
+    ears: L('M4 15V11A8 8 0 0 1 20 11V15M4 14H7V20H4ZM17 14H20V20H17Z'),
+    skull: GLYPHS.Dark,
+    bang: F('M9 2H15L13.6 15H10.4ZM10 17.5H14V21.5H10Z'),
+    pin: F('M12 1.5 20 9.5 12 22.5 4 9.5ZM12 6.5 9 9.5 12 12.5 15 9.5Z'),
+    chair: L('M7 3V14H17V3M7 14V21M17 14V21M7 7H17M4 12H7M17 12H20'),
+    spike: F('M12 1 14 8 21 4 17 10.5 23 13 16 14.5 18 21 12.5 16 8 23 8.5 15.5 1 15 7 11 3 5 9.5 8.5Z'),
+    storm: L('M4 4 8 9M11 3 15 8M18 4 21 8') + F('M13 9 7 16H11L9 22 17 13.5H13L15 9Z'),
+    pollen: GLYPHS.Star, hot: GLYPHS.Fire, flu: L('M8 3H16V7H8ZM9.5 7V13L7 21H17L14.5 13V7'),
+    note: F('M9 3 20 1V15A3.6 3 0 1 1 17.5 12.2V6L11.5 7.2V18A3.6 3 0 1 1 9 15.2Z')
+  };
+})());
+const ICON = { story: 'mask', buy: 'bag', class: 'school', exam: 'exam', book: 'book', star: 'Star', boss: 'spike', req: 'quest', palace: 'mask', mementos: 'rail', drink: 'can', tv: 'tv', talk: 'Expression', phone: 'phone', tip: 'bang', go: 'pin', game: 'pad', tool: 'wrench', food: 'food', plant: 'leaf', job: 'job', free: 'clear', velvet: 'chair', gem: 'gem', card: 'bang', bath: 'steam', yen: 'yen', cup: 'cup', fish: 'fish', ears: 'ears', film: 'movie', reaper: 'skull', key: 'Hierophant' };
+
+/* Cut-out lettering: every letter gets its own face, size and tilt, always the same for the same word. */
+const FACES = 'abcda';
+function cut(text, cls = '') {
+  let h = [...text].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const roll = n => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 12) % n; };
+  let last = '';
+  const word = w => `<span>${[...w].map((c, i) => {
+    let f = FACES[roll(5)];
+    if (f === last) f = FACES[(FACES.indexOf(f) + 1) % 4];
+    last = f;
+    const up = i === 0 || roll(5) < 3, box = i && roll(6) === 0 ? ' x' : '';
+    return `<i class="${f}${box}" style="--r:${roll(13) - 6}deg;--z:${(i === 0 ? 118 : 86 + roll(26)) / 100}">${up ? c.toUpperCase() : c.toLowerCase()}</i>`;
+  }).join('')}</span>`;
+  return `<span class="cut ${cls}" aria-hidden="true">${esc(text).split(' ').map(word).join(' ')}</span><span class="sr">${esc(text)}</span>`;
+}
+
+const EMPTY = { day: {}, step: {}, req: {}, boss: {}, per: {}, ra: {}, love: {}, item: {} };
+let S = structuredClone(EMPTY);
+const clean = o => {
+  const s = structuredClone(EMPTY);
+  for (const g in s) for (const k in (o && typeof o[g] === 'object' && o[g]) || {}) if (o[g][k]) s[g][k] = 1;
+  return s;
+};
+const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+try { S = clean(JSON.parse(read(KEEP + '-schedule'))); } catch (e) {}
+const save = () => write(KEEP + '-schedule', JSON.stringify(S));
+const set = (g, key, on) => { if (on) S[g][key] = 1; else delete S[g][key]; save(); };
+
+const firstOpen = () => days[Math.min(days.length - 1, days.findLastIndex(d => S.day[d.k]) + 1)].k;
+let cur = firstOpen(), month = cur.slice(0, 2), view = 'calendar', filter = 'all', spoil = read(KEEP + '-spoilers') === '1';
+let group = 'miss', raFilter = 'all', withRa = read(KEEP + '-trophies') !== '0', blind = read(KEEP + '-blind') === '1';
+const near = k => !blind || !k || dateOf(k) <= dateOf(firstOpen());
+const ended = () => !blind || firstOpen() === days.at(-1).k;
+const hushed = x => blind && !S.ra[x.id] && !(x.k ? near(x.k) : x.g === 'battle' || ended());
+const raOf = k => withRa ? ach.filter(x => x.k === k) : [];
+const achBy = Object.fromEntries(ach.map(x => [x.id, x]));
+const icon = x => { const i = ach.indexOf(x); return `<span class="tro g${x.gr} ${S.ra[x.id] ? 'on' : ''}" style="--x:${i % 7};--y:${Math.floor(i / 7)}"></span>`; };
+const shown = new Set();
+const newReq = d => d.st.filter(z => z.k === 'req' && z.q).map(z => req.find(r => r.t === z.q)).filter(Boolean);
+const runOf = k => req.filter(r => r.d === k);
+
+const nameOf = a => a === 'Strength' ? 'Twins' : conf[a].n;
+const PLAIN = { palace: 'Palace', mementos: 'Mementos', exam: 'Exam', job: 'Work', game: 'Game', tool: 'Tools', bath: 'Bath', cup: 'Coffee', food: 'Food', film: 'Movie', fish: 'Fishing', book: 'Read', star: 'Fortune', plant: 'Plant', free: 'Free', drink: 'Drink', go: 'Outing', velvet: 'Velvet', phone: 'Phone', buy: 'Shop', tv: 'TV', talk: 'Talk', reaper: 'Reaper', card: 'Card' };
+const WEIGHT = ['mementos', 'palace', 'exam'], REST = ['job', 'game', 'bath', 'cup', 'food', 'film', 'fish', 'tool', 'book', 'go', 'free', 'drink', 'star', 'plant', 'buy', 'talk', 'phone', 'tv'];
+function cell(d, s) {
+  const st = d.st.filter(z => z.s === s), c = st.find(z => z.k === 'conf' && z.a !== 'Strength'), big = WEIGHT.map(k => st.find(z => z.k === k && !/^Exam results/.test(z.t))).find(Boolean);
+  if (s === 'd' && boss.some(b => b.k === d.k)) return ['raid', d.k === '1224' ? 'Finale' : 'Boss', 'spike', ''];
+  if (big) return [big.k === 'exam' ? 'exam' : 'raid', PLAIN[big.k], ICON[big.k], ''];
+  if (c) return ['conf', nameOf(c.a), c.a, c.r || ''];
+  const a = st.find(z => z.k === 'auto') || st.find(z => z.k === 'conf');
+  if (a) return ['auto', nameOf(a.a), a.a, a.r || ''];
+  const r = REST.map(k => st.findLast(z => z.k === k)).find(Boolean);
+  return r ? ['rest', PLAIN[r.k], ICON[r.k], ''] : st.length ? ['tale', 'Story', 'mask', ''] : ['', '', '', ''];
+}
+function shade() {
+  document.documentElement.classList.toggle('blind', blind);
+  document.documentElement.classList.toggle('ended', ended());
+}
+
+function drawGrid() {
+  shade();
+  const list = days.filter(d => d.k.startsWith(month)), i = MONTHS.findIndex(m => m[0] === month);
+  $('mname').innerHTML = cut(MONTHS[i][1]);
+  $('mprev').disabled = !i; $('mnext').disabled = i === MONTHS.length - 1;
+  $('months').innerHTML = MONTHS.map(([m, n]) => {
+    const all = days.filter(d => d.k.startsWith(m)), done = all.filter(d => S.day[d.k]).length;
+    return `<button data-m="${m}" aria-pressed="${m === month}" aria-label="${n}, ${done} of ${all.length} days done" style="--w:${done / all.length * 100}%">${SHORT[m]}</button>`;
+  }).join('');
+  $('grid').innerHTML = '<span></span>'.repeat(dateOf(list[0].k).getDay()) + list.map((d, n) => {
+    const w = dateOf(d.k).getDay(), red = w === 0 || OFF[d.k], tone = red ? 'sun' : w === 6 ? 'sat' : '';
+    if (!near(d.k)) return `<button class="day shut ${tone}" data-k="${d.k}" aria-pressed="${d.k === cur}" aria-label="${WEEK[w]} ${nice(d.k)}, locked"><b class="n">${+d.k.slice(2)}</b>${LOCK}</button>`;
+    const [kd, nd, id, rd] = cell(d, 'd'), [ke, ne, ie, re] = cell(d, 'e'), ra = raOf(d.k), hard = ra.some(x => x.g === 'miss'), q = newReq(d).length, due = palace.find(p => p.due === d.k);
+    const label = `${WEEK[w]} ${nice(d.k)}, ${nd}${rd ? ' ' + rd : ''}${ne ? ', evening ' + ne + (re ? ' ' + re : '') : ''}${q ? ', new request' : ''}${due ? ', Palace deadline' : ''}${ra.length ? ', trophy' : ''}${S.day[d.k] ? ', done' : ''}`;
+    return `<button class="day ${kd} ${tone} ${S.day[d.k] ? 'past' : ''}" data-k="${d.k}" aria-pressed="${d.k === cur}" aria-label="${esc(label)}">
+      <b class="n">${+d.k.slice(2)}</b><span class="mk">${q ? glyph('quest') : ''}${due ? glyph('bang', 'due') : ''}${ra.length ? `<i class="cupm ${hard ? 'hard' : ''} ${ra.every(x => S.ra[x.id]) ? 'got' : ''}"></i>` : ''}</span>
+      ${nd ? `<span class="l">${glyph(id, /conf|auto/.test(kd) || nd.length > 7 ? 'ci' : '')}<span class="${nd.length > 7 ? 'lg' : ''}">${nd}</span>${rd ? `<b>${rd}</b>` : ''}</span>` : ''}${ne ? `<span class="e ${ke}">${glyph(ie, /conf|auto/.test(ke) || ne.length > 7 ? 'ci' : '')}<span class="${ne.length > 7 ? 'lg' : ''}">${ne}</span>${re ? `<b>${re}</b>` : ''}</span>` : ''}</button>`;
+  }).join('');
+}
+
+const box = (g, key, inner, cls = '') => `<label class="step ${cls}"><input type="checkbox" data-g="${g}" data-key="${key}" ${S[g][key] ? 'checked' : ''}><span>${inner}</span></label>`;
+const card = a => { const i = ARCANA.indexOf(a); return `<i class="tarot" style="--x:${i % 7};--y:${Math.floor(i / 7)}" aria-hidden="true"></i>`; };
+const WHO = { Fool: 'igor', Magician: 'morgana', Priestess: 'makoto', Empress: 'haru', Emperor: 'yusuke', Hierophant: 'sojiro', Lovers: 'ann', Chariot: 'ryuji', Justice: 'akechi', Hermit: 'futaba', Fortune: 'chihaya', Strength: 'twins', 'Hanged Man': 'iwai', Death: 'takemi', Temperance: 'kawakami', Devil: 'ohya', Tower: 'shinya', Star: 'hifumi', Moon: 'mishima', Sun: 'yoshida', Judgement: 'sae' };
+/* Clothes: 1 summer uniform, 2 winter uniform, 3 summer casual, 4 winter casual. */
+const WEAR = { ryuji: '1234', ann: '1234', yusuke: '1234', makoto: '1234', haru: '1234', hifumi: '1244', mishima: '1244', futaba: '3434', akechi: '1233' };
+function face(a, k, z) {
+  const w = WHO[a], warm = k >= '0601' && k < '1001', n = free(k) ? warm ? 2 : 3 : warm ? 0 : 1;
+  if (a === 'Fool' || a === 'Tower') return `<img class="fig ink" src="ui/c-${w}.webp" alt="" loading="lazy">`;
+  const key = WEAR[w] ? w + WEAR[w][n] : a === 'Strength' ? 'caroline' : a === 'Temperance' && z.how ? 'kawakamiM' : w;
+  return `<img class="fig" src="ui/b-${key}.webp" alt="" loading="lazy">`;
+}
+const stars = r => `<i class="stars" style="--n:${r}" aria-hidden="true"></i>`;
+const dating = a => !!S.love[a];
+const heart = a => `<button class="heart" data-love="${a}" aria-pressed="${dating(a)}">${glyph('Lovers')}${dating(a) ? 'Dating' : 'Date'} ${conf[a].n}</button>`;
+const notes = n => `<em aria-label="${n} ${n === 1 ? 'note' : 'notes'}">${glyph('note').repeat(n)}</em>`;
+const gains = g => g ? Object.entries(g).map(([a, n]) => `${a} +${n}`).join(' and ') : '';
+const HOW = { call: 'Call the payphone downstairs', phone: 'Answer the message on your phone' };
+function choices(z) {
+  const rows = (z.ans || []).map(x => {
+    if (!x) return '<li class="any">Any answer</li>';
+    if (x.rom) return `<li class="rom">${esc(dating(z.a) ? x.rom : conf[z.a].fr || 'Any other answer')}</li>`;
+    return `<li>${esc(x.t)}${x.p ? notes(x.p) : ''}</li>`;
+  });
+  return rows.length ? `<ol class="say">${rows.join('')}</ol>` : '';
+}
+function linkHtml(d, z, i) {
+  const c = conf[z.a], id = `${d.k}-${slug(z.a)}${z.r || 'x' + i}`;
+  if (z.k === 'auto') return `<div class="co self">${face(z.a, d.k, z)}${card(z.a)}<p class="nm"><b>${esc(c.n)}</b></p><p class="ar">${z.a}${stars(z.r)}</p><p class="rk">Rank<b>${z.r === 10 ? 'Max' : z.r}</b></p><p class="by">Happens by itself.</p></div>`;
+  const show = z.a === 'Strength' ? twins.find(t => t[0] === z.r) : null, rom = (z.ans || []).some(x => x && x.rom);
+  const at = z.at === 'x' ? '' : show ? 'Any Velvet Room door' : z.how ? HOW[z.how] : z.movie ? 'Out together' : z.at ? (z.at === 'your room' ? 'Your room' : z.at) : c.at.split('. ')[0];
+  const line = [z.r ? '' : 'No rank today, but it brings the next one closer', z.gift ? `Give the ${z.gift}` : '', gains(z.g)].filter(Boolean).join('. ');
+  return `<div class="co">${face(z.a, d.k, z)}<label class="tick"><input type="checkbox" data-g="step" data-key="${id}" ${S.step[id] ? 'checked' : ''} aria-label="${esc(c.n)}${z.r ? ', rank ' + z.r : ''} done"></label>
+    ${card(z.a)}<p class="nm"><b>${esc(c.n)}</b></p><p class="ar">${z.a}${z.r ? stars(z.r) : ''}</p><p class="rk">${z.r ? `Rank<b>${z.r === 10 ? 'Max' : z.r}</b>` : '<b class="hang">Hang Out</b>'}</p>
+    <p class="by">${at ? esc(at) + '.' : ''}${line ? ` ${esc(line)}.` : ''}</p>
+    ${z.t ? `<p class="by">${esc(z.t)}</p>` : ''}${choices(z)}
+    ${rom ? `<div class="love"><p>${dating(z.a) ? 'This answer makes you a couple.' : 'This answer keeps you friends.'}</p>${heart(z.a)}</div>` : ''}
+    <div class="more">${show ? `<button class="mini" data-fuse="${esc(show[1])}">Fuse ${esc(show[1])}</button>` : ''}${z.r > 1 && z.r < 10 && !show && !['Moon', 'Strength'].includes(z.a) ? `<button class="mini" data-arcana="${z.a}">Bring a ${z.a} Persona</button>` : ''}</div></div>`;
+}
+function stepHtml(d, z, i) {
+  if (z.k === 'conf' || z.k === 'auto') return linkHtml(d, z, i);
+  const id = `${d.k}-${slug(z.t)}`;
+  return box('step', id, `${glyph(ICON[z.k] || 'mask')}<span>${esc(z.t)}${z.n ? `<small>${esc(z.n)}${/[.!”]$/.test(z.n) ? '' : '.'}</small>` : ''}</span>`, `k-${z.k}`);
+}
+
+const EL = x => `<span>${glyph(x)}${x}</span>`;
+const hits = (name, list, cls) => list.length ? `<p class="hits ${cls}"><b>${name}</b>${list.map(EL).join('')}</p>` : '';
+const bossKey = b => 'b' + (b.k || 'x') + slug(b.n);
+const seen = b => spoil || !b.k || shown.has(bossKey(b)) || shown.has('d' + b.k);
+const bossTag = b => `<p class="tag"><span>${esc(b.at)}</span><span>Level ${b.lv}</span><span>${esc(b.hp)}</span></p>`;
+const team = p => { const l = ['Ryuji', 'Morgana', 'Ann', 'Yusuke', 'Makoto', 'Haru', 'Akechi'].filter(n => p.includes(n)).sort((x, y) => p.indexOf(x) - p.indexOf(y)); return `<p class="team"><b>Bring</b>${l.map(n => `<span><img src="ui/f-${n.toLowerCase()}.webp" alt="" width="150" height="150" loading="lazy">${n}</span>`).join(p.includes(' or ') ? (l.length > 2 ? '' : 'or') : '') || esc(p[0].toUpperCase() + p.slice(1))}${p.includes(' or ') ? `<em>${esc(p[0].toUpperCase() + p.slice(1))}</em>` : ''}</p>`; };
+const bossInfo = b => `${hits('Weak To', b.w, 'weak')}${hits('Avoid', b.x, 'bad')}${team(b.p)}<p>${esc(b.t)}</p>`;
+const spoilSwitch = () => `<button class="switch" data-spoil role="switch" aria-checked="${spoil}"><i></i>Boss Spoilers</button>`;
+const badge = x => `<div class="badge ${S.ra[x.id] ? 'got' : ''}">${icon(x)}<div><h4>${esc(x.n)}</h4><p><b>${esc(x.d)}</b></p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}${box('ra', x.id, 'Earned')}</div></div>`;
+
+function sign(s, was) {
+  const at = (i, r) => { const t = (i * 72 - 90) * Math.PI / 180; return [170 + r * Math.cos(t), 150 + r * Math.sin(t)]; };
+  const star = (R, f) => STATS.flatMap((_, i) => { const a = f ? 26 + (R - 26) * f(i) : R; return [at(i, a), at(i + .5, f ? 22 : R * .46)]; }).map(p => p.map(n => n.toFixed(1)).join()).join(' ');
+  const deg = i => (s[i * 2] - 1 + s[i * 2 + 1] / 100 * (s[i * 2] < 5 ? 1 : 0)) / 4;
+  return `<svg class="sig" viewBox="0 0 340 316" role="img" aria-label="${STATS.map((n, i) => `${n} rank ${s[i * 2]}, ${RANKS[n][s[i * 2] - 1]}`).join('. ')}">
+    <polygon points="${star(126)}" fill="#fff"/><polygon points="${star(117)}" fill="#000"/><polygon points="${star(84)}" fill="none" stroke="#777" stroke-width="1.5"/><polygon points="${star(52)}" fill="none" stroke="#777" stroke-width="1.5"/>
+    <polygon points="${star(108, i => Math.min(1, deg(i)))}" fill="#e60012"/>
+    ${STATS.map((n, i) => { const [x, y] = at(i, i ? 128 : 116), up = was && s[i * 2] > was[i * 2], w = 104, px = Math.min(236, Math.max(0, x - w / 2)), py = y - (i === 0 ? 24 : 16); return `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${[-3, 4, -4, 4, -3][i]} 52 18)"><path d="M3 2 104 0 101 37 0 34Z" fill="${up ? '#fff' : '#000'}" stroke="${up ? '#000' : '#fff'}" stroke-width="2.4"/><text x="52" y="15" class="sn" fill="${up ? '#e60012' : '#fff'}">${n} ${s[i * 2]}</text><text x="52" y="29" class="sr2" fill="${up ? '#000' : '#fff'}">${RANKS[n][s[i * 2] - 1]}</text></g>`; }).join('')}
+  </svg>`;
+}
+
+function drawHud() {
+  const d = byKey[cur], w = dateOf(cur).getDay(), tone = w === 0 || OFF[cur] ? 'sun' : w === 6 ? 'sat' : '', x = d.x || ['', ''];
+  const p = near(cur) && palace.find(p => cur >= p.o && cur <= p.due && cur > '0400'), left = p && gap(cur, p.due), won = p && cur >= p.card;
+  $('date').innerHTML = `<p class="dt"><b class="m">${+cur.slice(0, 2)}</b><i></i><b class="d">${+cur.slice(2)}</b></p><p class="wd ${tone}">${cut(WEEK[w])}</p><p class="sky">${glyph(x[0] || x[1] || 'clear')}<span>${x[0] || x[1] ? x[0] === x[1] || !x[1] ? WEATHER[x[0]] : x[0] ? `${WEATHER[x[0]]}, then ${WEATHER[x[1]].toLowerCase()}` : `${WEATHER[x[1]]} in the evening` : 'Clear'}${OFF[cur] ? `. ${OFF[cur]}` : ''}</span></p>`;
+  $('until').hidden = !p;
+  if (p) $('until').innerHTML = `<p class="u1"><span>Days until<br><b>${{ '0502': 'Expulsion', '0709': 'Reported to Police' }[p.due] || 'the Deadline'}</b></span><em>${left}</em></p><p class="u2">${esc(p.t)}</p><p class="u3">${won ? 'Calling card sent. Nothing left to do here.' : `The calling card goes out on ${nice(p.card)}.`}</p>`;
+}
+
+const slotName = (s, k) => s === 'e' ? 'Evening' : free(k) ? 'Daytime' : 'After School';
+function drawPanel(focus) {
+  const d = byKey[cur], i = days.indexOf(d), prev = days[i - 1];
+  drawHud();
+  $('pprev').disabled = !i; $('pnext').disabled = i === days.length - 1 || !near(days[i + 1].k);
+  $('pdone').setAttribute('aria-pressed', !!S.day[cur]);
+  $('pdone').textContent = S.day[cur] ? 'Day Done' : blind && cur === firstOpen() ? 'Open Next Day' : 'Finish This Day';
+  $('pdone').hidden = !near(cur);
+  if (!near(cur)) $('panel').innerHTML = `<div class="slab wait"><img src="ui/think.webp" alt="" width="182" height="290"><img src="ui/time.webp" alt="Take your time" width="295" height="62">${closedDay(nice(firstOpen()))}</div>`;
+  else {
+    const foes = boss.filter(b => b.k === cur), fight = d.st.filter(z => z.k === 'boss'), open = spoil || shown.has('d' + cur), runs = runOf(cur), ra = raOf(cur), misses = ra.filter(x => x.g === 'miss'), rest = ra.filter(x => x.g !== 'miss');
+    const part = s => {
+      const all = d.st.filter(z => z.s === s && z.k !== 'boss'), early = s === 'd' ? all.filter(z => z.k === 'class' || z.k === 'exam' && /^Answer/.test(z.t)) : [], late = all.filter(z => !early.includes(z));
+      return [[early, 'At School'], [late, slotName(s, cur)]].filter(x => x[0].length).map(([l, n]) => `<section class="slab at-${s}"><h2>${n}</h2><div>${l.map((z, j) => stepHtml(d, z, j)).join('')}</div></section>`).join('');
+    };
+    const bosses = fight.length || foes.length ? `<section class="slab foes"><h2>${foes.length + fight.length > 1 ? 'Bosses' : 'Boss'}</h2><div>${open ? `${fight.map(z => `<p>${esc(z.t)}</p>`).join('')}${foes.map(b => `<div class="foe"><h3>${esc(b.n)}</h3>${bossTag(b)}${bossInfo(b)}</div>`).join('')}` : `<button class="reveal" data-show="d${cur}">Show Boss Spoilers</button>`}${spoilSwitch()}</div></section>` : '';
+    $('panel').innerHTML = `
+      ${misses.length ? `<div class="heed"><h2>Do Not Miss</h2>${misses.map(badge).join('')}</div>` : ''}
+      ${part('d')}${bosses}
+      ${runs.length ? `<section class="slab"><h2>Requests Today</h2><div>${runs.map(r => box('req', slug(r.t), `${glyph('quest')}<span>${esc(r.t)}<small>${esc(r.at)}. Level ${r.lv}.${r.w.length ? ` Weak to ${r.w.join(' and ')}.` : ' No weakness.'}</small></span>`)).join('')}</div></section>` : ''}
+      ${part('e')}
+      ${rest.length ? `<section class="slab"><h2>Trophies Today</h2><div>${rest.map(badge).join('')}</div></section>` : ''}
+      <section class="stat"><h2>Your Stats by Tonight</h2>${sign(d.s, prev && prev.s)}</section>`;
+  }
+  if (focus && innerWidth <= 1100) $('hud').scrollIntoView({ block: 'start' });
+}
+const still = matchMedia('(prefers-reduced-motion:reduce)');
+function snap() {
+  if (still.matches) return;
+  for (const [el, c] of [[$('date'), 'slam'], [$('until'), 'drop'], [$('panel'), 'deal']]) { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); }
+}
+function go(k, focus = true) {
+  if (!byKey[k]) return;
+  const turned = k !== cur;
+  cur = k; month = k.slice(0, 2);
+  if (location.hash !== '#calendar' && location.hash !== '') location.hash = 'calendar';
+  drawGrid(); drawPanel(focus);
+  if (turned) snap();
+}
+const move = n => { const d = days[days.indexOf(byKey[cur]) + n]; if (d && near(d.k)) go(d.k); };
+function finish() {
+  const on = !S.day[cur];
+  set('day', cur, on);
+  if (on && days.indexOf(byKey[cur]) < days.length - 1) move(1); else { drawGrid(); drawPanel(); }
+}
+
+function drawConf() {
+  let late = 0;
+  $('clist').innerHTML = ARCANA.map(a => {
+    const c = conf[a], at = c.r, keys = Object.keys(at).map(Number), start = keys.map(r => at[r]).sort((x, y) => dateOf(x) - dateOf(y))[0];
+    if (!near(start)) { late++; return ''; }
+    const got = Math.max(0, ...keys.filter(r => S.day[at[r]])), when = c.d ? `${/^(Any|After|Tue to|Mon to)/.test(c.d) ? c.d : c.d.replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (?=(Mon|Tue|Wed|Thu|Fri|Sat|Sun))/g, '$1, ')}${c.sl === 'eve' ? ', evenings' : ''}` : '';
+    return `<li class="${got === 10 ? 'max' : ''}"><img class="ink" src="ui/c-${WHO[a]}.webp" alt="" loading="lazy">${card(a)}<h2 class="nm"><img src="ui/n-${WHO[a]}.webp" alt="${esc(c.n)}" loading="lazy"></h2><p class="ar">${a}${stars(got)}</p><p class="rk">Rank<b>${got === 10 ? 'Max' : got}</b></p>
+      <div class="in"><p>${esc(c.at)}.${when ? `<br>${esc(when)}.` : ''}</p>${c.need.length ? `<p class="need">${c.need.map(esc).join('. ')}.</p>` : ''}<p class="perk">${c.perk.map(esc).join('. ')}.</p>${c.fr ? heart(a) : ''}
+      <div class="ranks">${keys.map(r => near(at[r]) ? `<button data-go="${at[r]}" class="${S.day[at[r]] ? 'got' : ''}" aria-label="${a} rank ${r}, ${nice(at[r])}"><b>${r}</b>${nice(at[r])}</button>` : `<span>${LOCK}</span>`).join('')}</div></div></li>`;
+  }).join('');
+  $('clater').innerHTML = laterLine(late, 'Confidants open');
+  $('twins').innerHTML = twins.filter(([r]) => near(conf.Strength.r[r])).map(([r, n, s, lv, t]) => `<li><b class="no">${r}</b><div><h3>${esc(n)} with ${esc(s)}</h3><p>${esc(t)}</p></div><p><button data-go="${conf.Strength.r[r]}">${nice(conf.Strength.r[r])}</button> <button data-fuse="${esc(n)}">Fuse</button></p></li>`).join('');
+}
+
+function drawReq() {
+  const q = $('rqq').value.trim().toLowerCase(), known = req.filter(r => near(r.o)), done = r => !!S.req[slug(r.t)];
+  $('rqcount').textContent = `${req.filter(done).length} of ${req.length} finished.`;
+  $('rqlater').innerHTML = laterLine(req.length - known.length, 'requests open');
+  const list = known.filter(r => (filter === 'all' || filter === 'done' && done(r) || filter === 'open' && !done(r) || filter === 'miss' && r.miss) && `${r.t} ${r.at} ${r.h}`.toLowerCase().includes(q));
+  $('rqlist').innerHTML = list.map(r => `<li class="${done(r) ? 'got' : ''}"><label class="tick"><input type="checkbox" data-g="req" data-key="${slug(r.t)}" ${done(r) ? 'checked' : ''} aria-label="Finished ${esc(r.t)}"></label><b class="no" title="Difficulty">${r.rank || ''}</b><div><h3>${esc(r.t)}</h3>
+    <p>${esc(r.h)}</p><p class="tag"><span>${esc(r.at)}</span><span>Level ${r.lv}</span><span>${r.hp.toLocaleString('en-US')} HP</span>${r.miss ? '<span class="hot">Missable</span>' : ''}${r.yen ? `<span class="cash">Pulinpa for Money, ${['', 'Rarely Works', 'Often Works', 'Always Works'][r.yen]}</span>` : ''}</p>
+    ${hits('Weak To', r.w, 'weak')}${r.w2 ? hits('Partner Weak To', r.w2, 'weak') : ''}${hits('Avoid', r.x, 'bad')}${r.gift.length ? `<p>Reward: ${r.gift.map(esc).join(', ')}.</p>` : ''}
+    <p class="go"><button data-go="${r.o}">Opens ${nice(r.o)}</button>${r.d !== r.o ? `<button data-go="${r.d}">Do It on ${nice(r.d)}</button>` : ''}</p></div></li>`).join('');
+  $('rqnone').hidden = list.length > 0 || !known.length;
+}
+
+function drawBosses() {
+  $('bcount').textContent = `${boss.filter(b => S.boss[slug(b.n)]).length} of ${boss.length} beaten.`;
+  document.querySelector('#v-bosses .spoilbar [data-spoil]').setAttribute('aria-checked', spoil);
+  const known = boss.filter(b => b.k ? near(b.k) : ended());
+  $('blater').innerHTML = laterLine(boss.length - known.length, 'bosses appear');
+  $('blist').innerHTML = known.map(b => `<div class="slab ${S.boss[slug(b.n)] ? 'got' : ''}"><h2>${seen(b) ? esc(b.n) : 'Story Boss'}</h2><div>${bossTag(b)}<p class="go">${b.k ? `<button data-go="${b.k}">${nice(b.k)}</button>` : ''}<label class="tick"><input type="checkbox" data-g="boss" data-key="${slug(b.n)}" ${S.boss[slug(b.n)] ? 'checked' : ''}><span>Beaten</span></label></p>${seen(b) ? bossInfo(b) : `<button class="reveal" data-show="${bossKey(b)}">Show Boss Spoilers</button>`}</div></div>`).join('');
+  $('depths').hidden = !near('1224');
+  $('puz').innerHTML = puz.map(([n, t]) => `<li><b>${n}</b><span>${t.split(', then ').map(p => `<span class="dpad" aria-label="${p}">${[...p].map(c => `<i class="${c}">${{ U: '▲', D: '▼', L: '◀', R: '▶' }[c]}</i>`).join('')}</span>`).join('<em>then</em>')}</span></li>`).join('');
+}
+
+const inBook = ps => ps.filter(p => S.per[slug(p[0])]).length;
+function drawBook() {
+  const all = comp.flatMap(c => c[1]);
+  $('pcount').textContent = `${inBook(all)} of ${all.length} registered.`;
+  const known = p => { const m = p[2].match(/^(.+) rank 10$/); return !m || !conf[m[1]] || near(conf[m[1]].r[10]); };
+  $('book').innerHTML = comp.map(([a, list]) => [a, list.filter(known)]).map(([a, ps]) => `<div class="${inBook(ps) === ps.length ? 'all' : ''}"><h2>${card(a)}${a}<span>${inBook(ps)}/${ps.length}</span></h2>${ps.map(([n, lv, note]) => `<label><input type="checkbox" data-g="per" data-key="${slug(n)}" ${S.per[slug(n)] ? 'checked' : ''}><span><b>${esc(n)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span><em>${lv}</em><button data-fuse="${esc(n)}" aria-label="Fuse ${esc(n)}">Fuse</button></label>`).join('')}</div>`).join('');
+}
+
+function drawTrophies() {
+  const got = ach.filter(x => S.ra[x.id]), at = x => x.k ? days.indexOf(byKey[x.k]) : 999, of = g => ach.filter(x => x.g === g).sort((x, y) => at(x) - at(y));
+  $('racount').textContent = `${got.length} of ${ach.length} earned.`;
+  $('grades').innerHTML = Object.entries(GRADE).map(([g, n]) => `<li class="g${g}"><i></i>${n}<b>${got.filter(x => x.gr === g).length}/${ach.filter(x => x.gr === g).length}</b></li>`).join('');
+  $('wall').innerHTML = GROUPS.flatMap(([g]) => of(g)).map(x => hushed(x) ? `<span class="hid">${LOCK}</span>` : `<a href="#trophies" data-jump="${x.id}" aria-label="${esc(x.n)}">${icon(x)}</a>`).join('');
+  $('groups').innerHTML = GROUPS.map(([g, n]) => `<button data-group="${g}" aria-pressed="${g === group}">${n} <small>${of(g).filter(x => S.ra[x.id]).length}/${of(g).length}</small></button>`).join('');
+  const quiet = of(group).filter(hushed).length, list = of(group).filter(x => !hushed(x) && (raFilter === 'all' || (raFilter === 'done') === !!S.ra[x.id]));
+  $('ralater').innerHTML = laterLine(quiet, 'trophies show up');
+  $('ralist').innerHTML = list.map(x => `<li id="r${x.id}" class="${S.ra[x.id] ? 'got' : ''}">${icon(x)}<div><h3>${esc(x.n)}</h3><p><b>${esc(x.d)}</b></p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}<p class="go"><span>${GRADE[x.gr]}</span>${x.k ? `<button data-go="${x.k}">${nice(x.k)}</button>` : ''}</p></div><label class="tick"><input type="checkbox" data-g="ra" data-key="${x.id}" aria-label="Earned ${esc(x.n)}" ${S.ra[x.id] ? 'checked' : ''}></label></li>`).join('');
+  $('ranone').hidden = list.length > 0 || quiet > 0;
+}
+
+const TERMS = [['May Midterms', '0511', '0513'], ['July Finals', '0713', '0715'], ['October Midterms', '1017', '1019'], ['December Finals', '1220', '1222']];
+function drawAnswers() {
+  const here = days.filter(d => near(d.k)), line = (d, z) => `<li><button data-go="${d.k}">${nice(d.k)}</button><span>${esc(z.t.replace(/^Answer |^TV quiz: /, ''))}</span></li>`, pick = f => here.flatMap(d => d.st.filter(z => f(z, d)).map(z => line(d, z))).join('');
+  $('exlater').innerHTML = blind && !ended() ? `<p class="later">${LOCK}Later answers open with their days.</p>` : '';
+  $('terms').innerHTML = TERMS.filter(t => near(t[1])).map(([n, a, b]) => `<section class="slab"><h2>${n}</h2><div><ul class="quiz">${pick((z, d) => z.k === 'exam' && d.k >= a && d.k <= b)}</ul></div></section>`).join('');
+  $('quiz').innerHTML = pick(z => z.k === 'class');
+  $('crossd').innerHTML = MONTHS.map(([m]) => [m, cross[0].filter(k => k.startsWith(m) && near(k))]).filter(x => x[1].length).map(([, l]) => l.map(k => `<button data-go="${k}">${nice(k)}</button>`).join('')).join('');
+  $('crossw').innerHTML = cross[1].map(w => `<li><span>${esc(w)}</span></li>`).join('');
+  $('gain').innerHTML = STATS.map(n => `<li><h3>${n}</h3>${gain[n].map(t => `<p>${esc(t)}.</p>`).join('')}</li>`).join('');
+  $('tvq').innerHTML = pick(z => z.k === 'tv' && /quiz/i.test(z.t));
+}
+
+const PLACES = [...new Set(SHADOWS.map(x => x.g))], FIRST = { 'Kamoshida’s Palace': '0418', 'Madarame’s Palace': '0518', 'Kaneshiro’s Palace': '0621', 'Futaba’s Palace': '0726', 'Okumura’s Palace': '0919', 'Sae’s Palace': '1029', 'Shido’s Palace': '1124', 'Depths of Mementos': '1224', Qimranut: '0507', Aiyatsbus: '0711', Chemdah: '0711', Kaitul: '0711', Akzeriyyuth: '0906', Adyeshach: '1113', Sheriruth: '1203' };
+const shades = shadowList({ list: SHADOWS, tabs: $('shtabs'), input: $('shq'), hits, may: g => near(FIRST[g]) });
+
+const SHOPS = [['Untouchable', 'iwai', /Untouchable/, 'Iwai’s airsoft shop on Central Street. Buys your treasure and sells every weapon.'], ['Takemi’s Clinic', 'takemi', /Takemi’s clinic|from Takemi/, 'In the backstreets of Yongen-Jaya. SP Adhesive 3 opens at rank 5 and costs half from rank 7.'], ['Second-Hand Shop', 'recycle', /[Ss]econd-hand shop/, 'In Yongen-Jaya. Tool materials, a console and the odd game.'], ['Flower Shops', 'flower', /flower shop/, 'One in Shibuya’s Underground Mall, one in Shinjuku. Feed your room plant for Kindness.'], ['Bookstores', 'book', /bookstore/, 'Shibuya, Shinjuku and Jinbocho all stock different books.'], ['Akihabara Shops', 'retro', /Akihabara (machine|retro)/, 'Open from September. Machine parts for tools and the last video games.'], ['Shady Commodities', 'shady', /Shady Commodities/, 'Online, once you repair the old laptop.']];
+const readOn = b => days.findLast(d => d.st.some(z => z.k === 'book' && /^Read/.test(z.t) && (z.t.includes(b.n) || z.n && z.n.includes(b.n))))?.k || b.k;
+function drawTown() {
+  const known = days.filter(d => near(d.k));
+  $('shops').innerHTML = SHOPS.map(([n, c, re, t]) => { const l = known.flatMap(d => d.st.filter(z => (z.k === 'buy' || z.k === 'talk') && re.test(z.t)).map(z => [d.k, z.t])); return `<section class="shop ${c}">${/iwai|takemi/.test(c) ? `<h2>${n}</h2><img class="keeper" src="ui/shop-${c}.webp" alt="" loading="lazy">` : `<h2><img src="ui/s-${c}.webp" alt="${n}" loading="lazy"></h2>`}<p>${t}</p><ul>${l.map(([k, x]) => `<li><button data-go="${k}">${nice(k)}</button><span>${esc(x)}</span></li>`).join('') || '<li>Nothing to buy yet.</li>'}</ul></section>`; }).join('');
+  $('books').innerHTML = books.filter(b => near(b.k)).map(b => `<tr><td>${box('item', 'b' + slug(b.n), esc(b.n))}</td><td>${esc(b.r)}</td><td>${esc(b.at)}</td><td>${nice(b.k)}</td><td>${b.p}</td><td><button data-go="${readOn(b)}">${nice(readOn(b))}</button></td></tr>`).join('');
+  $('bookn').textContent = `${books.filter(b => S.item['b' + slug(b.n)]).length} of ${books.length} read.`;
+  $('drinks').innerHTML = drinks.map(([at, l]) => `<li><h3>${esc(at)}</h3>${l.map(n => box('item', 'd' + slug(n), esc(n))).join('')}</li>`).join('');
+  const cans = drinks.flatMap(d => d[1]);
+  $('drinkn').textContent = `${cans.filter(n => S.item['d' + slug(n)]).length} of ${cans.length} bought.`;
+  $('games').innerHTML = games.map(([n, c, st, at]) => `<li><h3>${esc(n)}</h3><p>${esc(at)}. Raises ${st}.</p><div class="stg">${Array.from({ length: c }, (_, i) => box('item', `g${slug(n)}${i}`, `Stage ${i + 1}`)).join('')}</div></li>`).join('');
+  $('tools').innerHTML = tools.map(([n, m]) => `<li>${box('item', 't' + slug(n), `<span>${esc(n)}<small>${esc(m)}</small></span>`)}</li>`).join('');
+  $('decor').innerHTML = decor.map(([n, who, at, x]) => `<li>${box('item', 'r' + slug(n), `<span>${esc(n)}<small>${who}, ${at}${x ? `. ${x}` : ''}</small></span>`)}</li>`).join('');
+  $('wash').innerHTML = wash.map(([n, at, ...r]) => `<tr><th>${esc(n)}<small>${esc(at)}</small></th>${r.map(x => { const m = x.match(/(.+) (\d+)$/); return `<td>${esc(m[1])}<b>${m[2]}</b></td>`; }).join('')}</tr>`).join('');
+  $('bye').hidden = !near('0319');
+  $('leave').innerHTML = leave.map(([n, at]) => `<li>${box('item', 'l' + slug(n), `<span>${esc(n)}<small>${esc(at)}</small></span>`)}</li>`).join('');
+}
+$('demons').innerHTML = demons.map(([n, lv, w, at]) => `<li><h3>${esc(n)}</h3><p class="tag"><span>Level ${lv}</span></p>${hits('Weak To', w.split(', '), 'weak')}<p>${esc(at)}.</p></li>`).join('');
+$('mood').innerHTML = mood.map(([m, y, n]) => `<tr><th>${m}</th><td>${y}</td><td>${n}</td></tr>`).join('');
+
+const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, confidants: drawConf, requests: drawReq, bosses: drawBosses, shadows: shades.draw, compendium: drawBook, trophies: drawTrophies, answers: drawAnswers, town: drawTown, rules: () => {}, save: () => {} };
+const redraw = () => view === 'calendar' ? drawPanel() : DRAW[view]();
+function route() {
+  const h = location.hash.slice(1), v = view = VIEWS.includes(h) && (withRa || h !== 'trophies') ? h : 'calendar', nav = v === 'shadows' ? 'bosses' : v;
+  if (h && h !== v) history.replaceState(null, '', '#' + v);
+  hideTip();
+  for (const x of VIEWS) $('v-' + x).hidden = x !== v;
+  for (const a of document.querySelectorAll('#nav a')) a.getAttribute('href') === '#' + nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  for (const a of document.querySelectorAll('.duo a')) a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  const tab = document.querySelector('#nav [aria-current]');
+  tab.parentNode.scrollLeft = tab.offsetLeft - 60;
+  document.body.dataset.view = v;
+  DRAW[v]();
+}
+
+let tipFor = '', touched = false;
+function hideTip() { tipFor = ''; $('tip').hidden = true; }
+function placeTip(tile, html) {
+  const t = $('tip');
+  t.innerHTML = html; t.hidden = false;
+  const r = tile.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+  t.style.left = `${Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+  t.style.top = `${r.bottom + 8 + h > innerHeight && r.top - 8 - h > 0 ? r.top - 8 - h : r.bottom + 8}px`;
+}
+const tipItem = (n, t) => `<li><b>${esc(n)}</b>${t ? `<small>${esc(t)}</small>` : ''}</li>`;
+function showDay(c) {
+  const d = byKey[c.dataset.k], q = newReq(d), ra = raOf(d.k), due = palace.find(p => p.due === d.k);
+  const doing = s => d.st.filter(z => z.s === s && (z.k === 'conf' || z.k === 'auto')).map(z => tipItem(`${conf[z.a].n}${z.r ? `, rank ${z.r === 10 ? 'max' : z.r}` : ''}`, '')).join('');
+  const a = doing('d'), b = doing('e');
+  if (!a && !b && !q.length && !ra.length && !due) return hideTip();
+  placeTip(c, `${a ? `<h3>${slotName('d', d.k)}</h3><ul>${a}</ul>` : ''}${b ? `<h3>Evening</h3><ul>${b}</ul>` : ''}${due ? `<h3>Palace Deadline</h3><ul>${tipItem(due.t, 'Already done on this route.')}</ul>` : ''}${q.length ? `<h3>New Requests</h3><ul>${q.map(r => tipItem(r.t, r.at)).join('')}</ul>` : ''}${ra.length ? `<h3>Trophies</h3><ul>${ra.map(x => tipItem(x.n, x.d)).join('')}</ul>` : ''}`);
+}
+function showTip(a) {
+  const x = achBy[a.dataset.jump];
+  placeTip(a, `<h3>${esc(x.n)}</h3><p>${esc(x.d)}</p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}<p class="tag">${[GRADE[x.gr], x.k && nice(x.k), x.g === 'miss' && 'Missable', S.ra[x.id] && 'Earned'].filter(Boolean).map(t => `<span>${t}</span>`).join('')}</p>`);
+  tipFor = x.id;
+}
+document.addEventListener('pointerdown', e => { touched = e.pointerType === 'touch'; if (!e.target.closest('#wall a')) hideTip(); });
+for (const [id, sel, f] of [['wall', 'a', showTip], ['grid', '.day:not(.shut)', showDay]]) {
+  $(id).addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const a = e.target.closest(sel); a ? f(a) : hideTip(); });
+  $(id).addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hideTip(); });
+  $(id).addEventListener('focusin', e => { const a = e.target.closest(sel); if (a && a.matches(':focus-visible')) f(a); });
+  $(id).addEventListener('focusout', hideTip);
+}
+addEventListener('scroll', hideTip, { passive: true });
+
+function setBlind(on) {
+  blind = on; write(KEEP + '-blind', on ? '1' : '0'); shade();
+  $('blind').setAttribute('aria-checked', on);
+  if (on && !near(cur)) { cur = firstOpen(); month = cur.slice(0, 2); }
+  DRAW[view]();
+}
+function showRa(on) {
+  withRa = on;
+  document.documentElement.classList.toggle('no-ra', !on);
+  $('raswitch').setAttribute('aria-checked', on);
+}
+const pressed = () => { for (const t of document.querySelectorAll('[data-tools]')) for (const b of t.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.f === (t.dataset.tools === 'ra' ? raFilter : filter)); };
+document.addEventListener('click', e => {
+  const link = e.target.closest('[data-jump]');
+  if (link) {
+    e.preventDefault();
+    if (touched && tipFor !== link.dataset.jump) return showTip(link);
+    hideTip(); group = achBy[link.dataset.jump].g; raFilter = 'all'; pressed(); drawTrophies();
+    $('r' + link.dataset.jump).scrollIntoView({ block: 'center' });
+    return;
+  }
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.k) { hideTip(); go(b.dataset.k); }
+  else if (b.dataset.go) { go(b.dataset.go); scrollTo(0, 0); }
+  else if (b.dataset.love) { set('love', b.dataset.love, !dating(b.dataset.love)); redraw(); document.querySelector(`#v-${view} [data-love="${b.dataset.love}"]`)?.focus({ preventScroll: true }); }
+  else if (b.dataset.m) { month = b.dataset.m; drawGrid(); }
+  else if (b.dataset.show) {
+    shown.add(b.dataset.show);
+    const all = () => [...document.querySelectorAll(`#v-${view} .slab`)], at = all().indexOf(b.closest('.slab'));
+    redraw();
+    const now = all()[at]; now.tabIndex = -1; now.focus({ preventScroll: true });
+  }
+  else if ('spoil' in b.dataset) {
+    spoil = !spoil; shown.clear(); write(KEEP + '-spoilers', spoil ? '1' : '0');
+    const top = b.getBoundingClientRect().top;
+    redraw();
+    const again = document.querySelector(`#v-${view} [data-spoil]`);
+    again.focus({ preventScroll: true }); scrollBy(0, again.getBoundingClientRect().top - top);
+  }
+  else if (b.dataset.f) { if (b.closest('[data-tools=ra]')) { raFilter = b.dataset.f; pressed(); drawTrophies(); } else { filter = b.dataset.f; pressed(); drawReq(); } }
+  else if (b.dataset.group) { group = b.dataset.group; drawTrophies(); }
+  else if (b.id === 'blind') setBlind(!blind);
+  else if (b.id === 'myday' || b.id === 'resume') go(firstOpen());
+  else if (b.id === 'here') {
+    const upto = days.slice(0, days.indexOf(byKey[cur])).filter(d => !S.day[d.k]);
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = `Mark ${upto.length} ${upto.length === 1 ? 'Day' : 'Days'} as Done`; return; }
+    for (const d of upto) S.day[d.k] = 1;
+    save(); go(cur);
+  }
+  else if (b.id === 'raswitch') {
+    showRa(!withRa); write(KEEP + '-trophies', withRa ? '1' : '0');
+    if (!withRa && view === 'trophies') location.hash = 'calendar'; else if (view === 'calendar') DRAW.calendar();
+  }
+  else if (b.id === 'pprev') move(-1);
+  else if (b.id === 'pnext') move(1);
+  else if (b.id === 'pdone') finish();
+  else if (b.id === 'mprev' || b.id === 'mnext') {
+    const m = MONTHS[MONTHS.findIndex(x => x[0] === month) + (b.id === 'mnext' ? 1 : -1)];
+    if (m) { month = m[0]; drawGrid(); }
+  } else if (b.id === 'copy') {
+    $('code').value = JSON.stringify(S);
+    const byHand = () => { $('code').select(); $('codemsg').textContent = 'Copy the code from the box.'; };
+    navigator.clipboard ? navigator.clipboard.writeText($('code').value).then(() => { $('codemsg').textContent = 'Progress copied.'; }, byHand) : byHand();
+  } else if (b.id === 'load') {
+    try {
+      const o = JSON.parse($('code').value);
+      if (!o || typeof o.day !== 'object') throw 0;
+      S = clean(o); save(); cur = firstOpen(); month = cur.slice(0, 2);
+      $('codemsg').textContent = `Progress loaded. Your next day is ${nice(cur)}.`;
+    } catch (err) { $('codemsg').textContent = 'That code is not valid. Paste the whole thing.'; }
+  }
+});
+document.addEventListener('change', e => {
+  const { g, key } = e.target.dataset;
+  if (!g) return;
+  set(g, key, e.target.checked);
+  if (g === 'step') return;
+  if (g === 'ra' && view === 'calendar') drawGrid();
+  redraw();
+  document.querySelector(`#v-${view} [data-g="${g}"][data-key="${key}"]`)?.focus({ preventScroll: true });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') hideTip();
+  if (view !== 'calendar' || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || !$('fusion').hidden) return;
+  if (e.key === 'ArrowLeft') move(-1);
+  if (e.key === 'ArrowRight') move(1);
+});
+$('rqq').addEventListener('input', drawReq);
+for (const el of document.querySelectorAll('[data-cut]')) el.innerHTML = cut(el.textContent);
+$('key').innerHTML = [['Lovers', 'Confidant'], ['mask', 'Palace or Mementos', 'raid'], ['quest', 'New Request'], ['bang', 'Palace Deadline', 'due']].map(([g, t, c = '']) => `<li class="${c}">${glyph(g)}${t}</li>`).join('') + '<li class="ra-only"><i class="cupm hard"></i>Missable Trophy</li><li class="ra-only"><i class="cupm"></i>Other Trophy</li>';
+
+addEventListener('hashchange', route);
+pressed();
+shade();
+$('blind').setAttribute('aria-checked', blind);
+showRa(withRa);
+route();

@@ -12,7 +12,7 @@ A website with day-by-day calendars for getting everything done in the Persona g
 | [Persona 4](https://ppkkkkk.github.io/persona-perfect-schedules/p4/) | Ready |
 | [Persona 4 Golden](https://ppkkkkk.github.io/persona-perfect-schedules/p4g/) | Ready |
 | Persona 4 Revival | Planned |
-| Persona 5 | Planned |
+| [Persona 5](https://ppkkkkk.github.io/persona-perfect-schedules/p5/) | Ready |
 | Persona 5 Royal | Planned |
 | Metaphor: ReFantazio | Planned |
 
@@ -59,6 +59,18 @@ Tick things off as you play. The site remembers your progress in your browser, c
 - Weaknesses of every Shadow, a checklist of all 204 Personas and the same fusion calculator with Golden's own rules
 - Jobs, meals, bugs and fish, garden, outfits and Tanaka's offers
 
+## Persona 5
+
+- For the original PS3 and PS4 release: what to do each day and evening, from April to the ending
+- Every Confidant maxed in one playthrough, with the best answers and a choice of who to date
+- Palace days with a countdown to each deadline, and the weather for every day
+- All 26 requests with their opening dates, bosses and rewards, and which targets drop money under confusion
+- All 49 trophies, each on the day you can get it, with the missable ones marked
+- Exam, classroom, TV quiz and crossword answers
+- Every boss, Shadow and Treasure Demon with weaknesses, and how to talk Shadows into joining
+- All 34 books, 26 drinks, 6 video games and 15 infiltration tools as checklists
+- A checklist of all 192 Personas and a fusion calculator with Persona 5's own rules
+
 ## Persona 3 Portable
 
 - Two calendars, one for Makoto and one for Kotone, with a switch at the top of every page
@@ -79,5 +91,7 @@ The Persona 4 portraits come from The Spriters Resource. The schedule is based o
 The Persona 4 Golden schedule is based on the guide by [TenSquare3](https://gamefaqs.gamespot.com/vita/641695-persona-4-golden/faqs/81937/introduction), checked against Hurricanehaon’s guides on [GameFAQs](https://gamefaqs.gamespot.com/vita/641695-persona-4-golden/faqs/76145/walkthrough) and [Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=2130716409), the [Neoseeker guide](https://www.neoseeker.com/p4golden/), [ARKphoenix](https://psnprofiles.com/guide/8564-persona-4-golden-platinum-walkthrough) the other guides on [GameFAQs](https://gamefaqs.gamespot.com/xbox-series-x/370653-persona-4-golden/faqs) by Zoel, RagingTasmanian, yangxu, KADFC, izra709, returnal and wilfreda, and the calendar of the [Megami Tensei Wiki](https://megamitensei.fandom.com/). The portraits and interface graphics come from The Spriters Resource.
 
 The Persona 3 Portable schedule is based on the Steam guides by [HayateButler](https://steamcommunity.com/sharedfiles/filedetails/?id=2920234556), the [Ultimate 100% Walkthrough](https://psnprofiles.com/guide/15974-persona-3-portable-ultimate-100-walkthrough) on PSNProfiles, and guides by [penguin_knight](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60439), [Lukaight](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/81013), [KADFC](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60441) and [GrayFox2510](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60516). The achievement set and badges are by Altomar, the interface sprites were ripped by 80constant, and the portraits come from The Spriters Resource.
+
+The Persona 5 schedule is based on the guide by [Vaelis_RHS](https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74735), checked against [KillScottKill](https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74549), [Kazerok](https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/76146), [the schedule sheet](https://docs.google.com/spreadsheets/d/1dM4MZ_CKiu_EtcSL588-I2avd040YnGfARKEk3ViBck/) by YokA_sun and Finn527, the [trophy guide](https://psnprofiles.com/guide/5919-persona-5-trophy-guide) on PSNProfiles, the calendar of the [Megami Tensei Wiki](https://megamitensei.fandom.com/wiki/Calendar/Persona_5) and the other guides on [GameFAQs](https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs) by Bkstunt_31, Jorep, RagingTasmanian, zanderb23, ridjenite, P_D_N_C, nineline, Eevee-Trainer, xNinjaOfChaosx and Cogito. The portraits, tarot cards, trophy icons and interface graphics come from The Spriters Resource, with shop signs ripped by Lukewarnut.
 
 Persona and Metaphor, their logos and the menu icons, portraits, backgrounds, arcana cards and Tartarus art used here belong to Atlus. This is a fan project.

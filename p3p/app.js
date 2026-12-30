@@ -471,7 +471,7 @@ function startSync() {
   function take(from) {
     let fresh = 0, on = 0, hard = 0;
     for (const u of from) {
-      const a = ra.find(x => same(x.n) === same(u.title));
+      const a = ra.find(x => same(x.n) === same(u.title)) || ra.find(x => String(x.ico) === u.badge);
       if (!a) continue;
       if (/^\d+$/.test(u.badge)) { if (u.badge === String(a.ico)) delete S.art[a.id]; else S.art[a.id] = u.badge; }
       if (!u.on) continue;

@@ -91,7 +91,7 @@ function drawGrid() {
       <span class="t"><span class="n">${+d.k.slice(2)}</span>${moon(d.m)}</span>
       <span class="l">${cellLink(d)}</span>
       <span class="e ${nc}">${esc(n)}</span>
-      ${d.ra ? `<span class="b">${d.ra.some(i => !achBy[i].ico) ? '<i></i>' : ''}${d.ra.filter(i => achBy[i].ico).slice(0, 2).map(i => `<span class="${S.ra[i] ? 'got' : ''}"><img src="icons/${achBy[i].ico}.png" alt=""></span>`).join('')}</span>` : ''}
+      ${d.ra ? `<span class="b">${d.ra.some(i => achBy[i].g !== 'miss') ? '<i></i>' : ''}${d.ra.filter(i => achBy[i].g === 'miss').slice(0, 2).map(i => `<span class="${S.ra[i] ? 'got' : ''}"><img src="icons/${achBy[i].ico}.png" alt=""></span>`).join('')}</span>` : ''}
     </button>`;
   }).join('');
 }
@@ -122,12 +122,12 @@ function stepHtml(d, z) {
 function drawPanel(focus) {
   const d = byKey[cur], i = days.indexOf(d), full = 'full' in d;
   const slots = SLOTS.map(([s, n]) => [s, n, d.st.filter(z => z[0] === s)]).filter(x => x[2].length);
-  const plain = (d.ra || []).map(id => achBy[id]).filter(a => !a.ico);
+  const plain = (d.ra || []).map(id => achBy[id]).filter(a => a.g !== 'miss');
   $('panel').className = 'panel' + (full ? ' isfull' : '');
   $('panel').innerHTML = `
     <div class="phead"><h2>${+cur.slice(0, 2)}/${+cur.slice(2)}</h2><p><b>${WEEK[dateOf(cur).getDay()]}</b>${full ? 'Full Moon' : +cur.slice(0, 2) === 3 ? 'Epilogue' : `Full Moon in ${d.fm} ${d.fm === 1 ? 'day' : 'days'}`}${d.hol ? `<br>${d.hol}` : ''}</p>${moon(d.m, '#ffc64a', full ? '#00291e' : '#0d4766')}</div>
     <div class="pnav"><button id="pprev" ${i ? '' : 'disabled'}>Previous</button><button id="pdone" aria-pressed="${!!S.day[cur]}">${S.day[cur] ? 'Day done' : 'Finish this day'}</button><button id="pnext" ${i < days.length - 1 ? '' : 'disabled'}>Next</button></div>
-    ${(d.ra || []).filter(id => achBy[id].ico).map(id => badge(achBy[id])).join('')}
+    ${(d.ra || []).filter(id => achBy[id].g === 'miss').map(id => badge(achBy[id])).join('')}
     ${slots.map(([s, n, z]) => `<div class="slot ${s}"><h3>${n}</h3>${z.map(x => stepHtml(d, x)).join('')}</div>`).join('')}
     ${plain.length ? `<div class="more"><h3>Achievements today</h3>${plain.map(a => `<label class="${S.ra[a.id] ? 'got' : ''}">${icon(a)}<span><b>${esc(a.n)}</b><small>${esc(a.d)}${a.tip ? ' ' + esc(a.tip) : ''}</small></span><input type="checkbox" data-g="ra" data-key="${a.id}" ${S.ra[a.id] ? 'checked' : ''}></label>`).join('')}</div>` : ''}
     ${d.s ? `<div class="stats">${GOAL.map(([n, g], j) => {
@@ -156,7 +156,7 @@ function drawAch() {
   $('racount').textContent = `${got.length} of ${ach.length} unlocked, ${got.reduce((s, a) => s + a.p, 0)} of ${ach.reduce((s, a) => s + a.p, 0)} points.`;
   const rank = a => a.day ? days.indexOf(byKey[a.day]) : 999;
   const of = g => ach.filter(a => a.g === g).sort((a, b) => rank(a) - rank(b));
-  $('wall').innerHTML = GROUPS.flatMap(([g]) => of(g)).map(a => `<a href="#achievements" data-jump="${a.id}" class="${S.ra[a.id] ? 'got' : ''}" title="${esc(a.n)}" aria-label="${esc(a.n)}">${icon(a)}</a>`).join('');
+  $('wall').innerHTML = GROUPS.flatMap(([g]) => of(g)).map(a => `<a href="#achievements" data-jump="${a.id}" class="${a.g === 'miss' ? 'miss' : ''} ${S.ra[a.id] ? 'got' : ''}" title="${esc(a.n)}" aria-label="${esc(a.n)}">${icon(a)}</a>`).join('');
   $('groups').innerHTML = GROUPS.map(([g, n]) => `<button data-group="${g}" aria-pressed="${g === group}">${n}<small>${of(g).filter(a => S.ra[a.id]).length}/${of(g).length}</small></button>`).join('');
   const list = of(group).filter(a => filters.ra === 'all' || (filters.ra === 'done') === !!S.ra[a.id]);
   $('ralist').innerHTML = list.map(a => `

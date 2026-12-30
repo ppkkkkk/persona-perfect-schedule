@@ -81,7 +81,8 @@ section>h3{font-size:24px;letter-spacing:-.03em;margin:32px 0 10px}
 .day.full .n{color:#fff}
 .day.full .t{border-color:var(--moon)}
 .day .b{position:absolute;right:5px;bottom:29px;display:flex;gap:3px;align-items:end}
-.day .b img{width:25px;height:25px;display:block;border-radius:3px;outline:2px solid var(--peach)}
+.day .b img{width:25px;height:25px;display:block;border-radius:3px}
+.day .b span{border-radius:3px;box-shadow:0 0 0 2px var(--peach)}
 .day .b i{width:11px;height:9px;background:var(--navy)}
 .day.full .b i,.day[aria-pressed=true] .b i{background:var(--peach)}
 .day.due .t{border-color:var(--red)}
@@ -148,7 +149,7 @@ input[type=checkbox]:checked{background:var(--peach);box-shadow:inset 0 0 0 2px 
 .more label{display:grid;grid-template-columns:40px 1fr 22px;gap:10px;align-items:center;padding:4px 0;cursor:pointer}
 .more b{display:block;line-height:1.15}
 .more small{display:block;font-size:15px;line-height:1.2}
-.more .tile{width:40px;height:40px;font-size:13px}
+.more .tile,.more img{width:40px;height:40px;font-size:13px;border-radius:3px}
 .stats{display:grid;gap:4px}
 .stats div{display:grid;grid-template-columns:104px 1fr 70px;gap:10px;align-items:center;font:italic 800 13px var(--wide);font-stretch:112%;border-bottom:3px solid var(--line);padding-bottom:3px}
 .stats u{display:block;height:13px;background:var(--navy);border-radius:7px;padding:3px 5px}
@@ -162,7 +163,8 @@ input[type=checkbox]:checked{background:var(--peach);box-shadow:inset 0 0 0 2px 
 .tile.g-weapon{background:#3b2a78;box-shadow:inset 0 0 0 3px var(--sp);color:#efe6ff}
 .tile.g-answer,.tile.g-plus{background:#5c0d0a;box-shadow:inset 0 0 0 3px #c9443d;color:#ffe1dc}
 .got .tile,.tile.got{background:var(--peach);color:var(--navy);box-shadow:inset 0 0 0 3px #fff}
-.got img{filter:sepia(1) saturate(4) hue-rotate(-8deg) brightness(1.25)}
+img{filter:grayscale(1) contrast(.55)}
+.got img{filter:none}
 .tools{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 14px}
 .tools input{flex:1 1 220px;min-height:44px;border:3px solid var(--navy);border-radius:5px;background:#dff2ff;padding:0 14px;font-size:17px}
 .groups button{display:flex;align-items:center;gap:9px}
@@ -170,7 +172,8 @@ input[type=checkbox]:checked{background:var(--peach);box-shadow:inset 0 0 0 2px 
 #wall{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
 #wall a{display:block;text-decoration:none;border-radius:4px}
 #wall a:hover{outline:3px solid #fff}
-#wall img{width:44px;height:44px;display:block;border-radius:4px;outline:2px solid var(--peach);outline-offset:-2px}
+#wall img{width:44px;height:44px;display:block;border-radius:4px}
+#wall .miss{box-shadow:0 0 0 2px var(--peach)}
 #wall .tile{width:44px;height:44px;font-size:13px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));gap:6px}
 .cards li{background:linear-gradient(90deg,var(--panel2),var(--panel));border-radius:7px;display:grid;grid-template-columns:64px 1fr 22px;gap:14px;padding:14px;align-content:start;scroll-margin-top:16px}
@@ -305,7 +308,7 @@ table{border-collapse:collapse;width:100%}
   .day .l b{font-size:14px}
   .day .e{font-size:12px;padding:3px 3px;min-height:20px;line-height:1.1}
   .day .b{bottom:21px;right:3px}
-  .day .b img{width:15px;height:15px;outline-width:1px}
+  .day .b img{width:15px;height:15px}.day .b span{box-shadow:0 0 0 1px var(--peach)}
   .day .b i{width:8px;height:7px}
   .day.past .n::after{font-size:12px;margin-left:1px}
   .day .f{display:none}.day .s{display:inline}

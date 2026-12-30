@@ -401,6 +401,7 @@ table{border-collapse:collapse;width:100%}
   .home,.velvet .home{position:absolute;right:12px;top:13px;margin:0;height:34px;gap:8px;padding:0 11px 0 0;font-size:13px;border-radius:6px;overflow:hidden}
   .home svg{width:32px;height:34px}
   .velvet header::before{content:none}
+  .logo{flex:0 0 92px}
   h1,.velvet h1{height:40px;white-space:normal;line-height:1.1;padding-right:150px}
   :root{--title:52px}.velvet .home{color:var(--indigo)}
   header nav{display:flex;overflow-x:auto;scrollbar-width:none}

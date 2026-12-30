@@ -133,6 +133,7 @@ const FACES = [...Object.keys(CAST), 'hiraga'];
 function figure(name, d) {
   const keys = FACES.filter(k => new RegExp(`\\b${k}\\b`, 'i').test(name)).map(k => k === 'hiraga' ? 'keisuke' : k);
   if (!keys.length) return '';
+  if (keys[0] === 'bunkichi') keys.reverse();
   const k = d.k, off = dateOf(k).getDay() === 0 || d.hol, warm = k >= '0601' && k < '1001';
   return `<i class="fig n${keys.length}" aria-hidden="true">${keys.map(key => {
     const o = CAST[key], x = [off && (k >= '0429' && k < '1001' ? 'cs' : 'cw'), off && 'c', warm ? 's' : 'w', 'x'].find(n => n && o[n]), [w, h, hx, top] = o[x];
@@ -146,7 +147,7 @@ function stepHtml(d, z) {
   if (t === '@link') {
     const l = d.link;
     const fig = figure(who[l.a], d);
-    return `<div class="lk ${fig ? 'has' : ''}">${fig}${box('step', id, S.step[id], `<b>${glyph(l.a)}${linkName(l)}</b><span class="where">${who[l.a]}. ${where[l.a]}.</span>`)}
+    return `<div class="lk ${fig ? 'has' : ''} ${fig.includes('fig n2') ? 'pair' : ''}">${fig}${box('step', id, S.step[id], `<b>${glyph(l.a)}${linkName(l)}</b><span class="where">${who[l.a]}. ${where[l.a]}.</span>`)}
       ${l.p ? `<span class="need">Carry a ${l.a} Persona. <button data-arcana="${l.a}">Find One</button></span>` : ''}
       ${l.init ? `<span class="need">${esc(l.init)}.</span>` : ''}
       ${l.ans.length ? `<ol>${l.ans.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : ''}</div>`;

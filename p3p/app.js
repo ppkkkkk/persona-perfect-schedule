@@ -84,7 +84,7 @@ const wear = (key, d, place) => {
   return order.find(x => x && o[x]);
 };
 const stand = (key, d, place, cls = '') => { const x = wear(key, d, place), [w, h, hx, top] = CAST[key][x]; return `<img class="${cls}" src="../shared/cast3/${key}-${x}.webp" alt="" width="${w}" height="${h}" style="--h:${(h / 614).toFixed(3)};--x:${hx};--t:${top}" loading="lazy">`; };
-const keysOf = name => NAMES.filter(([, r]) => r.test(name)).map(([k]) => k);
+const keysOf = name => { const l = NAMES.filter(([, r]) => r.test(name)).map(([k]) => k); return l[0] === 'bunkichi' ? l.reverse() : l; };
 function castOf(d, place, st) {
   if (place === 'velvet') return [side === 'm' ? 'elizabeth' : 'theodore'];
   const text = st.filter(z => /^@(link|also|eve)$/.test(z[1]) || ['flag', 'film', 'walk', 'warn', 'story', 'do'].includes(z[2])).map(z => z[1][0] === '@' ? who(d[z[1].slice(1)].a) : / calls?\b/.test(z[1]) ? '' : z[1]).join(' ');

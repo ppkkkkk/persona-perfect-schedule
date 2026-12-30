@@ -423,7 +423,7 @@ header nav .low[aria-current]{margin:0;background:var(--ink);font-size:13.5px}he
 .fig{position:absolute;right:-8px;top:0;bottom:0;width:146px;pointer-events:none;clip-path:inset(-14px 0 0 -46px)}
 .fig::before{content:"";position:absolute;right:-24px;bottom:-40px;width:176px;height:176px;border-radius:50%;background:radial-gradient(circle,#ffe100 0 62%,#ff9d00 62.5% 78%,#ffef3a 78.5%)}
 .fig img{--z:.42;--at:54%;position:absolute;left:var(--at);bottom:0;width:auto;height:auto;max-width:none;transform-origin:0 100%;transform:scale(var(--z)) translateX(calc(var(--x)*-1px))}
-.fig.n2 img:first-child{--at:70%;--z:.34}.fig.n2 img+img{--at:30%;--z:.34}
+.fig.n2{width:206px}.lk.has:has(.n2){padding-right:196px}.fig.n2 img:first-child{--at:76%;--z:.32}.fig.n2 img+img{--at:29%;--z:.32}
 .lk.has,.selfup.has{position:relative;min-height:150px;padding-right:142px}
 .has>:not(.fig){position:relative;z-index:1}
 :is(.lk,.selfup).has:last-child{margin-bottom:-10px;padding-bottom:14px}
@@ -432,6 +432,6 @@ header nav .low[aria-current]{margin:0;background:var(--ink);font-size:13.5px}he
 .pic{position:relative;display:block;height:78px}
 .pic .fig{inset:-12px 0 0;width:78px;clip-path:path("M0 0H78V51A39 39 0 0 1 0 51Z")}
 .pic .fig::before{right:0;bottom:0;width:78px;height:78px}
-.pic .fig img{--z:.19;--at:50%}.pic .fig.n2 img:first-child{--at:68%;--z:.16}.pic .fig.n2 img+img{--at:32%;--z:.16}
-@media(max-width:860px){.pic{height:62px}.pic .fig{inset:-10px 0 0;width:62px;clip-path:path("M0 0H62V41A31 31 0 0 1 0 41Z")}.pic .fig::before{width:62px;height:62px}.pic .fig img{--z:.155}.pic .fig.n2 img{--z:.13!important}}
+.pic .fig img{--z:.19;--at:50%}.pic .fig.n2{width:78px}.pic .fig.n2 img:first-child{--at:72%;--z:.135}.pic .fig.n2 img+img{--at:29%;--z:.135}
+@media(max-width:860px){.pic{height:62px}.pic .fig{inset:-10px 0 0;width:62px;clip-path:path("M0 0H62V41A31 31 0 0 1 0 41Z")}.pic .fig::before{width:62px;height:62px}.pic .fig img{--z:.155}.pic .fig.n2{width:62px}.pic .fig.n2 img{--z:.108!important}}
 @media(max-width:560px){.slinks li>.tarot{display:none}.slinks li{grid-template-columns:62px 92px 1fr}}

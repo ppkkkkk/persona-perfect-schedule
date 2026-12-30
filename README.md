@@ -8,7 +8,7 @@ A website with day-by-day calendars for getting everything done in the Persona g
 | --- | --- |
 | [Persona 3 FES](https://ppkkkkk.github.io/persona-perfect-schedules/p3fes/) | Ready |
 | Persona 3 Reload | Planned |
-| Persona 3 Portable (FeMC Route) | Planned |
+| [Persona 3 Portable](https://ppkkkkk.github.io/persona-perfect-schedules/p3p/) | Ready |
 | [Persona 4](https://ppkkkkk.github.io/persona-perfect-schedules/p4/) | Ready |
 | Persona 4 Golden | Planned |
 | Persona 5 | Planned |
@@ -44,10 +44,22 @@ Tick things off as you play. The site remembers your progress in your browser, c
 - Jobs, fish trades, books and shopping offers
 - A checklist of all 186 Personas and the same fusion calculator
 
+## Persona 3 Portable
+
+- Two calendars, one for Makoto and one for Kotone, with a switch at the top of every page
+- Every social link maxed on either route, including the ones only Kotone gets
+- All 80 requests and all 20 missing people, with their deadlines
+- Exam and classroom answers, and your three stats for every day
+- Every boss in order, the 13 Vision Quest doors and the hardest fights, hidden until you ask
+- Two achievement lists to choose from: 139 RetroAchievements, or the 36 on Steam and PlayStation
+- Weaknesses of every Shadow, a checklist of all 173 Personas and the same fusion calculator
+
 ## Credits
 
 The Persona 3 FES schedule is based on guides by [penguin_knight](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52512), [toburr](https://docs.google.com/spreadsheets/d/1OIICOoAA4KmMxfJl5JoEFZg4EwJK3CFlvOyZVp4HCOA), [neoXsaga](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/61235), [TidalsNotes](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/82817), [QueenMeshi](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52870), [_Ultimate_Sora_](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/53747) and [Ark Tolei](https://docs.google.com/spreadsheets/d/1hJ-OVoIww5t4XXUdAEBe2djuX74NGs36nQk_7cgyhis), with Persona and weapon data from [Megaten Wiki](https://megatenwiki.com/) and the [Megami Tensei Wiki](https://megamitensei.fandom.com/). The achievement set and badges are by Jenettebaghead, and the fusion calculator uses the rules and data of [megaten-fusion-tool](https://github.com/aqiu384/megaten-fusion-tool) by aqiu384.
 
 The Persona 4 schedule is based on guides by [neoXsaga](https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/60532) and [penguin_knight](https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/55038), checked against [Zoel](https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/53550) and [KADFC](https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/65252), with availability from the [Megami Tensei Wiki](https://megatenwiki.com/wiki/Calendar_in_Persona_4) and answers and quests from the [Megami Tensei Fandom wiki](https://megamitensei.fandom.com/wiki/Calendar/Persona_4).
 
-Persona and Metaphor, their logos and the menu icons, portraits, arcana cards and Tartarus art used here belong to Atlus. This is a fan project.
+The Persona 3 Portable schedule is based on the Steam guides by [HayateButler](https://steamcommunity.com/sharedfiles/filedetails/?id=2920234556), the [Ultimate 100% Walkthrough](https://psnprofiles.com/guide/15974-persona-3-portable-ultimate-100-walkthrough) on PSNProfiles, and guides by [penguin_knight](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60439), [Lukaight](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/81013), [KADFC](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60441) and [GrayFox2510](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60516). The achievement set and badges are by Altomar, and the interface sprites were ripped by 80constant.
+
+Persona and Metaphor, their logos and the menu icons, portraits, backgrounds, arcana cards and Tartarus art used here belong to Atlus. This is a fan project.

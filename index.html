@@ -19,7 +19,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .jump a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.jump a{transition:none}}
 h1{margin:0;font-size:clamp(20px,2.4vw,30px);line-height:1.1;font-weight:800;color:#fff}
-main{flex:1;display:grid;grid-template-rows:2fr 1fr 1.8fr 1.1fr 1fr}
+main{flex:1;display:grid;grid-template-rows:2fr 1.8fr 1.8fr 1.1fr 1fr}
 .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .game{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;min-height:92px;padding:20px var(--pad);background:var(--b);color:var(--c);text-decoration:none}
 h2{margin:0;font-weight:850;line-height:1;font-size:clamp(23px,2.9vw,50px);letter-spacing:-.03em}
@@ -46,7 +46,26 @@ h2 img{display:block;height:auto}
 @container(max-width:860px){.today{display:none}}
 @container(max-width:620px){.fesin{padding-right:0}.cmd{flex-direction:column;align-items:start;gap:16px}.cmd::before{right:-34px;top:calc(50% - 620px)}.logo img{width:196px}.menu{margin-left:58px}.menu a{min-height:46px}}
 .p3r{--b:#1236c4;--c:#7fe9ff}.p3r h2{font-stretch:75%;font-size:clamp(28px,3.8vw,66px);color:#fff}
-.p3p{--b:#f59ac1;--c:#4a0f2f}.p3p h2{font-stretch:125%}
+.p3p{container-type:inline-size;display:grid;grid-template-columns:clamp(220px,25cqw,400px) 1fr 1fr;gap:0;padding:0;min-height:290px;align-items:stretch;overflow:hidden;background:#cfe6ff}
+.p3p h2{display:grid;align-content:center;padding:20px clamp(18px,2.6cqw,46px)}
+.logop{display:block}.logop svg{display:block;width:100%}.logop .ink{fill:#0b0b0d}.logop .acc{fill:#1b6fc6}
+.lead{position:relative;display:flex;align-items:center;gap:clamp(14px,2cqw,34px);padding:22px clamp(14px,2.4cqw,44px);color:#fff}
+.mk{flex-direction:row-reverse;justify-content:flex-end;background:linear-gradient(#ffc833 0 16px,#003870 16px 96px,#2a8ff7 96px)}
+.kt{justify-content:flex-end;background:linear-gradient(#ffc833 0 16px,#6b010b 16px 96px,#fd7599 96px)}
+.face{flex:1;align-self:stretch;position:relative;min-width:0;min-height:230px}
+.face img{position:absolute;left:50%;top:0;width:auto;height:330px;max-width:none;translate:-50% 0;filter:drop-shadow(10px 0 0 #2a8ff7)}
+.kt .face img{filter:drop-shadow(-10px 0 0 #fd7599)}
+.who{position:relative;flex:none;align-self:stretch;display:grid;grid-template-rows:auto 1fr auto}
+.who h3{margin:0;font-style:italic;font-weight:900;font-stretch:125%;font-size:clamp(23px,2.9cqw,38px);line-height:1;letter-spacing:-.03em}
+.who p{margin:6px 0 0;font-size:15px;line-height:1.3;white-space:nowrap}
+.who nav{display:grid;margin-left:-10px}
+.who nav a{padding:7px 18px 7px 10px;font-stretch:112%;font-weight:750;font-size:17px;color:#04203d;text-decoration:none;border-radius:4px 14px 14px 4px;white-space:nowrap}
+.kt nav a{color:#43000a}
+.who nav:not(:has(:hover,:focus-visible)) a:first-child,.who nav a:is(:hover,:focus-visible){background:#003870;color:#ffc833;outline:0}
+.kt nav:not(:has(:hover,:focus-visible)) a:first-child,.kt nav a:is(:hover,:focus-visible){background:#6b010b}
+.logop:focus-visible{outline:4px solid #003870;outline-offset:6px}
+@media(max-width:940px){.p3p{padding:0!important;grid-template-columns:1fr 1fr}.p3p h2{grid-column:1/-1;padding-block:18px}.p3p .logop{width:210px}}
+@media(max-width:600px){.lead{flex-direction:column;align-items:stretch;padding:0 12px 16px;gap:0}.mk{background:linear-gradient(#ffc833 0 12px,#003870 12px 190px,#2a8ff7 190px)}.kt{background:linear-gradient(#ffc833 0 12px,#6b010b 12px 190px,#fd7599 190px)}.face{flex:none;height:190px;min-height:0;overflow:hidden}.face img{height:300px;top:6px}.who{padding-top:12px;color:#04203d}.kt .who{color:#43000a}.who nav{margin:8px -6px 0}.who nav a{padding-inline:10px;font-size:16px}}
 .p4{container-type:inline-size;--b:#ffe100;--c:#1a1a1a;position:relative;isolation:isolate;overflow:hidden;flex-wrap:nowrap;justify-content:space-between;min-height:270px}
 .logo4{display:block}
 .logo4 img{display:block;width:auto;height:clamp(150px,29cqw,190px)}
@@ -74,6 +93,7 @@ footer{padding:14px var(--pad);font-size:14px;color:#03293f}
   <h1>Persona Perfect Schedules</h1>
   <nav class="jump" aria-label="Games">
     <a href="p3fes/index.html" title="Persona 3 FES"><img src="logos/p3f-icon.png" alt="Persona 3 FES" width="132" height="132"></a>
+    <a href="p3p/index.html" title="Persona 3 Portable"><img src="logos/p3p-icon.svg" alt="Persona 3 Portable" width="132" height="132"></a>
     <a href="p4/index.html" title="Persona 4"><img src="logos/p4-icon.png" alt="Persona 4" width="132" height="132"></a>
   </nav>
 </header>
@@ -95,7 +115,27 @@ footer{padding:14px var(--pad);font-size:14px;color:#03293f}
     <div class="game p3r"><h2>Persona 3 Reload</h2><span>Planned</span></div>
   </div>
   <div class="row">
-    <div class="game p3p"><h2>Persona 3 Portable</h2><span>Planned (FeMC Route)</span></div>
+    <div class="game p3p">
+      <h2><a class="logop" href="p3p/index.html"><svg viewBox="0 0 969 330" role="img" aria-label="Persona 3 Portable"><path class="ink" fill-rule="evenodd" d="M351 1.5L351 43.5L573.5 43.5L573.5 107.5L388.5 107.5L388.5 148.5L573.5 148.5L573.5 211.5L351 211.5L351 254L579 254L579 220L616 220L616 144L579 144L579 113L616 113L616 36.5L579 36.5L579 1.5ZM338.5 36.5L300.5 36.5L300.5 1.5L108 1.5L108 36.5L73 36.5L73 254L115.5 254L115.5 148.5L300.5 148.5L300.5 113L338.5 113ZM115.5 43.5L294 43.5L294 107.5L115.5 107.5ZM423.188 288.75L423.188 294.123L424.125 294.126L467.031 294.126L467 295.5L466.984 303.5L466.984 305.25L430.703 305.25L430.711 310.5L430.711 311.625L466.869 311.625L466.878 312.5L466.878 321.188L423.438 321.188L423.438 327.875L467.25 327.875L467.25 322.625L474.812 322.625L474.812 311.062L467.562 311.062L467.562 305.938L474.875 305.938L474.875 294.062L467.25 294.062L467.25 288.75ZM351.938 294L351.938 327.562L360.312 327.562L360.312 294.835L361.375 294.833L395.75 294.833L395.75 304.938L367.25 304.938L367.25 310.5L396 310.5L396 327.562L404.812 327.562L404.812 294.5L396.312 294.5L396.312 288.562L359.625 288.562L359.625 294ZM293.188 293.875L293.188 327.5L301.125 327.5L301.125 294.958L302.375 294.958L314.625 294.958L314.625 322.312L323 322.312L323 328.625L338.25 328.625L338.25 322.562L345.375 322.562L345.375 288.871L338.375 288.877L337.213 288.877L337.206 320.5L337.206 321.875L323.125 321.875L323.125 294L316.5 294L316.5 288.625L300.688 288.625L300.688 293.875ZM234.122 293.938L234.126 321.5L234.126 322.688L241.938 322.688L241.938 328.75L279.312 328.75L279.312 322.312L286.812 322.312L286.812 293.938L279.438 293.938L279.438 288.562L241.625 288.562L241.625 293.938ZM243.125 294.312L278.625 294.312L278.625 321.812L243.125 321.812ZM175.438 294L175.438 304.625L182.938 304.625L182.938 311L218.711 311L218.707 312.25L218.707 322.5L175.799 322.5L175.788 323.375L175.788 329L220.875 329L220.875 321.938L228.625 321.938L228.625 311.875L221.562 311.875L221.562 304.812L184.062 304.812L184.062 294.25L226.438 294.25L226.438 288.562L182.875 288.562L182.875 294ZM116.312 293.812L116.312 327.812L125.062 327.812L125.062 294.312L160.667 294.312L160.667 295.375L160.667 305L138.875 305L138.875 311L131.062 311L131.062 322.5L138.875 322.5L138.875 328.688L168.75 328.688L168.75 322.562L140.829 322.562L140.835 312.375L140.835 310.938L162.375 310.938L162.375 305.125L169.625 305.125L169.625 294L161.125 294L161.125 288.836L159.875 288.832L123.875 288.832L123.875 293.812ZM57.625 294.188L57.625 322.125L65.75 322.125L65.75 327.875L109.875 327.875L109.875 322.562L66.9551 322.562L66.96 317.75L66.96 311L101.752 311L101.749 306.375L101.749 305.125L66.7656 305.125L66.8125 304L66.8359 295.375L66.8359 293.963L109.75 293.956L110.5 293.956L110.5 288.625L64.9375 288.625L64.9375 294.188ZM0 327.812L7.1875 327.812L7.1875 311.062L43.75 311.062L43.75 305.062L51.875 305.062L51.875 294.125L43.3125 294.125L43.3125 288.562L6.9375 288.562L6.9375 293.875L0 293.875ZM7.1875 295.081L42.75 295.084L43.75 295.084L43.75 304.688L7.1875 304.688Z"/><path class="acc" fill-rule="evenodd" d="M638.5 1.5L638.5 43.5L863.5 43.5L863.5 107.5L638.5 107.5L638.5 254L680 254L680 148.5L905 148.5L905 1.5ZM858.438 288.438L858.438 327.5L910.688 327.5L910.688 321.75L864.812 321.75L864.812 288.438ZM916.625 287.835L916.625 327.5L968.688 327.5L968.688 321.625L923.438 321.625L923.438 310.625L968.415 310.625L968.417 309.5L968.417 304.335L967.5 304.333L923.25 304.333L923.25 293.938L968.562 293.938L968.562 287.829L918 287.835ZM801.125 287.812L801.125 327.562L852.75 327.562L852.75 287.812ZM807.188 310.96L808.375 310.958L846.627 310.958L846.624 320.875L846.624 321.75L807.188 321.75ZM807.062 294.125L846.75 294.125L846.75 303.938L807.062 303.938ZM739.75 287.875L739.75 324.562L745.75 324.562L745.75 310.96L747.375 310.958L785.75 310.958L785.75 324.562L791.75 324.562L791.75 287.875ZM746.125 294.252L747 294.249L785.812 294.249L785.812 303.75L746.125 303.75ZM681.625 287.922L681.625 294.125L703.688 294.125L703.688 324.668L705.5 324.666L709.938 324.666L709.938 293.875L734.188 293.875L734.188 287.875L732.625 287.906L682.5 287.922ZM623.25 287.812L623.25 324.562L628.938 324.562L628.938 310.877L630.375 310.874L668.812 310.874L668.812 324.438L675 324.438L675 287.812ZM629 294.062L668.75 294.062L668.75 303.836L630.125 303.832L629 303.832ZM564.25 288.062L564.25 327.5L616.5 327.5L616.5 288.062ZM570.5 294.25L610.312 294.25L610.312 321.188L570.5 321.188ZM504.75 287.98L504.75 293.875L550.501 293.875L550.5 294.875L550.5 304.25L504.871 304.25L504.877 326.625L504.877 327.625L511.125 327.625L511.125 310.312L557.438 310.312L557.438 287.945L556.375 287.969L505.5 287.98Z"/></svg></a></h2>
+      <div class="lead mk">
+        <a class="face" href="p3p/index.html?side=makoto" tabindex="-1" aria-hidden="true"><img src="p3p/ui/makoto.webp" alt="" width="342" height="508"></a>
+        <div class="who"><h3>Makoto</h3><p id="next-mk"></p>
+        <nav aria-label="Makoto">
+          <a href="p3p/index.html?side=makoto#calendar">Calendar</a>
+          <a href="p3p/index.html?side=makoto#links">Social Links</a>
+          <a href="p3p/index.html?side=makoto#requests">Requests</a>
+        </nav></div>
+      </div>
+      <div class="lead kt">
+        <a class="face" href="p3p/index.html?side=kotone" tabindex="-1" aria-hidden="true"><img src="p3p/ui/kotone.webp" alt="" width="298" height="512"></a>
+        <div class="who"><h3>Kotone</h3><p id="next-kt"></p>
+        <nav aria-label="Kotone">
+          <a href="p3p/index.html?side=kotone#calendar">Calendar</a>
+          <a href="p3p/index.html?side=kotone#links">Social Links</a>
+          <a href="p3p/index.html?side=kotone#requests">Requests</a>
+        </nav></div>
+      </div>
+    </div>
   </div>
   <div class="row">
     <div class="game p4">
@@ -143,6 +183,15 @@ const day4 = done4.length ? at4(done4.at(-1)) : at4('0410');
 day4.setDate(day4.getDate() + 1);
 if (day4 > at4('1225')) day4.setTime(at4('0320').getTime());
 document.getElementById('next4').innerHTML = `<b>${day4.getMonth() + 1}/${day4.getDate()}</b>${WEEK[day4.getDay()]}${done4.length ? `<br>${done4.length} of 260 Days Done` : ''}`;
+let run = {};
+try { run = JSON.parse(localStorage.getItem('p3p-schedule')) || {}; } catch (e) {}
+for (const [id, side] of [['next-mk', 'm'], ['next-kt', 'f']]) {
+  const days = Object.keys(run[side]?.day || {}).filter(k => /^\d{4}$/.test(k)).sort((a, b) => at(a) - at(b)), next = days.length ? at(days.at(-1)) : at('0405');
+  next.setDate(next.getDate() + 1);
+  if (next > at('0409') && next < at('0419')) next.setTime(at('0419').getTime());
+  if (next > at('0131')) next.setTime(at('0305').getTime());
+  document.getElementById(id).innerHTML = `${WEEK[next.getDay()]}, ${next.getMonth() + 1}/${next.getDate()}${days.length ? `<br>${days.length} of 293 Days Done` : ''}`;
+}
 </script>
 </body>
 </html>

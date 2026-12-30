@@ -7,11 +7,11 @@ const reqBy = Object.fromEntries(req.map(r => [r.n, r]));
 const MONTHS = [['04', 'April'], ['05', 'May'], ['06', 'June'], ['07', 'July'], ['08', 'August'], ['09', 'September'], ['10', 'October'], ['11', 'November'], ['12', 'December'], ['01', 'January'], ['03', 'March']];
 const SHORT = { '01': 'Jan', '03': 'Mar', '04': 'Apr', '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Aug', '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dec' };
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const SLOTS = [['school', 'School'], ['day', 'Daytime'], ['eve', 'Evening'], ['dark', 'Dark Hour'], ['late', 'Late night']];
+const SLOTS = [['school', 'School'], ['day', 'Daytime'], ['eve', 'Evening'], ['dark', 'Dark Hour'], ['late', 'Late Night']];
 const GOAL = [['Academics', 260], ['Charm', 80], ['Courage', 80]];
 const ABBR = { Hierophant: 'Hiero', Temperance: 'Temp', 'Hanged Man': 'Hanged', Priestess: 'Priest', Magician: 'Mag', Strength: 'Str', Chariot: 'Char', Hermit: 'Herm', Emperor: 'Emp', Empress: 'Empr' };
 const VIEWS = ['calendar', 'achievements', 'requests', 'links', 'compendium', 'exams', 'rules'];
-const GROUPS = [['miss', 'Missable'], ['story', 'Story and bosses'], ['link', 'Social links'], ['comp', 'Compendium'], ['weapon', 'Weapons'], ['other', 'Requests and extras'], ['plus', 'New Game+'], ['answer', 'The Answer']];
+const GROUPS = [['miss', 'Missable'], ['story', 'Story and Bosses'], ['link', 'Social Links'], ['comp', 'Compendium'], ['weapon', 'Weapons'], ['other', 'Requests and Extras'], ['plus', 'New Game+'], ['answer', 'The Answer']];
 
 const dateOf = k => new Date(+k.slice(0, 2) < 4 ? 2010 : 2009, +k.slice(0, 2) - 1, +k.slice(2));
 const nice = k => `${SHORT[k.slice(0, 2)]} ${+k.slice(2)}`;
@@ -34,6 +34,13 @@ const set = (group, key, on) => {
 };
 
 const firstOpen = () => days[Math.min(days.length - 1, days.findLastIndex(d => S.day[d.k]) + 1)].k;
+let withRa = false;
+try {
+  const o = localStorage.getItem('p3fes-achievements');
+  withRa = o ? o === '1' : Object.keys(S.ra).length > 0;
+} catch (e) {}
+const steps = d => withRa ? d.st : d.st.filter(z => !z[3]);
+const raOf = d => withRa && d.ra || [];
 let cur = firstOpen();
 let month = cur.slice(0, 2);
 const filters = { ra: 'all', rq: 'all' };
@@ -46,19 +53,19 @@ function moon(phase, lit = '#ffc64a', dark = '#03293f') {
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${dark}"/><path fill="${lit}" d="M12 2A${r} ${r} 0 0 ${outer} 12 22A${rx} ${r} 0 0 ${inner} 12 2Z"/></svg>`;
 }
 
-const linkName = l => l.r === 'ST' ? `${l.a}, spend time` : l.r === 'DT' ? `${l.a}, Sunday date` : `${l.a} ${l.r}${l.also ? ' and ' + l.also : ''}`;
+const linkName = l => l.r === 'ST' ? `${l.a}, Spend Time` : l.r === 'DT' ? `${l.a}, Sunday Date` : `${l.a} ${l.r}${l.also ? ' and ' + l.also : ''}`;
 const cellLink = d => {
   if (d.link) {
     const a = `<span class="f">${d.link.a}</span><span class="s">${ABBR[d.link.a] || d.link.a}</span> `;
-    return a + (d.link.r === 'ST' ? 'time' : d.link.r === 'DT' ? 'date' : `<b>${d.link.r}</b>`);
+    return a + (d.link.r === 'ST' ? 'Time' : d.link.r === 'DT' ? 'Date' : `<b>${d.link.r}</b>`);
   }
   if (d.exam) return 'Exam';
-  const s = d.st.find(z => z[0] === 'day' && !['req', 'due', 'tv', 'flag'].includes(z[2]));
+  const s = steps(d).find(z => z[0] === 'day' && !['req', 'due', 'tv', 'flag'].includes(z[2]));
   if (d.k === '0304') return 'Farewells';
   if (d.k === '0305') return 'Graduation';
-  if (!s) return d.full ? '' : 'Story';
+  if (!s) return d.full ? '' : steps(d).length < d.st.length ? 'Free' : 'Story';
   if (/^Film/.test(s[1])) return 'Film';
-  if (/^Summer school/.test(s[1])) return 'Summer school';
+  if (/^Summer school/.test(s[1])) return 'Summer School';
   if (/^Sports t/.test(s[1])) return 'Sports';
   if (/Oracle/.test(s[1])) return 'Oracle';
   if (/film/.test(s[1])) return 'Film';
@@ -70,7 +77,7 @@ const cellNight = d => {
   if (d.tar) return [d.tar, 'tar'];
   if (d.link && d.link.a === 'Hermit') return ['Online', ''];
   if (d.eve) return [{ Tower: 'Mutatsu', Devil: 'Tanaka' }[d.eve] || d.eve, ''];
-  const e = d.st.find(z => z[0] === 'eve' && ['walk', 'flag', 'req'].includes(z[2]));
+  const e = steps(d).find(z => z[0] === 'eve' && ['walk', 'flag', 'req'].includes(z[2]));
   if (e) return [e[2] === 'walk' ? 'Koromaru' : e[2] === 'req' ? 'Dorm' : 'Talk', ''];
   return ['', ''];
 };
@@ -87,12 +94,12 @@ function drawGrid() {
   $('grid').innerHTML = '<span></span>'.repeat(lead) + list.map(d => {
     const w = dateOf(d.k).getDay(), [n, nc] = cellNight(d);
     const cls = ['day', w === 0 && 'sun', d.hol && 'hol', 'full' in d && 'full', d.due && 'due', S.day[d.k] && 'past'].filter(Boolean).join(' ');
-    const label = `${WEEK[w]} ${nice(d.k)}${d.link ? ', ' + linkName(d.link) : ''}${n ? ', ' + n : ''}${d.ra ? ', achievement' : ''}`;
+    const label = `${WEEK[w]} ${nice(d.k)}${d.link ? ', ' + linkName(d.link) : ''}${n ? ', ' + n : ''}${raOf(d).length ? ', achievement' : ''}`;
     return `<button class="${cls}" data-k="${d.k}" aria-pressed="${d.k === cur}" aria-label="${esc(label)}">
       <span class="t"><span class="n">${+d.k.slice(2)}</span>${moon(d.m)}</span>
       <span class="l">${cellLink(d)}</span>
       <span class="e ${nc}">${esc(n)}</span>
-      ${d.ra ? `<span class="b">${d.ra.some(i => achBy[i].g !== 'miss') ? '<i></i>' : ''}${d.ra.filter(i => achBy[i].g === 'miss').slice(0, 2).map(i => `<span class="${S.ra[i] ? 'got' : ''}">${icon(achBy[i])}</span>`).join('')}</span>` : ''}
+      ${raOf(d).length ? `<span class="b">${d.ra.some(i => achBy[i].g !== 'miss') ? '<i></i>' : ''}${d.ra.filter(i => achBy[i].g === 'miss').slice(0, 2).map(i => `<span class="${S.ra[i] ? 'got' : ''}">${icon(achBy[i])}</span>`).join('')}</span>` : ''}
     </button>`;
   }).join('');
 }
@@ -129,15 +136,15 @@ function stepHtml(d, z) {
 
 function drawPanel(focus) {
   const d = byKey[cur], i = days.indexOf(d), full = 'full' in d;
-  const slots = SLOTS.map(([s, n]) => [s, n, d.st.filter(z => z[0] === s)]).filter(x => x[2].length);
-  const plain = (d.ra || []).map(id => achBy[id]).filter(a => a.g !== 'miss');
+  const slots = SLOTS.map(([s, n]) => [s, n, steps(d).filter(z => z[0] === s)]).filter(x => x[2].length);
+  const plain = raOf(d).map(id => achBy[id]).filter(a => a.g !== 'miss');
   $('panel').className = 'panel' + (full ? ' isfull' : '');
   $('panel').innerHTML = `
-    <div class="phead"><h2>${+cur.slice(0, 2)}/${+cur.slice(2)}</h2><p><b>${WEEK[dateOf(cur).getDay()]}</b>${full ? 'Full Moon' : +cur.slice(0, 2) === 3 ? 'Epilogue' : `Full Moon in ${d.fm} ${d.fm === 1 ? 'day' : 'days'}`}${d.hol ? `<br>${d.hol}` : ''}</p>${moon(d.m, '#ffc64a', full ? '#00291e' : '#0d4766')}</div>
-    <div class="pnav"><button id="pprev" ${i ? '' : 'disabled'}>Previous</button><button id="pdone" aria-pressed="${!!S.day[cur]}">${S.day[cur] ? 'Day done' : 'Finish this day'}</button><button id="pnext" ${i < days.length - 1 ? '' : 'disabled'}>Next</button></div>
-    ${(d.ra || []).filter(id => achBy[id].g === 'miss').map(id => badge(achBy[id])).join('')}
+    <div class="phead"><h2>${+cur.slice(0, 2)}/${+cur.slice(2)}</h2><p><b>${WEEK[dateOf(cur).getDay()]}</b>${full ? 'Full Moon' : +cur.slice(0, 2) === 3 ? 'Epilogue' : `Full Moon in ${d.fm} ${d.fm === 1 ? 'Day' : 'Days'}`}${d.hol ? `<br>${d.hol}` : ''}</p>${moon(d.m, '#ffc64a', full ? '#00291e' : '#0d4766')}</div>
+    <div class="pnav"><button id="pprev" ${i ? '' : 'disabled'}>Previous</button><button id="pdone" aria-pressed="${!!S.day[cur]}">${S.day[cur] ? 'Day Done' : 'Finish This Day'}</button><button id="pnext" ${i < days.length - 1 ? '' : 'disabled'}>Next</button></div>
+    ${raOf(d).filter(id => achBy[id].g === 'miss').map(id => badge(achBy[id])).join('')}
     ${slots.map(([s, n, z]) => `<div class="slot ${s}"><h3>${n}</h3>${z.map(x => stepHtml(d, x)).join('')}</div>`).join('')}
-    ${plain.length ? `<div class="more"><h3>Achievements today</h3>${plain.map(a => `<label class="${S.ra[a.id] ? 'got' : ''}">${icon(a)}<span><b>${esc(a.n)}</b><small>${esc(a.d)}${a.tip ? ' ' + esc(a.tip) : ''}</small></span><input type="checkbox" data-g="ra" data-key="${a.id}" ${S.ra[a.id] ? 'checked' : ''}></label>`).join('')}</div>` : ''}
+    ${plain.length ? `<div class="more"><h3>Achievements Today</h3>${plain.map(a => `<label class="${S.ra[a.id] ? 'got' : ''}">${icon(a)}<span><b>${esc(a.n)}</b><small>${esc(a.d)}${a.tip ? ' ' + esc(a.tip) : ''}</small></span><input type="checkbox" data-g="ra" data-key="${a.id}" ${S.ra[a.id] ? 'checked' : ''}></label>`).join('')}</div>` : ''}
     ${d.s ? `<div class="stats">${GOAL.map(([n, g], j) => {
       const v = d.s[j];
       return `<div class="${v >= g ? 'full' : ''}"><span>${n}</span><u style="--w:${Math.min(100, v / g * 100)}%"><i></i></u><span>${v >= g ? 'Max' : `${v}/${g}`}</span></div>`;
@@ -225,9 +232,16 @@ function drawExams() {
 }
 
 const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, achievements: drawAch, requests: drawReq, links: drawLinks, compendium: drawBook, exams: drawExams, rules: () => {} };
-let view = 'calendar';
+let view = 'calendar', whenRaOn = () => {};
+function showRa(on) {
+  withRa = on;
+  document.documentElement.classList.toggle('no-ra', !on);
+  $('raswitch').setAttribute('aria-checked', on);
+}
 function route() {
-  const v = view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'calendar';
+  const h = location.hash.slice(1);
+  const v = view = VIEWS.includes(h) && (withRa || h !== 'achievements') ? h : 'calendar';
+  if (h && h !== v) history.replaceState(null, '', '#' + v);
   for (const x of VIEWS) $('v-' + x).hidden = x !== v;
   for (const a of document.querySelectorAll('header nav a')) a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   const tab = document.querySelector('header nav [aria-current]');
@@ -254,6 +268,12 @@ document.addEventListener('click', e => {
   else if (b.id === 'pnext') move(1);
   else if (b.id === 'pdone') finish();
   else if (b.id === 'resume') go(firstOpen());
+  else if (b.id === 'raswitch') {
+    showRa(!withRa);
+    try { localStorage.setItem('p3fes-achievements', withRa ? '1' : '0'); } catch (e2) {}
+    drawGrid(); drawPanel();
+    if (withRa) whenRaOn();
+  }
   else if (b.id === 'mprev' || b.id === 'mnext') {
     const i = MONTHS.findIndex(m => m[0] === month) + (b.id === 'mnext' ? 1 : -1);
     if (MONTHS[i]) { month = MONTHS[i][0]; drawGrid(); }
@@ -355,15 +375,17 @@ function startSync() {
   });
   $('ralive').addEventListener('change', e => {
     clearInterval(timer);
-    if (e.target.checked) { sync(); timer = setInterval(() => { if (!document.hidden) sync(RA.account, true); }, 60000); }
+    if (e.target.checked) { sync(); timer = setInterval(() => { if (!document.hidden && withRa) sync(RA.account, true); }, 60000); }
   });
   form.hidden = false;
   show();
-  if (RA.account) sync(RA.account, true);
+  whenRaOn = () => { if (RA.account) sync(RA.account, true); };
+  if (withRa) whenRaOn();
 }
 
 $('rqq').addEventListener('input', drawReq);
 addEventListener('hashchange', route);
 pressed();
+showRa(withRa);
 route();
 if (typeof RA !== 'undefined') startSync();

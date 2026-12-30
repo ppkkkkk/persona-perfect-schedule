@@ -19,7 +19,7 @@ A website with day-by-day calendars for getting everything done in the Persona g
 - Every social link maxed, with the best answers
 - All of Elizabeth's requests possible on a first playthrough
 - Exam and classroom answers
-- All 170 [RetroAchievements](https://retroachievements.org/game/2657), with the missable ones marked
+- All 170 [RetroAchievements](https://retroachievements.org/game/2657), with the missable ones marked (turn them on above the calendar)
 - A checklist for the Persona Compendium
 
 Tick things off as you play. The site remembers your progress in your browser, and can fill in your achievements from your RetroAchievements account.

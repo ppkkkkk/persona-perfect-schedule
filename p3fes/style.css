@@ -7,10 +7,10 @@
   --peach:#ffbf60;--sky:#0e8bec;--panel:#5fb0fa;--panel2:#82c5ff;--line:#a6e2ff;--navy:#03293f;--ink:#021c2c;--cyan:#46d7f8;
   --dark:#00392a;--green:#8fe9a4;--moon:#ffc64a;--red:#a5150f;--hp:#ffad5c;--sp:#a58cfd;
   --indigo:#1a1442;--ribbon:#0a4fa3;--cell:#6ebbd7;--cellpale:#afe7fe;--violet:#edc6ff;
-  --wide:Archivo,"Arial Black",sans-serif;--side:252px;--bar:58px
+  --wide:Archivo,"Arial Black",sans-serif;--side:252px;--bar:58px;--title:62px
 }
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:16px;background:var(--navy)}
+html{scroll-padding-top:16px;background:var(--navy);scrollbar-gutter:stable}
 body{margin:0;font-variant-numeric:lining-nums;color:var(--navy);font:500 17px/1.4 "Alegreya Sans",Optima,Candara,sans-serif;color-scheme:light;overflow-x:clip;min-height:100vh}
 h1,h2,h3,h4{font-family:var(--wide);font-stretch:125%;font-weight:800;line-height:1.05;margin:0}
 button,input,textarea{font:inherit;color:inherit}
@@ -28,9 +28,9 @@ body::before{content:"";position:fixed;z-index:-2;border-radius:50%;background:v
 body::after{content:attr(data-side);position:fixed;z-index:-1;right:-.13em;top:50%;writing-mode:vertical-rl;transform:translateY(-50%);font:900 min(24vh,190px)/.8 var(--wide);font-stretch:125%;text-transform:uppercase;letter-spacing:-.05em;color:var(--cyan);white-space:nowrap;pointer-events:none}
 
 header{position:fixed;inset:0 auto 0 0;width:var(--side);overflow-y:auto;scrollbar-width:none;background:linear-gradient(90deg,var(--peach) var(--bar),transparent 0);z-index:3;padding:20px 0}
-h1{padding:0 14px 0 calc(var(--bar) + 14px);font-size:15px;line-height:1.15;margin-bottom:22px;color:var(--navy);letter-spacing:-.03em}
+h1{padding:0 14px 0 calc(var(--bar) + 14px);font-size:15px;line-height:1.15;height:97px;margin-bottom:14px;color:var(--navy);letter-spacing:-.03em}
 h1 img{display:block;width:100%;height:auto;margin-bottom:9px;filter:none}
-.home{display:block;margin:-12px 0 20px calc(var(--bar) + 14px);font-weight:700}
+.home{display:block;height:24px;margin:0 0 14px calc(var(--bar) + 14px);font-weight:700;line-height:24px}
 .velvet .home{color:var(--cellpale)}
 header nav{display:grid}
 header nav a{position:relative;display:flex;align-items:center;min-height:46px;padding:0 12px 0 calc(var(--bar) + 14px);font:800 17px/1 var(--wide);font-stretch:125%;letter-spacing:-.045em;text-transform:uppercase;text-decoration:none;color:var(--navy);text-shadow:0 0 5px #8fd0ff,0 0 5px #8fd0ff}
@@ -45,18 +45,28 @@ footer p{margin:0;max-width:none;background:var(--navy);color:#cfeaff;padding:10
 footer p:first-child{border-radius:7px 7px 0 0}footer p:last-child{border-radius:0 0 7px 7px}
 
 .head{margin:0 0 14px}
-.head h2{font-size:clamp(34px,4.6vw,68px);letter-spacing:-.045em;text-transform:uppercase;color:var(--peach);text-shadow:0 0 5px #6b4300,0 0 2px #6b4300;margin-left:-.05em}
+.head h2{display:flex;align-items:center;min-height:var(--title);font-size:clamp(28px,3.3vw,50px);letter-spacing:-.045em;text-transform:uppercase;color:var(--peach);text-shadow:0 0 5px #6b4300,0 0 2px #6b4300;margin-left:-.05em}
 .head p,.lead{display:inline-flex;align-items:center;gap:12px;margin:8px 0 0;background:var(--panel);border-radius:5px;padding:7px 16px 7px 12px;font-weight:700}
 .head p::before,.lead::before{content:"";width:16px;height:12px;background:var(--navy);flex:none}
 section>h3{font-size:24px;letter-spacing:-.03em;margin:32px 0 10px}
 
 #v-calendar{display:grid;grid-template-columns:minmax(0,1fr) minmax(370px,430px);gap:22px;align-items:start;padding-right:min(5vw,74px)}
-.monthbar{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.monthbar{display:flex;align-items:center;gap:6px;min-height:var(--title)}
+.cal{container-type:inline-size}
 .monthbar button{white-space:nowrap}
-.monthbar h2{font-size:clamp(30px,3.2vw,58px);letter-spacing:-.05em;text-transform:uppercase;color:var(--peach);text-shadow:0 0 5px #6b4300,0 0 2px #6b4300;margin:0 auto 0 0;white-space:nowrap}
+.no-ra .ra-only{display:none!important}
+.monthbar h2{font-size:clamp(28px,5.6cqi,50px);letter-spacing:-.05em;text-transform:uppercase;color:var(--peach);text-shadow:0 0 5px #6b4300,0 0 2px #6b4300;margin:0 auto 0 0;white-space:nowrap}
 .monthbar h2 small{font-size:.36em;font-style:italic;color:var(--navy);text-shadow:none;letter-spacing:0;margin-left:10px}
 #mprev,#mnext{font-size:24px;width:44px;padding:0}
-#mprev,#mnext{order:1}#resume{order:2}
+#mprev,#mnext{order:1}#resume{order:2}#raswitch{order:3}
+#raswitch{display:flex;align-items:center;gap:9px;padding:0 13px}
+#raswitch i{flex:none;width:36px;height:20px;background:var(--navy);padding:4px;border-radius:3px}
+#raswitch i::before{content:"";display:block;width:13px;height:12px;background:var(--panel2)}
+#raswitch[aria-checked=true] i{background:#fff}
+#raswitch[aria-checked=true] i::before{background:var(--navy);margin-left:15px}
+.monthbar #raswitch[aria-checked=true]{background:var(--peach)}
+@container(max-width:900px){.monthbar h2 small{display:none}}
+@container(max-width:745px){.monthbar{flex-wrap:wrap}.monthbar h2{flex:1 0 calc(100% - 110px)}#resume{order:4}#raswitch{order:3}#resume,#raswitch{flex:1;justify-content:center}}
 .monthbar button,.tools button{background:var(--panel);color:var(--navy)}
 .monthbar button:hover,.tools button:hover{background:var(--panel2)}
 .tools button[aria-pressed=true]{background:var(--peach)}
@@ -244,13 +254,14 @@ table{border-collapse:collapse;width:100%}
 .velvet::before{border-radius:0;inset:0;width:auto;height:auto;box-shadow:none;background:radial-gradient(ellipse at 60% 110%,#3a1550,transparent 60%),repeating-linear-gradient(62deg,transparent 0 58px,#2f2a63 58px 60px),repeating-linear-gradient(-62deg,transparent 0 58px,#2f2a63 58px 60px),var(--indigo)}
 .velvet::after{color:#2c2570}
 .velvet header{background:linear-gradient(90deg,var(--cell) var(--bar),transparent 0)}
-.velvet h1{color:var(--indigo);background:var(--cell);margin-top:-20px;padding-block:20px 14px;margin-right:12px}
+.velvet h1{color:var(--indigo)}
+.velvet header::before{content:"";position:absolute;z-index:-1;inset:0 0 auto var(--bar);height:126px;background:var(--cell);border-radius:0 0 9px 0}
 .velvet header nav a{color:var(--cellpale);text-shadow:none}
 .velvet header nav a::before{background:var(--indigo)}
 .velvet header nav a:hover{color:#fff}
 .velvet header nav a[aria-current]{background:linear-gradient(90deg,var(--violet),#fff);color:var(--indigo);box-shadow:0 0 12px 2px #9a5fd0}
 .velvet header nav a[aria-current]::before{background:var(--indigo)}
-.velvet .head h2{display:inline-block;margin-left:0;font-size:clamp(28px,3.4vw,46px);color:#fff;text-shadow:none;background:var(--ribbon);border-block:5px solid #20a4ec;padding:10px 74px 10px 16px;clip-path:polygon(0 0,100% 0,calc(100% - 44px) 100%,0 100%)}
+.velvet .head h2{width:fit-content;height:var(--title);margin-left:0;color:#fff;text-shadow:none;background:var(--ribbon);border-block:5px solid #20a4ec;padding:0 74px 0 16px;clip-path:polygon(0 0,100% 0,calc(100% - 44px) 100%,0 100%)}
 .velvet .head p,.velvet .lead{display:flex;width:fit-content;background:var(--cell);color:var(--indigo)}
 .velvet .head p::before,.velvet .lead::before{background:var(--indigo)}
 .velvet section>h3{color:#fff}
@@ -301,7 +312,10 @@ table{border-collapse:collapse;width:100%}
   header{position:relative;inset:auto;width:auto;padding:10px 0 0;background:var(--peach);overflow:visible}
   .velvet header{background:var(--cell)}
   h1,.velvet h1{padding:0 14px;margin:0 0 6px;font-size:14px;font-stretch:105%;display:flex;align-items:center;gap:12px}h1 img{width:92px;margin:0}
-  .home{position:absolute;right:14px;top:19px;margin:0}.velvet .home{color:var(--indigo)}
+  .home{position:absolute;right:14px;top:18px;margin:0}
+  .velvet header::before{content:none}
+  h1,.velvet h1{height:40px}
+  :root{--title:52px}.velvet .home{color:var(--indigo)}
   header nav{display:flex;overflow-x:auto;scrollbar-width:none}
   header nav a,.velvet header nav a{flex:none;padding:0 14px;min-height:44px;font-size:14px;color:var(--navy);text-shadow:none}
   header nav a::before{content:none}
@@ -309,10 +323,8 @@ table{border-collapse:collapse;width:100%}
   header nav a[aria-current]{color:var(--peach)}
   main,footer{margin-left:0;padding-inline:12px}
   .head h2{margin-left:0}
-  .head h2{font-size:clamp(24px,8.4vw,40px)}
-  .velvet .head h2{font-size:23px;padding-right:46px}
-  .monthbar h2{font-size:28px}
-  .monthbar h2 small{display:none}
+  .head h2{font-size:clamp(18px,6.2vw,28px)}
+  .velvet .head h2{padding-right:46px}
   #resume{font-size:13px}
   .strip{gap:2px}.strip button{font-size:11px;font-stretch:80%}
   .week,.grid{gap:2px;margin-inline:-8px}

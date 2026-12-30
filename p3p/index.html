@@ -5,7 +5,7 @@
 <title>Persona 3 Portable Perfect Schedule</title>
 <meta name="description" content="Two day-by-day calendars for Persona 3 Portable, one for Makoto and one for Kotone: every Social Link maxed, all 80 requests, every missing person, and both achievement lists on their days.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=0616f3f5">
+<link rel="stylesheet" href="style.css?v=7cf3beb3">
 <script>try{const s=/[?&]side=(makoto|kotone)/.exec(location.search);document.documentElement.dataset.side=s?(s[1]==='kotone'?'f':'m'):localStorage.getItem('p3p-side')==='f'?'f':'m'}catch(e){}</script>
 </head>
 <body>
@@ -64,6 +64,8 @@
 
   <section id="v-links" hidden>
     <div class="head"><h1>Social Links</h1><p>Pick a rank to open its day.</p></div>
+    <p class="lead only-m">The girls marked with a heart become your girlfriend by themselves as the link grows.</p>
+    <p class="lead only-f">Three links can end as a couple. Choose here, and the answers on their days change with it.</p>
     <div class="cards" id="linklist"></div>
   </section>
 
@@ -154,6 +156,8 @@
         <li>Carry a Persona of the same Arcana when a day says so. It only has to be in stock, and it adds half again to every answer.</li>
         <li>Charm at its highest adds another half on top. That is why the early evenings go to the arcade.</li>
         <li>Decline phone calls unless the day tells you to accept one. Nobody minds.</li>
+        <li class="only-m">Yuko, Chihiro, Yukari, Mitsuru and Fuuka become girlfriends as their links grow, and there is no way to say no. Nobody gets jealous in Portable, so all five can reach max.</li>
+        <li class="only-f">Akihiko, Shinjiro and Ryoji can be boyfriends or friends, and either way fills the link. Pick one, some or none of them on the Social Links page, and the days show the right answers.</li>
         <li>If a link falls behind, draw a friendship fortune at Naganaki Shrine. It takes the afternoon and adds 10 points, or 15 with a matching Persona.</li>
         <li>Two links depend on Tartarus. Bring Bunkichi home by October 4 and Maiko by November 3.</li>
       </ul>
@@ -191,7 +195,7 @@
 </main>
 <footer>
   <p>Built on the work of <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=2920234556">HayateButler</a> (day-by-day routes and requests), the <a href="https://psnprofiles.com/guide/15974-persona-3-portable-ultimate-100-walkthrough">Ultimate 100% Walkthrough</a> on PSNProfiles, <a href="https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60439">penguin_knight</a>, <a href="https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/81013">Lukaight</a>, <a href="https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60441">KADFC</a> and <a href="https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60516">GrayFox2510</a>.</p>
-  <p>Fusion rules and data by <a href="https://github.com/aqiu384/megaten-fusion-tool">aqiu384</a>. Achievement set and badges by Altomar on <a href="https://retroachievements.org/game/3164">RetroAchievements</a>. Interface sprites ripped by 80constant. This is a fan project. Persona 3 Portable, its logo and its art belong to Atlus.</p>
+  <p>Fusion rules and data by <a href="https://github.com/aqiu384/megaten-fusion-tool">aqiu384</a>. Achievement set and badges by Altomar on <a href="https://retroachievements.org/game/3164">RetroAchievements</a>. Interface sprites ripped by 80constant. Portraits from The Spriters Resource. This is a fan project. Persona 3 Portable, its logo and its art belong to Atlus.</p>
 </footer>
 </div>
 <div id="tip" role="status" hidden></div>
@@ -212,10 +216,11 @@
 <script src="../shared/retroachievements.js?v=ef4dd5b7"></script>
 <script src="../shared/shadows.js?v=c0cfe717"></script>
 <script src="shadow-data.js?v=1292b44e"></script>
-<script src="data.js?v=27560e41"></script>
+<script src="cast.js?v=23d02510"></script>
+<script src="data.js?v=adf543a4"></script>
 <script src="fusion-data.js?v=37f84147"></script>
 <script src="../shared/fusion.js?v=65db0182"></script>
-<script src="app.js?v=0893ac95"></script>
+<script src="app.js?v=64e926e1"></script>
 <script src="../shared/fusion-panel.js?v=c97b4ed5"></script>
 </body>
 </html>

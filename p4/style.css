@@ -418,3 +418,5 @@ header nav .low[aria-current]{margin:0;background:var(--ink);font-size:13.5px}he
 .key .dot{width:20px;height:20px;border-radius:50%;background:#8b8b8b;box-shadow:inset 0 0 0 3px var(--ink)}
 .key .dot.hard{box-shadow:inset 0 0 0 3px #fff,0 0 0 2px var(--red)}
 .marg .card{width:48px;font-size:16px}
+
+.love b{color:#ffe100}.heart{display:inline-flex;align-items:center;gap:7px;min-height:34px;margin-top:7px;padding:0 14px 0 10px;font-size:14px;background:#fff;color:#d8001e}.heart .gl{width:16px;height:16px;flex:none}.heart:hover{background:#ffd9e2}.heart[aria-pressed=true]{background:#d8001e;color:#fff}

@@ -26,7 +26,7 @@ const type = n => mask(n.toLowerCase());
 const bring = partyOf(['Yosuke', 'Chie', 'Yukiko', 'Kanji', 'Naoto', 'Teddie']);
 const sky = w => w === 'fog' ? glyph('fog', 'ty') : mask(w);
 
-const EMPTY = { day: {}, step: {}, quest: {}, boss: {}, per: {}, ra: {}, art: {} };
+const EMPTY = { day: {}, step: {}, quest: {}, boss: {}, per: {}, ra: {}, art: {}, love: {} };
 let S = structuredClone(EMPTY);
 const clean = o => {
   const s = structuredClone(EMPTY);
@@ -101,6 +101,9 @@ const box = (g, key, on, inner, cls = '') => `<label class="step ${cls}"><input 
 const ARCANA = ['Fool', 'Magician', 'Priestess', 'Empress', 'Emperor', 'Hierophant', 'Lovers', 'Chariot', 'Justice', 'Hermit', 'Fortune', 'Strength', 'Hanged Man', 'Death', 'Temperance', 'Devil', 'Tower', 'Star', 'Moon', 'Sun', 'Judgement'];
 const tarot = a => `<i class="tarot" style="--n:${ARCANA.indexOf(a)}"></i>`;
 const chip = a => `${tarot(a)}<span class="arc">${a}</span>`;
+const DATES = [...new Set(days.flatMap(d => d.st.filter(z => z[2] === 'link' && z[3].love).map(z => z[3].a)))];
+const dating = a => !!S.love[a];
+const heart = a => `<button class="heart" data-love="${a}" aria-pressed="${dating(a)}">${glyph('Lovers')}${dating(a) ? `Dating ${who[a]}` : `Date ${who[a]}`}</button>`;
 const rankName = r => r === 'ST' ? 'Spend Time' : r === 10 ? 'Max' : `Rank ${r}`;
 function linkHtml(d, l) {
   const id = `${d.k}-${slug(l.a)}${l.r}`, own = l.r !== 1 && l.r !== 10 && !l.m;
@@ -113,7 +116,7 @@ function linkHtml(d, l) {
   return `<div class="lk">${box('step', id, S.step[id], `${chip(l.a)}<b>${rankName(l.r)}</b><small>${who[l.a]}. ${l.m === 'fox' ? 'Report the finished wish at the shrine' : where[l.a]}.</small>`)}
     ${need ? `<p class="need">Needs ${need}.</p>` : ''}
     ${l.ans && l.ans.length ? l.ans.length === 1 ? `<p class="ans">${esc(l.ans[0])}</p>` : `<ol class="ans">${l.ans.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : l.r === 'ST' ? '<p class="ans">No rank today. It brings the next one closer.</p>' : ''}
-    ${l.love ? `<p class="love">For a romance, answer ${esc(l.love)}${/[.”]$/.test(l.love) ? '' : '.'}</p>` : ''}
+    ${l.love ? `<div class="love"><p>${dating(l.a) ? `<b>To be a couple, answer ${esc(l.love)}${/[.”]$/.test(l.love) ? '' : '.'}</b>` : `To stay friends, do not answer ${esc(l.love)}${/[.”]$/.test(l.love) ? '' : '.'}`}</p>${heart(l.a)}</div>` : ''}
     ${own ? `<button class="mini" data-arcana="${l.a}">Carry a Persona of the ${l.a} Arcana</button>` : ''}</div>`;
 }
 function stepHtml(d, z) {
@@ -193,7 +196,7 @@ function drawLinks() {
   $('slinks').innerHTML = ARCANA.map(a => {
     const at = links[a], keys = Object.keys(at).map(Number), got = keys.filter(r => S.day[at[r]]).length ? Math.max(...keys.filter(r => S.day[at[r]])) : 0;
     return `<li class="${got === 10 ? 'max' : ''}">${tarot(a)}<div class="sl"><p class="rk">${got === 10 ? '<b>Max</b>' : `Rank <b>${got}</b>`}</p><span class="ar">${a}</span></div>
-      <div class="nm"><h3>${who[a]}</h3><p>${where[a]}.</p></div>
+      <div class="nm"><h3>${who[a]}</h3><p>${where[a]}.</p>${DATES.includes(a) ? heart(a) : ''}</div>
       <div class="pill">${Array.from({ length: 10 }, (_, i) => i + 1).map(r => at[r] ? `<button data-go="${at[r]}" class="${S.day[at[r]] ? 'got' : ''}" aria-label="${a} ${r === 10 ? 'max' : 'rank ' + r}, ${nice(at[r])}"><i></i><span>${nice(at[r])}</span></button>` : '<span class="skip"><i></i></span>').join('')}</div></li>`;
   }).join('');
   $('marg').innerHTML = Object.entries(marg).map(([r, m]) => `<li><span class="card">${r === '10' ? 'Max' : r}</span><div><h4>${esc(m[0])} with ${esc(m[1])}</h4><p>${esc(m[2])}</p></div><button data-go="${links.Empress[r]}">${nice(links.Empress[r])}</button><button data-fuse="${esc(m[0])}">Fuse</button></li>`).join('');
@@ -338,6 +341,10 @@ document.addEventListener('click', e => {
   if (!b) return;
   if (b.dataset.k) { hideTip(); go(b.dataset.k); }
   else if (b.dataset.go) go(b.dataset.go);
+  else if (b.dataset.love) {
+    set('love', b.dataset.love, !dating(b.dataset.love)); redraw();
+    document.querySelector(`#v-${view} [data-love="${b.dataset.love}"]`)?.focus({ preventScroll: true });
+  }
   else if (b.dataset.m) { month = b.dataset.m; drawGrid(); }
   else if (b.dataset.show) {
     shown.add(b.dataset.show);

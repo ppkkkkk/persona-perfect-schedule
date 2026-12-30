@@ -37,7 +37,7 @@ const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 40);
 const type = n => `<i class="ty" style="--i:url(ui/${n.toLowerCase()}.png)"></i>`;
 const pct = (a, b) => b ? a / b * 100 : 0;
 
-const RUN = { day: {}, step: {}, req: {}, lost: {}, boss: {} }, SHARED = { per: {}, ra: {}, game: {}, art: {} };
+const RUN = { day: {}, step: {}, req: {}, lost: {}, boss: {}, love: {} }, SHARED = { per: {}, ra: {}, game: {}, art: {} };
 const fresh = () => ({ m: structuredClone(RUN), f: structuredClone(RUN), ...structuredClone(SHARED) });
 const clean = o => {
   const s = fresh(), take = (to, from) => { for (const g in to) for (const k in (from && typeof from[g] === 'object' && from[g]) || {}) if (from[g][k]) to[g][k] = g === 'art' ? String(from[g][k]).replace(/\D/g, '') : 1; };
@@ -74,6 +74,22 @@ const byArcana = x => ARCANA.find(a => x.d.includes(a)) || 'Fool';
 
 const tarot = a => `<i class="tarot" style="--n:${a === 'Aeon' ? 0 : ARCANA.indexOf(a) + 1}"></i>`;
 const who = a => DATA.who[side][a], alone = a => DATA.who.m[a] !== DATA.who.f[a];
+const GIRLS = ['Priestess', 'Empress', 'Lovers', 'Justice', 'Strength'], BOYS = ['Star', 'Moon', 'Fortune'];
+const couple = a => side === 'f' && !!S.f.love[a];
+const loveSwitch = a => `<button class="heart" data-love="${a}" aria-pressed="${couple(a)}">${glyph('Lovers')}${couple(a) ? `Dating ${who(a)}` : `Date ${who(a)}`}</button>`;
+const NAMES = Object.keys(CAST).map(k => [k, new RegExp(`\\b${k}\\b`, 'i')]);
+const wear = (key, d, place) => {
+  const o = CAST[key], off = dateOf(d.k).getDay() === 0 || d.hol, warm = d.k >= '0601' && d.k < '1001', mild = d.k >= '0429' && d.k < '1001';
+  const order = [place === 'inn' && 'y', (place === 'track' || place === 'tennis' || place === 'volley') && 't', off && (mild ? 'cs' : 'cw'), off && 'c', warm ? 's' : 'w', 'x'];
+  return order.find(x => x && o[x]);
+};
+const stand = (key, d, place, cls = '') => { const x = wear(key, d, place), [w, h, hx, top] = CAST[key][x]; return `<img class="${cls}" src="cast/${key}-${x}.webp" alt="" width="${w}" height="${h}" style="--h:${(h / 614).toFixed(3)};--x:${hx};--t:${top}" loading="lazy">`; };
+const keysOf = name => NAMES.filter(([, r]) => r.test(name)).map(([k]) => k);
+function castOf(d, place, st) {
+  if (place === 'velvet') return [side === 'm' ? 'elizabeth' : 'theodore'];
+  const text = st.filter(z => /^@(link|also|eve)$/.test(z[1]) || ['flag', 'film', 'walk', 'warn', 'story', 'do'].includes(z[2])).map(z => z[1][0] === '@' ? who(d[z[1].slice(1)].a) : / calls?\b/.test(z[1]) ? '' : z[1]).join(' ');
+  return keysOf(text).sort((a, b) => text.toLowerCase().indexOf(a) - text.toLowerCase().indexOf(b)).slice(0, 3);
+}
 const rankName = r => r === 'ST' ? 'Spend Time' : r === 'DT' ? 'Date' : r === 10 ? 'Max' : `Rank ${r}`;
 const short = r => r === 'ST' || r === 'DT' ? '' : r === 10 ? 'Max' : r;
 const linksOf = d => [d.link, d.also, d.eve].filter(Boolean);
@@ -125,16 +141,18 @@ function drawGrid() {
 const box = (g, key, inner, cls = '') => `<label class="step ${cls}"><input type="checkbox" data-g="${g}" data-key="${esc(key)}" ${my(g)[key] ? 'checked' : ''}><span>${inner}</span></label>`;
 const chip = a => `${tarot(a)}<span class="arc">${a}</span>`;
 function linkHtml(d, slot, l) {
-  const id = `${d.k}-${slot}-${slug(l.a)}${l.r}`, name = who(l.a);
+  const id = `${d.k}-${slot}-${slug(l.a)}${l.r}`, name = who(l.a), ans = l.love && couple(l.a) ? l.love : l.ans;
   return `<div class="scene-link"><p class="tag">${name}</p>
     ${box('step', id, `${chip(l.a)}<b>${rankName(l.r)}</b>${l.i ? `<small>${esc(l.i)}.</small>` : ''}`, 'lk')}
-    ${l.ans.length ? `<div class="choice"><ol>${said(l.ans)}</ol><img src="ui/h-${LEAD[side].toLowerCase()}.webp" alt="" width="136" height="136"></div>` : l.r === 'ST' ? '<p class="hint">No rank today. It brings the next one closer.</p>' : l.r === 'DT' ? '<p class="hint">Accept the call. It brings the next rank closer.</p>' : ''}
+    ${ans.length ? `<div class="choice"><ol>${said(ans)}</ol><img src="ui/h-${LEAD[side].toLowerCase()}.webp" alt="" width="136" height="136"></div>` : l.r === 'ST' ? '<p class="hint">No rank today. It brings the next one closer.</p>' : l.r === 'DT' ? '<p class="hint">Accept the call. It brings the next rank closer.</p>' : ''}
+    ${l.love ? `<div class="fork">${loveSwitch(l.a)}<small>${couple(l.a) ? 'These answers lead to a couple.' : 'These answers keep you friends.'}${l.a === 'Star' ? ' It takes the answers of June 26, July 10 and October 26.' : ''}</small></div>` : ''}
     ${l.p ? `<button class="mini" data-arcana="${l.a}">Carry a Persona of the ${l.a} Arcana</button>` : ''}</div>`;
 }
 const said = l => l.reduce((o, a) => { const e = o.at(-1); if (e && e[0] === a) e[1]++; else o.push([a, 1]); return o; }, []).map(([a, n]) => `<li>${/^Any/.test(a) ? esc(a) : `“${esc(a)}”`}${n > 1 ? ` ×${n}` : ''}</li>`).join('');
 const deal = q => `${esc(q.h)}${/[.!?”]$/.test(q.h) ? '' : '.'}`;
 function stepHtml(d, z) {
-  const [slot, t, kind] = z;
+  const [slot, t, kind, , fork, way] = z;
+  if (fork && !!way !== couple(fork)) return '';
   if (t === '@link' || t === '@also' || t === '@eve') return linkHtml(d, slot, d[t.slice(1)]);
   if (kind === 'req' && t[0] === '@') { const q = reqBy[+t.slice(4)]; return box('req', q.n, `<b>${num(q.n)}</b> ${esc(q.t)}<small>${deal(q)} You get ${esc(q.w)}.</small>`, 'rq'); }
   if (kind === 'lost' && t[0] === '@') { const p = lost[+t.slice(5)]; return box('lost', t.slice(5), `<b>Rescue ${esc(p.n)}</b><small>Floor ${p.f}. You get ${esc(p.w)}.</small>`, 'rq'); }
@@ -143,7 +161,7 @@ function stepHtml(d, z) {
   const id = `${d.k}-${slot}-${slug(t)}`;
   if (kind === 'class' && /“/.test(t)) { const [, a, b] = /“(.+)”\s*(.*)/.exec(t); return box('step', id, `Answer the question in class${b ? `<small>${b}</small>` : ''}`) + `<div class="choice"><ol><li>“${esc(a)}”</li></ol><img src="ui/h-${LEAD[side].toLowerCase()}.webp" alt="" width="136" height="136"></div>`; }
   if (kind === 'exam' && /“/.test(t)) return box('step', id, 'Exam answer') + `<div class="choice"><ol><li>“${esc(/“(.+)”/.exec(t)[1])}”</li></ol><img src="ui/h-${LEAD[side].toLowerCase()}.webp" alt="" width="136" height="136"></div>`;
-  return box('step', id, esc(t), kind);
+  return box('step', id, esc(t), kind) + (fork ? `<div class="fork">${loveSwitch(fork)}<small>${couple(fork) ? 'These answers lead to a couple.' : 'These answers keep you friends.'}</small></div>` : '');
 }
 
 const FACES = ['Yukari', 'Junpei', 'Akihiko', 'Mitsuru', 'Aigis', 'Koromaru', 'Ken', 'Shinjiro'];
@@ -184,7 +202,8 @@ function scenes(d) {
     const fights = st.filter(z => z[2] === 'boss'), keep = st.filter(z => z[2] !== 'boss' || !foes.length);
     const cards = fights.length && !put && foes.length ? (put = true, foes) : [];
     const first = fights.filter(z => /^(Full Moon|Boss)/.test(z[1]) && foes.length);
-    return `<section class="scene at-${slot}" style="--bg:url(bg/${place}.webp)"><h3><span>${slotName(slot, d)}</span>${PLACE[place]}</h3>
+    const cast = castOf(d, place, st);
+    return `<section class="scene at-${slot} ${cast.length ? `cast n${cast.length}` : ''}" style="--bg:url(bg/${place}.webp)">${cast.length ? `<div class="stand" aria-hidden="true">${cast.map(k => stand(k, d, place)).join('')}</div>` : ''}<h3><span>${slotName(slot, d)}</span>${PLACE[place]}</h3>
       <div class="say">${first.map(z => `<p class="note">${esc(z[1])}</p>`).join('')}${keep.map(z => stepHtml(d, z)).join('')}
       ${cards.length ? `<div class="foes"><div class="fbarr"><h4>${cards.length > 1 ? 'Bosses' : 'Boss'}</h4>${spoilSwitch()}</div>${cards.map(b => bossCard(b)).join('')}</div>` : ''}</div></section>`;
   }).join('');
@@ -195,7 +214,7 @@ function drawPanel(focus) {
   const d = byKey[cur], i = days.indexOf(d), wd = dateOf(cur).getDay(), found = raOf(cur), late = dead(d);
   const slot = d.st[0][0];
   $('panel').innerHTML = `
-    <div class="clock">${d.full ? '<img src="ui/moon-${side}.webp" alt="" width="900" height="900">' : moon(d)}
+    <div class="clock">${d.full ? `<img src="ui/moon-${side}.webp" alt="" width="900" height="900">` : moon(d)}
       <p class="date"><b>${+cur.slice(0, 2)}/${+cur.slice(2)}</b> ${WK[wd]}</p>
       <p class="when">${d.hol || slotName(slot, d)}</p>
       <p class="next">${d.full ? (cur === '0131' ? 'The Final Night' : 'Full Moon tonight') : d.fm > 0 ? `Full Moon in ${d.fm} ${d.fm === 1 ? 'day' : 'days'}` : 'The story is over'}</p></div>
@@ -261,8 +280,9 @@ function drawLinks() {
     const at = {};
     for (const d of days) for (const l of linksOf(d)) if (l.a === a && typeof l.r === 'number') at[l.r] = d.k;
     const done = Math.max(0, ...Object.keys(at).filter(r => my('day')[at[r]]).map(Number));
-    return `<article class="${done === 10 ? 'max' : ''}">${tarot(a)}<div class="lh"><p>${a}</p><h2>${who(a)}</h2>${alone(a) ? `<span>Only with ${LEAD[side]}</span>` : ''}<p class="rk">${done === 10 ? 'Max' : `Rank ${done}`}</p></div>
-      <p class="lw">${DATA.where[side][a]}.</p>
+    const faces = keysOf(who(a)), today = byKey[cur];
+    return `<article class="${done === 10 ? 'max' : ''}"><div class="frame n${faces.length}">${faces.map(k => stand(k, today, '')).join('')}${tarot(a)}</div><div class="lh"><p>${a}</p><h2>${who(a)}</h2>${alone(a) ? `<span>Only with ${LEAD[side]}</span>` : ''}<p class="rk">${done === 10 ? 'Max' : `Rank ${done}`}</p></div>
+      <p class="lw">${DATA.where[side][a]}.${side === 'm' && GIRLS.includes(a) ? ` <span class="mark">${glyph('Lovers')}Becomes your girlfriend</span>` : ''}</p>${side === 'f' && BOYS.includes(a) ? loveSwitch(a) : ''}
       <div class="ranks">${Array.from({ length: 10 }, (_, i) => i + 1).map(r => at[r] ? `<button data-go="${at[r]}" class="${my('day')[at[r]] ? 'got' : ''}" aria-label="${a} ${r === 10 ? 'max' : `rank ${r}`}, ${nice(at[r])}"><b>${r === 10 ? 'Max' : r}</b>${nice(at[r])}</button>` : `<span><b>${r}</b>Story</span>`).join('')}</div></article>`;
   }).join('') + '<p class="lead">Fool, Death and Judgement rise by themselves as the story goes on.</p>';
 }
@@ -404,6 +424,10 @@ document.addEventListener('click', e => {
   if (b.dataset.lead) pickSide(b.dataset.lead);
   else if (b.dataset.k) { hideTip(); go(b.dataset.k); }
   else if (b.dataset.go) { if (b.dataset.to) { side = b.dataset.to; useSide(); write('p3p-side', side); drawLeads(); } go(b.dataset.go); }
+  else if (b.dataset.love) {
+    set('love', b.dataset.love, !couple(b.dataset.love)); redraw();
+    document.querySelector(`#v-${view} [data-love="${b.dataset.love}"]`)?.focus({ preventScroll: true });
+  }
   else if (b.dataset.m) { month = b.dataset.m; drawGrid(); }
   else if (b.dataset.show) {
     shown.add(b.dataset.show);

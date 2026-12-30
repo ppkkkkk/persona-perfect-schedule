@@ -33,7 +33,7 @@ Tick things off as you play. The site remembers your progress in your browser, c
 ## Persona 4
 
 - What to do each day and evening, from April to the true ending
-- Every social link maxed in one playthrough, with the best answers and the romance choices
+- Every social link maxed in one playthrough, with the best answers and a choice of who to date
 - All 50 quests, with days to take and hand in each one (the two cat quests run on the side)
 - Exam and classroom answers, and Tanaka's offers
 - Every boss in order, with weaknesses and who to bring, hidden until you ask
@@ -48,6 +48,7 @@ Tick things off as you play. The site remembers your progress in your browser, c
 
 - Two calendars, one for Makoto and one for Kotone, with a switch at the top of every page
 - Every social link maxed on either route, including the ones only Kotone gets
+- A choice of who Kotone dates, which changes the answers on the right days
 - All 80 requests and all 20 missing people, with their deadlines
 - Exam and classroom answers, and your three stats for every day
 - Every boss in order, the 13 Vision Quest doors and the hardest fights, hidden until you ask
@@ -60,6 +61,6 @@ The Persona 3 FES schedule is based on guides by [penguin_knight](https://gamefa
 
 The Persona 4 schedule is based on guides by [neoXsaga](https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/60532) and [penguin_knight](https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/55038), checked against [Zoel](https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/53550) and [KADFC](https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/65252), with availability from the [Megami Tensei Wiki](https://megatenwiki.com/wiki/Calendar_in_Persona_4) and answers and quests from the [Megami Tensei Fandom wiki](https://megamitensei.fandom.com/wiki/Calendar/Persona_4).
 
-The Persona 3 Portable schedule is based on the Steam guides by [HayateButler](https://steamcommunity.com/sharedfiles/filedetails/?id=2920234556), the [Ultimate 100% Walkthrough](https://psnprofiles.com/guide/15974-persona-3-portable-ultimate-100-walkthrough) on PSNProfiles, and guides by [penguin_knight](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60439), [Lukaight](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/81013), [KADFC](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60441) and [GrayFox2510](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60516). The achievement set and badges are by Altomar, and the interface sprites were ripped by 80constant.
+The Persona 3 Portable schedule is based on the Steam guides by [HayateButler](https://steamcommunity.com/sharedfiles/filedetails/?id=2920234556), the [Ultimate 100% Walkthrough](https://psnprofiles.com/guide/15974-persona-3-portable-ultimate-100-walkthrough) on PSNProfiles, and guides by [penguin_knight](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60439), [Lukaight](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/81013), [KADFC](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60441) and [GrayFox2510](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60516). The achievement set and badges are by Altomar, the interface sprites were ripped by 80constant, and the portraits come from The Spriters Resource.
 
 Persona and Metaphor, their logos and the menu icons, portraits, backgrounds, arcana cards and Tartarus art used here belong to Atlus. This is a fan project.

@@ -206,7 +206,8 @@ const badge = x => `<div class="badge ${S.ra[x.id] ? 'got' : ''}">${icon(x)}<div
 
 const TILES = { Knowledge: ['Kno', '-wle', 'dge'], Guts: ['-Gu', 'ts'], Proficiency: ['Pro', '-ficie', 'ncy'], Kindness: ['Kin', '-dness'], Charm: ['-Cha', 'rm'] };
 const SPOT = { Knowledge: [50, 13], Guts: [84, 35.5], Proficiency: [74, 82], Kindness: [25, 82], Charm: [16, 35.5] };
-const EMBLEM = { Knowledge: [222, 6, 84, 66], Guts: [334, 74, 70, 90], Proficiency: [256, 282, 98, 100], Kindness: [34, 276, 96, 100], Charm: [14, 88, 104, 72] };
+const EMBLEM = { Knowledge: [226, -14, 104, 82], Guts: [330, 62, 82, 106], Proficiency: [268, 272, 116, 117], Kindness: [14, 270, 112, 117], Charm: [-6, 70, 128, 89] };
+const emblem = (n, c) => { const [x, y, w, h] = EMBLEM[n]; return `<use href="ui/stats.svg#${n.toLowerCase()}" x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`; };
 function sign(s, was) {
   const C = [200, 196], at = (i, r) => { const t = (i * 72 - 88) * Math.PI / 180; return [C[0] + r * Math.cos(t), C[1] + r * Math.sin(t)]; };
   const pts = l => l.map(p => p.map(n => n.toFixed(1)).join()).join(' ');
@@ -215,9 +216,11 @@ function sign(s, was) {
   const tip = i => at(i, deg(i)), dip = i => at(i + .5, (deg(i) + deg((i + 1) % 5)) * .232);
   const facets = (k, a, b) => STATS.map((_, i) => { const z = p => p.map((n, j) => C[j] + (n - C[j]) * k), t = z(tip(i)); return `<polygon points="${pts([C, t, z(dip(i))])}" fill="${a}"/><polygon points="${pts([C, t, z(dip((i + 4) % 5))])}" fill="${b}"/>`; }).join('');
   return `<div class="sig" role="img" aria-label="${STATS.map((n, i) => `${n} rank ${s[i * 2]}, ${RANKS[n][s[i * 2] - 1]}`).join('. ')}">
-    <svg viewBox="0 0 400 392" aria-hidden="true"><polygon points="${star(222)}" fill="#363636"/>
-      ${STATS.map(n => { const [x, y, w, h] = EMBLEM[n]; return `<use href="ui/stats.svg#${n.toLowerCase()}" x="${x}" y="${y}" width="${w}" height="${h}" fill="#363636" class="em"/>`; }).join('')}
-      ${[124, 105, 86, 67].map(r => `<polygon points="${star(r)}" fill="#000"/><polygon points="${star(r - 9)}" fill="#363636"/>`).join('')}
+    <svg viewBox="-6 -22 412 404" aria-hidden="true"><defs><clipPath id="body"><polygon points="${star(199)}"/></clipPath></defs>
+      <polygon points="${star(216)}" fill="#8f000b" transform="rotate(14 200 196)"/>
+      ${STATS.map(n => emblem(n, '#000')).join('')}
+      <polygon points="${star(214)}" fill="#fff"/><polygon points="${star(205)}" fill="#000"/><g clip-path="url(#body)">${STATS.map(n => emblem(n, '#3a3a3a')).join('')}</g>
+      ${[124, 105, 86, 67].map(r => `<polygon points="${star(r)}" fill="#4a4a4a"/><polygon points="${star(r - 4)}" fill="#000"/>`).join('')}
       <polygon points="${star(48)}" fill="#000"/>${facets(1, '#f7b21b', '#e08e0b')}${facets(.55, '#ffd52e', '#f7b21b')}
       ${step.slice(1).flatMap(r => STATS.map((_, i) => { const [x, y] = at(i, r - 4); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="${r <= deg(i) ? '#7a4a00' : '#9a9a9a'}"/>`; })).join('')}</svg>
     ${STATS.map((n, i) => { const r = s[i * 2], up = was && r > was[i * 2]; return `<div class="sl ${up ? 'up' : ''}" style="left:${SPOT[n][0]}%;top:${SPOT[n][1]}%" aria-hidden="true"><p>${TILES[n].map(t => t[0] === '-' ? `<b class="k">${t.slice(1)}</b>` : `<b>${t}</b>`).join('')}<i class="${r === 5 ? 'mx' : ''}">${r === 5 ? 'MAX' : r}</i></p><span>${RANKS[n][r - 1]}</span></div>`; }).join('')}

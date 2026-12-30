@@ -184,10 +184,8 @@ input[type=checkbox]:checked{background:var(--red) linear-gradient(135deg,transp
 .t-ryuji{--k:#ffe100!important}.t-morgana{--k:#00d9ff!important}.t-ann{--k:#ff2d4a!important}.t-yusuke{--k:#3f7bff!important}.t-makoto{--k:#a06bff!important}.t-haru{--k:#ff86d6!important}.t-akechi{--k:#ff9d2e!important}
 .foes .switch{margin-top:10px}.reveal{margin-right:12px}
 .stat{position:relative;margin-top:40px}.stat>h2{background:#000;color:#fff;top:-6px}
-.stat{padding-top:44px}.sig{position:relative;isolation:isolate;width:min(460px,100%);margin:0 auto;padding:10px 8px 16px}
-.sig::before,.sig::after{content:"";position:absolute;z-index:-1;inset:0;background:#d3101c url(ui/stars-red.svg) center/cover;clip-path:polygon(0 6px,45% 0,100% 5px,calc(100% - 5px) 100%,40% calc(100% - 6px),4px 100%)}
-.sig::after{background:#000;clip-path:polygon(17% 1px,100% 5px,calc(100% - 1px) 34%,84% 99.4%,40% calc(100% - 6px),4px 100%,0 66%)}
-.sig svg{display:block;width:100%;overflow:visible}.em{mix-blend-mode:difference}
+.stat{padding-top:44px}.sig{position:relative;isolation:isolate;width:min(460px,100%);margin:0 auto;padding:0}
+.sig svg{display:block;width:100%;overflow:visible}
 .sl{position:absolute;translate:-50% -50%;rotate:-4deg;text-align:center;color:#fff;font-weight:800;font-size:15.5px;line-height:1.15;white-space:nowrap;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px #000)}
 .sl p{display:flex;justify-content:center;align-items:flex-start;font:400 24px/1 Anton,sans-serif;margin-bottom:3px}
 .sl b{font-weight:400;padding:2px 2px 4px;background:#f7b21b;color:#000}.sl b:first-child{padding-left:5px;rotate:-3deg}.sl b.k{background:#000;color:#f7b21b;box-shadow:inset 0 0 0 2px #f7b21b;translate:0 1px;padding-inline:3px}.sl b:last-of-type:not(:first-child){padding-right:5px;rotate:2deg}
@@ -442,3 +440,4 @@ main,footer{padding:16px 16px 34px}
 .pose .ar .stars{width:100px;height:11px;-webkit-mask-size:10px 10px;mask-size:10px 10px;background:linear-gradient(90deg,#fff calc(var(--n)*10%),#5a5a5a 0)}.co .ar{padding-inline:10px 12px}
 .gain{white-space:nowrap}
 @media(max-width:620px){.links li:has(.heart) h2{margin-top:30px}}
+.sl span{-webkit-text-stroke:4px #000;paint-order:stroke fill;stroke-linejoin:round}

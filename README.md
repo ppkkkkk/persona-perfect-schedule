@@ -1,15 +1,15 @@
-# Persona perfect schedules
+# Persona Perfect Schedules
 
-Day-by-day calendars for the Persona games. Open `index.html` in a browser and pick a game. There is nothing to install.
+Day-by-day calendars for the Persona games.
 
-| Game | Folder | Status |
-| --- | --- | --- |
-| Persona 3 FES | `p3fes/` | Ready |
-| Persona 3 Portable (female route) | | Planned |
-| Persona 4 | | Planned |
-| Persona 4 Golden | | Planned |
-| Persona 5 | | Planned |
-| Persona 5 Royal | | Planned |
+| Game | Status |
+| --- | --- |
+| Persona 3 FES | Ready |
+| Persona 3 Portable (FeMC Route) | Planned |
+| Persona 4 | Planned |
+| Persona 4 Golden | Planned |
+| Persona 5 | Planned |
+| Persona 5 Royal | Planned |
 
 ## Persona 3 FES
 

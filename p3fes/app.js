@@ -9,6 +9,11 @@ const SHORT = { '01': 'Jan', '03': 'Mar', '04': 'Apr', '05': 'May', '06': 'Jun',
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const SLOTS = [['school', 'School'], ['day', 'Daytime'], ['eve', 'Evening'], ['dark', 'Dark Hour'], ['late', 'Late Night']];
 const GOAL = [['Academics', 260], ['Charm', 80], ['Courage', 80]];
+const STATUS = [
+  ['学力', [20, 80, 140, 200, 260], ['Slacker', 'Average', 'Above Average', 'Smart', 'Intelligent', 'Genius']],
+  ['魅力', [15, 30, 45, 65, 80], ['Plain', 'Unpolished', 'Confident', 'Smooth', 'Popular', 'Charismatic']],
+  ['勇気', [15, 30, 45, 65, 80], ['Timid', 'Ordinary', 'Determined', 'Tough', 'Fearless', 'Badass']]];
+days.reduce((last, d) => d.s ||= GOAL.map(([n], j) => d.st.reduce((sum, z) => sum + [...z[1].matchAll(new RegExp(`${n} \\+(\\d+)`, 'g'))].reduce((t, m) => t + +m[1], 0), last[j])), [0, 0, 0]);
 const ABBR = { Hierophant: 'Hiero', Temperance: 'Temp', 'Hanged Man': 'Hanged', Priestess: 'Priest', Magician: 'Mag', Strength: 'Str', Chariot: 'Char', Hermit: 'Herm', Emperor: 'Emp', Empress: 'Empr' };
 const VIEWS = ['calendar', 'achievements', 'requests', 'links', 'compendium', 'bosses', 'shadows', 'answer', 'exams', 'rules', 'save'];
 const GROUPS = [['miss', 'Missable'], ['story', 'Story and Bosses'], ['link', 'Social Links'], ['comp', 'Compendium'], ['weapon', 'Weapons'], ['other', 'Requests and Extras'], ['plus', 'New Game+'], ['answer', 'The Answer']];
@@ -222,7 +227,16 @@ function tower(c, whole) {
   }).join('')}${c ? `<img class="arrow" src="ui/arrow.png" alt="" width="46" height="39" style="--y:${LABEL[now] + 26}">` : ''}</div>`;
 }
 
+function drawStatus() {
+  const k = near(cur) ? cur : firstOpen(), i = days.indexOf(byKey[k]), was = days[i - 1]?.s || [0, 0, 0];
+  $('status').innerHTML = `<h3>Status<small>${k === cur ? 'By Tonight' : `By ${nice(k)}`}</small></h3>${STATUS.map(([jp, cap, names], j) => {
+    const v = days[i].s[j], r = cap.filter(c => v >= c).length, up = v - was[j];
+    return `<div><i lang="ja" aria-hidden="true">${jp}</i><p><b>${GOAL[j][0]}${up && was[j] < cap[4] ? `<em>+${up}</em>` : ''}</b><span class="cells" aria-hidden="true">${names.map((_, x) => `<s${x === r ? ' class="on"' : ''}></s>`).join('')}</span><strong>${names[r]}</strong><small>${r < 5 ? `${cap[r] - v} more for ${names[r + 1]}` : 'Max'}</small></p></div>`;
+  }).join('')}`;
+}
+
 function drawPanel(focus) {
+  drawStatus();
   const d = byKey[cur], i = days.indexOf(d), full = 'full' in d;
   const slots = SLOTS.map(([s, n]) => [s, n, steps(d).filter(z => z[0] === s)]).filter(x => x[2].length);
   const plain = raOf(d).map(id => achBy[id]).filter(a => a.g !== 'miss');
@@ -242,11 +256,7 @@ function drawPanel(focus) {
     ${d.open ? `<div class="new"><h3>New Requests</h3><p>Take them from Elizabeth in the Velvet Room.</p><ul>${d.open.map(n => reqLine(n, true)).join('')}</ul></div>` : ''}
     ${slots.map(([s, n, z]) => `<div class="slot ${s}"><h3>${n}</h3>${s === 'dark' && climbOf(d.k) ? `${tower(climbOf(d.k))}<button class="look" data-shadows="${BLOCKS[blockAt(climbOf(d.k)[1])][0]}">Shadows in ${BLOCKS[blockAt(climbOf(d.k)[1])][0]}</button>` : ''}${z.map(x => stepHtml(d, x)).join('')}</div>`).join('')}
         ${i === days.length - 1 ? '<div class="more"><h3>The Answer</h3><p>The story goes on for Aigis on March 31.</p><button data-view="answer">Open The Answer</button></div>' : ''}
-    ${plain.length ? `<div class="more"><h3>Achievements Today</h3>${plain.map(a => `<label class="${S.ra[a.id] ? 'got' : ''}">${icon(a)}<span><b>${esc(a.n)}</b><small>${esc(a.d)}${a.tip ? ' ' + esc(a.tip) : ''}</small></span><input type="checkbox" data-g="ra" data-key="${a.id}" ${S.ra[a.id] ? 'checked' : ''}></label>`).join('')}</div>` : ''}
-    ${d.s ? `<div class="stats">${GOAL.map(([n, g], j) => {
-      const v = d.s[j];
-      return `<div class="${v >= g ? 'full' : ''}"><span>${n}</span><u style="--w:${Math.min(100, v / g * 100)}%"><i></i></u><span>${v >= g ? 'Max' : `${v}/${g}`}</span></div>`;
-    }).join('')}</div>` : ''}`;
+    ${plain.length ? `<div class="more"><h3>Achievements Today</h3>${plain.map(a => `<label class="${S.ra[a.id] ? 'got' : ''}">${icon(a)}<span><b>${esc(a.n)}</b><small>${esc(a.d)}${a.tip ? ' ' + esc(a.tip) : ''}</small></span><input type="checkbox" data-g="ra" data-key="${a.id}" ${S.ra[a.id] ? 'checked' : ''}></label>`).join('')}</div>` : ''}`;
   $('panel').scrollTop = 0;
   if (focus && innerWidth <= 1060) $('panel').scrollIntoView({ block: 'start' });
 }

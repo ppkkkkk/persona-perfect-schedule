@@ -153,7 +153,7 @@ function stepHtml(d, z) {
   if (kind === 'quest') { const q = qBy[+t.slice(1)]; return box('quest', q.n, S.quest[q.n], `${glyph('quest')}Hand in ${num(q.n)} ${esc(q.t)}<small>${esc(q.w)}. You get ${/^Hermit/.test(q.r) ? 'closer to the fox' : esc(q.r)}.</small>`, 'ic'); }
   const id = `${d.k}-${slug(t)}`;
   if (kind === 'class') return box('step', id, S.step[id], `${glyph('school')}Answer “${esc(t)}”<small>${z[3] ? `Raises ${z[3]}.` : ''}</small>`, 'ic');
-  if (kind === 'exam') return `<ol class="ans exam">${t.split(' | ').map(a => `<li>“${esc(a)}”</li>`).join('')}</ol>`;
+  if (kind === 'exam') return `<ol class="ans exam">${t.split(' | ').map(a => { const [x, n] = a.split(/(?=, the first option$)/); return `<li>“${esc(x)}”${n || ''}</li>`; }).join('')}</ol>`;
   if (kind === 'ending' && !spoil && !shown.has('end' + d.k)) return '';
   const line = box('step', id, S.step[id], `${kind === 'dungeon' ? glyph('tv') : ICON[kind] ? glyph(ICON[kind]) : ''}${esc(t)}`, `ic k-${kind}`), talk = (kind === 'talk' || kind === 'phone') && !d.st.some(x => x[0] === z[0] && x[2] === 'link') && d.st.find(x => x[0] === z[0] && ['talk', 'phone'].includes(x[2]) && facesOf(x[1]).length) === z;
   return talk ? `<div class="lk has">${figure(t, d.k)}${line}</div>` : line;

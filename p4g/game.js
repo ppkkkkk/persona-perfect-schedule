@@ -52,6 +52,7 @@ const GAME = {
     fill('dolls', soon([['0611', '0726', 'Jack Frost'], ['0727', '0911', 'Pyro Jack'], ['0912', '1105', 'Neko Shogun'], ['1106', '1231', 'King Frost'], ['0101', '0205', 'Black Frost']]).map(([a, b, n]) => row([n, `${nice(a)} to ${nice(b)}`])));
     fill('seeds', soon([
       ['0522', 'Tomato', '¥500', '5', '3 that restore 20 SP to one ally'], ['0522', 'Daikon', '¥500', '5', '2 that take you out of a dungeon'], ['0605', 'Wheat', '¥1,000', '6', '2 that open a locked chest'], ['0605', 'Cabbage', '¥1,800', '5', '2 that cure almost any ailment'],
+      ['0625', 'Wall Paprika', '¥2,300', '7', '4 that resist fire, ice, elec or wind for three turns'], ['0625', 'Barrier Corn', '¥2,300', '8', '2 that reflect one attack, physical or magic'],
       ['0724', 'Eggplant', '¥3,000', '9', '1 that survives instant death'], ['0814', 'Melon', '¥5,000', '10', '1 that fully restores one ally']]).map(([k, n, p, d, w]) => row([n, day(k), p, d, w])));
     fill('wear', soon([
       ['0611', 'Cleaning Uniform', 14800, 'You'], ['0619', 'Agent Set', 19400, 'Everyone'], ['0619', 'Tsukesage', 19800, 'Yukiko'], ['0822', 'Festival Jinbei', 46490, 'Everyone'], ['0918', 'Neo Featherman', 99800, 'Everyone, once the Secret Laboratory is clear'], ['1108', 'Hardboiled Look', 34500, 'You, once Heaven is clear'],

@@ -30,8 +30,8 @@
       <h3>${esc(name)}<small>${p.a}, Level ${p.lv}${has(name) ? ', Registered' : ''}</small></h3>
       ${notes[name] ? `<p><b>${esc(notes[name])}.</b></p>` : ''}
       <div class="fst">${STATS.map((s, i) => `<span>${s}<b>${p.st[i]}</b></span>`).join('')}</div>
-      <p>${Object.entries(p.rs).map(([k, v]) => `<b>${k}:</b> ${v.join(', ')}`).join('. ') || 'No resistances or weaknesses'}.</p>
-      <h4>Skills</h4><div class="fsk">${p.sk.map(([s, l]) => `<span>${esc(s)}${l ? `<small>Lv ${l}</small>` : ''}</span>`).join('')}</div>${p.ec ? `
+      <p>${Object.entries(p.rs).map(([k, v]) => `<b>${k}:</b> ${v.map(x => (book.icon ? book.icon(x) : '') + x).join(', ')}`).join('. ') || 'No resistances or weaknesses'}.</p>
+      <h4>Skills</h4><div class="fsk">${p.sk.map(([s, l]) => `<span>${book.skill ? book.skill(s) : ''}${esc(s)}${l ? `<small>Lv ${l}</small>` : ''}</span>`).join('')}</div>${p.ec ? `
       <h4>Electric Chair</h4><p>${esc(p.ec)}.</p>` : ''}
       <h4>How to Fuse</h4>
       ${fixed ? `<p><b>${spread(fixed.length)}</b></p>${recipe(fixed)}` : book.caught?.(name) ? '<p>Never comes out of a fusion. Catch it, and use it to move another Persona up or down inside its own Arcana.</p>' : `${book.extra[name] ? `<p><b>${SPREAD[book.extra[name].length]}</b></p>${recipe(book.extra[name])}` : ''}

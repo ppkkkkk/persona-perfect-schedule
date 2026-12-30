@@ -149,41 +149,49 @@ const box = (g, key, inner, cls = '') => `<label class="step ${cls}"><input type
 const card = a => { const i = ARCANA.indexOf(a); return `<i class="tarot" style="--x:${i % 7};--y:${Math.floor(i / 7)}" aria-hidden="true"></i>`; };
 const WHO = { Fool: 'igor', Magician: 'morgana', Priestess: 'makoto', Empress: 'haru', Emperor: 'yusuke', Hierophant: 'sojiro', Lovers: 'ann', Chariot: 'ryuji', Justice: 'akechi', Hermit: 'futaba', Fortune: 'chihaya', Strength: 'twins', 'Hanged Man': 'iwai', Death: 'takemi', Temperance: 'kawakami', Devil: 'ohya', Tower: 'shinya', Star: 'hifumi', Moon: 'mishima', Sun: 'yoshida', Judgement: 'sae' };
 const face = a => `<span class="art"><img src="ui/c-${WHO[a]}.webp" alt="" loading="lazy"></span>`;
+const WEAR = { ryuji: '1234', ann: '1234', yusuke: '1234', makoto: '1234', haru: '1234', hifumi: '1244', mishima: '1244', futaba: '3434', akechi: '1233' };
+const MOOD = [1, 0, 4, 2, 1, 3, 0, 2, 4, 3, 1];
+function bust(z, k) {
+  const w = WHO[z.a], warm = k >= '0601' && k < '1001', n = free(k) ? warm ? 2 : 3 : warm ? 0 : 1;
+  if (z.a === 'Tower') return 'c-shinya';
+  if (z.a === 'Fool') return `b-igor-${z.r > 5 ? 1 : 0}`;
+  return `b-${WEAR[w] ? w + WEAR[w][n] : z.a === 'Strength' ? 'caroline' : z.a === 'Temperance' && z.how ? 'kawakamiM' : w}-${MOOD[z.r || 0]}`;
+}
+const figure = (z, k) => { const f = bust(z, k); return `<span class="art ${f[0] === 'c' ? 'ink' : ''}"><img src="ui/${f}.webp" alt="" loading="lazy"></span>`; };
 const head = a => { const i = ARCANA.indexOf(a); return `<i class="head2" style="--x:${i % 7};--y:${Math.floor(i / 7)}"></i>`; };
 const stars = r => `<i class="stars" style="--n:${r}" aria-hidden="true"></i>`;
 const dating = a => !!S.love[a];
-const heart = a => `<button class="heart" data-love="${a}" aria-pressed="${dating(a)}">${glyph('Lovers')}${dating(a) ? 'Dating' : 'Date'} ${conf[a].n}</button>`;
 const notes = n => `<em aria-label="${n} ${n === 1 ? 'note' : 'notes'}">${glyph('note').repeat(n)}</em>`;
 const gains = g => g ? Object.entries(g).map(([a, n]) => `${a} +${n}`).join(' and ') : '';
+const GAIN = ['Knowledge', 'Charm', 'Proficiency', 'Guts', 'Kindness'];
+const gainText = t => esc(t).replace(/(Knowledge|Charm|Proficiency|Guts|Kindness) \+\d+/g, (m, w) => `<span class="gain"><i class="sg" style="--i:${GAIN.indexOf(w)}"></i>${m}</span>`);
 const HOW = { call: 'Call the payphone downstairs', phone: 'Answer the message on your phone' };
 function choices(z) {
   const rows = (z.ans || []).map(x => {
     if (!x) return '<li class="any">Any answer</li>';
-    if (x.rom) return `<li class="rom">${esc(dating(z.a) ? x.rom : conf[z.a].fr || 'Any other answer')}</li>`;
+    if (x.rom) return `<li class="fork"><b>Friends or More?</b><div role="radiogroup" aria-label="Friends or more">${[[false, 'Stay Friends', conf[z.a].fr || 'Any other answer'], [true, 'Start Dating', x.rom]].map(([on, t, say]) => `<button role="radio" aria-checked="${dating(z.a) === on}" data-love="${z.a}" data-on="${on ? 1 : ''}"><i></i><span><small>${t}</small>${esc(say)}</span>${on ? glyph('Lovers') : ''}</button>`).join('')}</div></li>`;
     return `<li>${esc(x.t)}${x.p ? notes(x.p) : ''}</li>`;
   });
   return rows.length ? `<ol class="say">${rows.join('')}</ol>` : '';
 }
 function linkHtml(d, z, i) {
   const c = conf[z.a], id = `${d.k}-${slug(z.a)}${z.r || 'x' + i}`;
-  if (z.k === 'auto') return `<div class="co self">${face(z.a)}${card(z.a)}<p class="nm"><b>${esc(c.n)}</b></p><p class="ar">${z.a}${stars(z.r)}</p><p class="rk">Rank<b>${z.r === 10 ? 'Max' : z.r}</b></p><p class="by">Happens by itself.</p></div>`;
-  const show = z.a === 'Strength' ? twins.find(t => t[0] === z.r) : null, rom = (z.ans || []).some(x => x && x.rom);
+  const top = `<div class="pose">${figure(z, d.k)}${card(z.a)}<div><p class="nm"><b>${esc(c.n)}</b></p><p class="ar">${z.a}${z.r ? stars(z.r) : ''}</p><p class="rk">${z.r ? `Rank<b>${z.r}</b>${z.r === 10 ? '<em>Max</em>' : ''}` : '<b class="hang">Hang Out</b>'}</p></div></div>`;
+  if (z.k === 'auto') return `<div class="co self">${top}<div class="note"><p>Happens by itself.</p></div></div>`;
+  const show = z.a === 'Strength' ? twins.find(t => t[0] === z.r) : null;
   const at = z.at === 'x' ? '' : show ? 'Any Velvet Room door' : z.how ? HOW[z.how] : z.movie ? 'Out together' : z.at ? (z.at === 'your room' ? 'Your room' : z.at) : c.at.split('. ')[0];
   const line = [z.r ? '' : 'No rank today, but it brings the next one closer', z.gift ? `Give the ${z.gift}` : '', gains(z.g)].filter(Boolean).join('. ');
-  return `<div class="co">${face(z.a)}<label class="tick"><input type="checkbox" data-g="step" data-key="${id}" ${S.step[id] ? 'checked' : ''} aria-label="${esc(c.n)}${z.r ? ', rank ' + z.r : ''} done"></label>
-    ${card(z.a)}<p class="nm"><b>${esc(c.n)}</b></p><p class="ar">${z.a}${z.r ? stars(z.r) : ''}</p><p class="rk">${z.r ? `Rank<b>${z.r === 10 ? 'Max' : z.r}</b>` : '<b class="hang">Hang Out</b>'}</p>
-    <p class="by">${at ? esc(at) + '.' : ''}${line ? ` ${esc(line)}.` : ''}</p>
-    ${z.t ? `<p class="by">${esc(z.t)}</p>` : ''}${choices(z)}
-    ${rom ? `<div class="love"><p>${dating(z.a) ? 'This answer makes you a couple.' : 'This answer keeps you friends.'}</p>${heart(z.a)}</div>` : ''}
+  return `<div class="co"><label class="tick"><input type="checkbox" data-g="step" data-key="${id}" ${S.step[id] ? 'checked' : ''} aria-label="${esc(c.n)}${z.r ? ', rank ' + z.r : ''} done"></label>${top}
+    <div class="note">${at || line ? `<p>${at ? esc(at) + '.' : ''}${line ? ` ${gainText(line)}.` : ''}</p>` : ''}${z.t ? `<p>${esc(z.t)}</p>` : ''}</div>${choices(z)}
     <div class="more">${show ? `<button class="mini" data-fuse="${esc(show[1])}">Fuse ${esc(show[1])}</button>` : ''}${z.r > 1 && z.r < 10 && !show && !['Moon', 'Strength'].includes(z.a) ? `<button class="mini" data-arcana="${z.a}">Bring ${/^E/.test(z.a) ? 'an' : 'a'} ${z.a} Persona</button>` : ''}</div></div>`;
 }
 function stepHtml(d, z, i) {
   if (z.k === 'conf' || z.k === 'auto') return linkHtml(d, z, i);
   const id = `${d.k}-${slug(z.t)}`;
-  return box('step', id, `${glyph(ICON[z.k] || 'mask')}<span>${esc(z.t)}${z.n ? `<small>${esc(z.n)}${/[.!”]$/.test(z.n) ? '' : '.'}</small>` : ''}</span>`, `k-${z.k}`);
+  return box('step', id, `${glyph(ICON[z.k] || 'mask')}<span>${esc(z.t)}${z.n ? `<small>${gainText(z.n)}${/[.!”]$/.test(z.n) ? '' : '.'}</small>` : ''}</span>`, `k-${z.k}`);
 }
 
-const EL = x => `<span>${glyph(x)}${x}</span>`;
+const EL = x => `<span>${elementIcon(x)}${x}</span>`;
 const hits = (name, list, cls) => list.length ? `<p class="hits ${cls}"><b>${name}</b>${list.map(EL).join('')}</p>` : '';
 const bossKey = b => 'b' + (b.k || 'x') + slug(b.n);
 const seen = b => spoil || !b.k || shown.has(bossKey(b)) || shown.has('d' + b.k);
@@ -192,19 +200,28 @@ const team = p => {
   const at = n => p.indexOf(n), l = ['Ryuji', 'Morgana', 'Ann', 'Yusuke', 'Makoto', 'Haru', 'Akechi'].filter(n => at(n) >= 0).sort((x, y) => at(x) - at(y));
   return `<div class="team"><b>Bring</b>${l.map((n, i) => `${i && / or /.test(p.slice(at(l[i - 1]), at(n))) ? '<i>or</i>' : ''}<span class="t-${n.toLowerCase()}"><img src="ui/h-${n.toLowerCase()}.svg" alt="" loading="lazy"><em>${n}</em></span>`).join('') || `<span class="any">${esc(p[0].toUpperCase() + p.slice(1))}</span>`}</div>`;
 };
-const bossInfo = b => `${hits('Weak To', b.w, 'weak')}${hits('Avoid', b.x, 'bad')}${team(b.p)}<p>${esc(b.t)}</p>`;
+const bossInfo = b => `${hits('Weak To', b.w, 'weak')}${hits('Avoid', b.x, 'bad')}${team(b.p)}${b.u.length ? `<div class="use"><b>Equip</b><ul>${b.u.map(([n, why]) => `<li><button class="mini" data-fuse="${esc(n)}">${esc(n)}</button><span>${esc(why[0].toUpperCase() + why.slice(1))}.</span></li>`).join('')}</ul></div>` : ''}<ol class="plan">${b.t.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
 const spoilSwitch = () => `<button class="switch" data-spoil role="switch" aria-checked="${spoil}"><i></i>Boss Spoilers</button>`;
 const badge = x => `<div class="badge ${S.ra[x.id] ? 'got' : ''}">${icon(x)}<div><h4>${esc(x.n)}</h4><p><b>${esc(x.d)}</b></p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}${box('ra', x.id, 'Earned')}</div></div>`;
 
+const TILES = { Knowledge: ['Kno', '-wle', 'dge'], Guts: ['-Gu', 'ts'], Proficiency: ['Pro', '-ficie', 'ncy'], Kindness: ['Kin', '-dness'], Charm: ['-Cha', 'rm'] };
+const SPOT = { Knowledge: [50, 13], Guts: [84, 35.5], Proficiency: [74, 82], Kindness: [25, 82], Charm: [16, 35.5] };
+const EMBLEM = { Knowledge: [222, 6, 84, 66], Guts: [334, 74, 70, 90], Proficiency: [256, 282, 98, 100], Kindness: [34, 276, 96, 100], Charm: [14, 88, 104, 72] };
 function sign(s, was) {
-  const at = (i, r) => { const t = (i * 72 - 90) * Math.PI / 180; return [170 + r * Math.cos(t), 150 + r * Math.sin(t)]; };
-  const star = (R, f) => STATS.flatMap((_, i) => { const a = f ? 26 + (R - 26) * f(i) : R; return [at(i, a), at(i + .5, f ? 22 : R * .46)]; }).map(p => p.map(n => n.toFixed(1)).join()).join(' ');
-  const deg = i => (s[i * 2] - 1 + s[i * 2 + 1] / 100 * (s[i * 2] < 5 ? 1 : 0)) / 4;
-  return `<svg class="sig" viewBox="0 0 340 316" role="img" aria-label="${STATS.map((n, i) => `${n} rank ${s[i * 2]}, ${RANKS[n][s[i * 2] - 1]}`).join('. ')}">
-    <polygon points="${star(126)}" fill="#fff"/><polygon points="${star(117)}" fill="#000"/><polygon points="${star(84)}" fill="none" stroke="#777" stroke-width="1.5"/><polygon points="${star(52)}" fill="none" stroke="#777" stroke-width="1.5"/>
-    <polygon points="${star(108, i => Math.min(1, deg(i)))}" fill="#e60012"/>
-    ${STATS.map((n, i) => { const [x, y] = at(i, i ? 128 : 116), up = was && s[i * 2] > was[i * 2], w = 104, px = Math.min(236, Math.max(0, x - w / 2)), py = y - (i === 0 ? 24 : 16); return `<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${[-3, 4, -4, 4, -3][i]} 52 18)"><path d="M3 2 104 0 101 37 0 34Z" fill="${up ? '#fff' : '#000'}" stroke="${up ? '#000' : '#fff'}" stroke-width="2.4"/><text x="52" y="15" class="sn" fill="${up ? '#e60012' : '#fff'}">${n} ${s[i * 2]}</text><text x="52" y="29" class="sr2" fill="${up ? '#000' : '#fff'}">${RANKS[n][s[i * 2] - 1]}</text></g>`; }).join('')}
-  </svg>`;
+  const C = [200, 196], at = (i, r) => { const t = (i * 72 - 88) * Math.PI / 180; return [C[0] + r * Math.cos(t), C[1] + r * Math.sin(t)]; };
+  const pts = l => l.map(p => p.map(n => n.toFixed(1)).join()).join(' ');
+  const star = R => pts(STATS.flatMap((_, i) => [at(i, R), at(i + .5, R * .46)]));
+  const step = [0, 38, 57, 76, 95, 114], deg = i => { const r = s[i * 2]; return step[r] + (r < 5 ? 19 * s[i * 2 + 1] / 100 : 0); };
+  const tip = i => at(i, deg(i)), dip = i => at(i + .5, (deg(i) + deg((i + 1) % 5)) * .232);
+  const facets = (k, a, b) => STATS.map((_, i) => { const z = p => p.map((n, j) => C[j] + (n - C[j]) * k), t = z(tip(i)); return `<polygon points="${pts([C, t, z(dip(i))])}" fill="${a}"/><polygon points="${pts([C, t, z(dip((i + 4) % 5))])}" fill="${b}"/>`; }).join('');
+  return `<div class="sig" role="img" aria-label="${STATS.map((n, i) => `${n} rank ${s[i * 2]}, ${RANKS[n][s[i * 2] - 1]}`).join('. ')}">
+    <svg viewBox="0 0 400 392" aria-hidden="true"><polygon points="${star(222)}" fill="#363636"/>
+      ${STATS.map(n => { const [x, y, w, h] = EMBLEM[n]; return `<use href="ui/stats.svg#${n.toLowerCase()}" x="${x}" y="${y}" width="${w}" height="${h}" fill="#363636" class="em"/>`; }).join('')}
+      ${[124, 105, 86, 67].map(r => `<polygon points="${star(r)}" fill="#000"/><polygon points="${star(r - 9)}" fill="#363636"/>`).join('')}
+      <polygon points="${star(48)}" fill="#000"/>${facets(1, '#f7b21b', '#e08e0b')}${facets(.55, '#ffd52e', '#f7b21b')}
+      ${step.slice(1).flatMap(r => STATS.map((_, i) => { const [x, y] = at(i, r - 4); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="${r <= deg(i) ? '#7a4a00' : '#9a9a9a'}"/>`; })).join('')}</svg>
+    ${STATS.map((n, i) => { const r = s[i * 2], up = was && r > was[i * 2]; return `<div class="sl ${up ? 'up' : ''}" style="left:${SPOT[n][0]}%;top:${SPOT[n][1]}%" aria-hidden="true"><p>${TILES[n].map(t => t[0] === '-' ? `<b class="k">${t.slice(1)}</b>` : `<b>${t}</b>`).join('')}<i class="${r === 5 ? 'mx' : ''}">${r === 5 ? 'MAX' : r}</i></p><span>${RANKS[n][r - 1]}</span></div>`; }).join('')}
+  </div>`;
 }
 
 function drawHud() {
@@ -270,7 +287,7 @@ function drawConf() {
     return `<li id="c-${slug(a)}" class="${got === 10 ? 'max' : ''}"><span class="art"><img src="ui/c-${WHO[a]}.webp" alt="" loading="lazy"></span>
       <div class="in"><h2><img src="ui/n-${WHO[a]}.webp" alt="${esc(c.n)}" loading="lazy"></h2><p class="ar">${a}${stars(got)}</p>
       <p>${esc(c.at)}.${when ? ` ${esc(when)}.` : ''}</p>${c.need.length ? `<p class="need">${c.need.map(esc).join('. ')}.</p>` : ''}<p class="perk">${c.perk.map(esc).join('. ')}.</p></div>
-      <div class="side">${card(a)}${c.fr ? `<button class="heart" data-love="${a}" aria-pressed="${dating(a)}" aria-label="Date ${esc(c.n)}">${glyph('Lovers')}${dating(a) ? 'Dating' : 'Date'}</button>` : ''}</div>
+      <div class="side">${card(a)}${c.fr ? `<button class="switch heart" data-love="${a}" role="switch" aria-checked="${dating(a)}" aria-label="Dating ${esc(c.n)}"><i></i>Dating</button>` : ''}</div>
       <div class="ranks">${keys.map(r => near(at[r]) ? `<button data-go="${at[r]}" class="${S.day[at[r]] ? 'got' : ''}" aria-label="${a} rank ${r}, ${nice(at[r])}"><b>${r === 10 ? 'Max' : r}</b>${nice(at[r])}</button>` : `<span>${LOCK}</span>`).join('')}</div></li>`;
   }).join('');
   $('faces').innerHTML = ARCANA.filter(a => $('c-' + slug(a))).map(a => `<button data-to="c-${slug(a)}" title="${a}, ${esc(conf[a].n)}" aria-label="${esc(conf[a].n)}">${head(a)}</button>`).join('');
@@ -436,7 +453,7 @@ document.addEventListener('click', e => {
   }
   else if (b.id === 'back') { const [v, y] = from; from = null; location.hash = v; setTimeout(() => scrollTo(0, y), 80); }
   else if (b.dataset.to) $(b.dataset.to).scrollIntoView({ block: 'start', behavior: still.matches ? 'auto' : 'smooth' });
-  else if (b.dataset.love) { set('love', b.dataset.love, !dating(b.dataset.love)); redraw(); document.querySelector(`#v-${view} [data-love="${b.dataset.love}"]`)?.focus({ preventScroll: true }); }
+  else if (b.dataset.love) { const { love: a, on } = b.dataset; set('love', a, on === undefined ? !dating(a) : !!on); redraw(); document.querySelector(`#v-${view} [data-love="${a}"]${on === undefined ? '' : `[data-on="${on}"]`}`)?.focus({ preventScroll: true }); }
   else if (b.dataset.m) { month = b.dataset.m; drawGrid(); }
   else if (b.dataset.show) {
     shown.add(b.dataset.show);

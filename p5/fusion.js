@@ -1,6 +1,8 @@
 'use strict';
 /* Persona 5 fusion rules, based on megaten-fusion-tool by aqiu384 (public domain): https://github.com/aqiu384/megaten-fusion-tool */
-function FusionBook({ arcana, chart, personas, special, elem }) {
+const skillIcon = i => i < 0 ? '' : `<i class="sk" style="--i:${i}"></i>`;
+const elementIcon = x => skillIcon(['Phys', 'Gun', 'Fire', 'Ice', 'Wind', 'Elec', 'Bless', 'Curse', 'Nuclear', 'Psy', 'Almighty'].indexOf(x));
+function FusionBook({ arcana, chart, personas, special, elem, kind }) {
   const at = Object.fromEntries(arcana.map((a, i) => [a, i]));
   const names = Object.keys(personas);
   const results = Object.fromEntries(arcana.map(a => [a, names.filter(n => personas[n].a === a && !special[n] && !elem[n]).sort((x, y) => personas[x].lv - personas[y].lv)]));
@@ -32,6 +34,6 @@ function FusionBook({ arcana, chart, personas, special, elem }) {
     for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) if (pair(pool[i], pool[j]) === target) out.push([pool[i], pool[j]]);
     return out;
   }
-  return { arcana, personas, special, extra: {}, names, lock(f) { locked = f; }, pair, pairsFor, spread: n => n > 2 ? 'Group Guillotine' : 'Special Guillotine', caught: n => !!elem[n] };
+  return { arcana, personas, special, extra: {}, names, lock(f) { locked = f; }, pair, pairsFor, spread: n => n > 2 ? 'Group Guillotine' : 'Special Guillotine', caught: n => !!elem[n], icon: elementIcon, skill: x => skillIcon(kind[x]) };
 }
 if (typeof module !== 'undefined') module.exports = FusionBook;

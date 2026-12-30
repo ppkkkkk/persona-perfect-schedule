@@ -110,6 +110,8 @@ function facesOf(text) {
   return Object.keys(CAST).map(k => [k, t.search(new RegExp(`\\b${k[0].toUpperCase()}${k.slice(1)}\\b(?!’s)`))]).filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1]).slice(0, 2).map(x => x[0]);
 }
 function figure(name, k) {
+  const sign = { 'Investigation Team': ['tvset', 280, 300], 'Seekers of Truth': ['glasses', 320, 200] }[name];
+  if (sign) return `<i class="fig set ${sign[0]}" aria-hidden="true"><img src="ui/${sign[0]}.svg" alt="" width="${sign[1]}" height="${sign[2]}"></i>`;
   const keys = facesOf(name), off = noSchool(k), warm = k >= '0601' && k < '1001';
   return keys.length ? `<i class="fig n${keys.length}" aria-hidden="true">${keys.map(key => {
     const o = CAST[key], x = [off && (warm ? 'cs' : 'cw'), off && 'c', warm ? 's' : 'w', 'x'].find(n => n && o[n]), [w, h, hx] = o[x];
@@ -208,7 +210,7 @@ function drawLinks() {
   $('lknote').textContent = 'Pick a rank to open its day.';
   $('slinks').innerHTML = ARCANA.map(a => {
     const at = links[a], keys = Object.keys(at).map(Number), got = keys.filter(r => S.day[at[r]]).length ? Math.max(...keys.filter(r => S.day[at[r]])) : 0;
-    return `<li class="${got === 10 ? 'max' : ''}">${tarot(a)}<span class="pic">${figure({ Fool: 'Yosuke Chie', Judgement: 'Kanji Naoto' }[a] || who[a], cur)}</span><div class="sl"><p class="rk">${got === 10 ? '<b>Max</b>' : `Rank <b>${got}</b>`}</p><span class="ar">${a}</span></div>
+    return `<li class="${got === 10 ? 'max' : ''}">${tarot(a)}<span class="pic">${figure(who[a], cur)}</span><div class="sl"><p class="rk">${got === 10 ? '<b>Max</b>' : `Rank <b>${got}</b>`}</p><span class="ar">${a}</span></div>
       <div class="nm"><h3>${who[a]}</h3><p>${where[a]}.</p>${DATES.includes(a) ? heart(a) : ''}</div>
       <div class="pill">${Array.from({ length: 10 }, (_, i) => i + 1).map(r => at[r] ? `<button data-go="${at[r]}" class="${S.day[at[r]] ? 'got' : ''}" aria-label="${a} ${r === 10 ? 'max' : 'rank ' + r}, ${nice(at[r])}"><i></i><span>${nice(at[r])}</span></button>` : '<span class="skip"><i></i></span>').join('')}</div></li>`;
   }).join('');

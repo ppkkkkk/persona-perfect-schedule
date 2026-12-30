@@ -435,3 +435,8 @@ header nav .low[aria-current]{margin:0;background:var(--ink);font-size:13.5px}he
 .pic .fig img{--z:.19;--at:50%}.pic .fig.n2{width:78px}.pic .fig.n2 img:first-child{--at:72%;--z:.135}.pic .fig.n2 img+img{--at:29%;--z:.135}
 @media(max-width:860px){.pic{height:62px}.pic .fig{inset:-10px 0 0;width:62px;clip-path:path("M0 0H62V41A31 31 0 0 1 0 41Z")}.pic .fig::before{width:62px;height:62px}.pic .fig img{--z:.155}.pic .fig.n2{width:62px}.pic .fig.n2 img{--z:.108!important}}
 @media(max-width:560px){.slinks li>.tarot{display:none}.slinks li{grid-template-columns:62px 92px 1fr}}
+.fig.set img{left:auto;right:12px;bottom:10px;width:122px;height:auto;transform:none}
+.pic .fig.set{clip-path:none}.pic .fig.set img{right:0;left:50%;bottom:5px;width:66px;transform:translateX(-50%)}
+@media(max-width:860px){.pic .fig.set img{width:52px;bottom:4px}}
+.fig.glasses img{width:138px;right:4px;bottom:26px}.pic .fig.glasses img{width:76px;bottom:16px}
+@media(max-width:860px){.pic .fig.glasses img{width:60px;bottom:13px}}

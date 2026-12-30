@@ -19,6 +19,7 @@
     <a href="#compendium">Compendium</a>
     <a href="#exams">Exams</a>
     <a href="#rules">Rules</a>
+    <a href="#save">Save Data</a>
   </nav>
 </header>
 
@@ -68,6 +69,11 @@
       <p id="ramsg" role="status"></p>
     </form>
     <nav id="wall" aria-label="All achievements"></nav>
+    <ul class="key wallkey">
+      <li><i class="k-gold"></i>Gold Border: Missable</li>
+      <li><i class="k-grey"></i>Grey: Still Locked</li>
+      <li><i class="k-colour"></i>Colour: Unlocked</li>
+    </ul>
     <div class="tools groups" id="groups"></div>
     <div class="tools" data-tools="ra">
       <button data-f="all">All</button><button data-f="open">Missing</button><button data-f="done">Unlocked</button>
@@ -89,7 +95,7 @@
   </section>
 
   <section id="v-links" hidden>
-    <div class="head"><h2>Social Links</h2><p>Pick a rank to open its day.</p></div>
+    <div class="head"><h2>Social Links</h2><p id="lknote"></p></div>
     <div class="scroll"><table class="ranks" id="ranks"></table></div>
     <h3>Evening Links</h3>
     <p class="lead">Neither one uses your afternoon. Mutatsu wants a Tower Persona from rank 4 on. Tanaka never needs one.</p>
@@ -100,6 +106,22 @@
     <div class="head"><h2>Compendium</h2><p id="pcount"></p></div>
     <p class="lead">Register each Persona once. The level is the lowest you need to fuse it.</p>
     <div class="book" id="book"></div>
+  </section>
+
+  <section id="v-save" hidden>
+    <div class="head"><h2>Save Data</h2><p>Load your memory card to set the calendar to your own game.</p></div>
+    <div class="prose">
+      <h3>Memory Card</h3>
+      <p>In PCSX2 it is usually Mcd001.ps2, in the memcards folder. Single saves in .psu format work too. The file is read on your device and is never uploaded.</p>
+      <div class="tools"><button id="pick">Choose File</button><input type="file" id="cardfile" hidden></div>
+      <p id="cardmsg" role="status"></p>
+      <div id="cards"></div>
+      <h3>Progress Code</h3>
+      <p>Ticks are kept in this browser. Copy the code to move them to another one.</p>
+      <div class="tools"><button id="copy">Copy Progress</button><button id="load">Load Progress</button></div>
+      <textarea id="code" rows="4" aria-label="Progress code" placeholder="Paste a progress code, then choose Load Progress"></textarea>
+      <p id="codemsg" role="status"></p>
+    </div>
   </section>
 
   <section id="v-exams" hidden>
@@ -145,21 +167,19 @@
         <li class="ra-only">Watch the ten dorm recordings in the command room on the fourth floor.</li>
         <li>Save your clear data in a new slot. The Ultimate Opponent only appears on New Game+.</li>
       </ul>
-      <h3>Your Progress</h3>
-      <p>Ticks are kept in this browser. Copy them to move to another one.</p>
-      <div class="tools"><button id="copy">Copy Progress</button><button id="load">Load Progress</button></div>
-      <textarea id="code" rows="4" aria-label="Progress code" placeholder="Paste a progress code, then choose Load Progress"></textarea>
-      <p id="codemsg" role="status"></p>
     </div>
   </section>
 </main>
+<div id="tip" role="status" hidden></div>
 
 <footer>
   <p>Built on the work of <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52512">penguin_knight</a> (social link route), <a href="https://docs.google.com/spreadsheets/d/1OIICOoAA4KmMxfJl5JoEFZg4EwJK3CFlvOyZVp4HCOA">toburr</a> (stat route), <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/61235">neoXsaga</a>, <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/82817">TidalsNotes</a>, <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52870">QueenMeshi</a> and <a href="https://docs.google.com/spreadsheets/d/1hJ-OVoIww5t4XXUdAEBe2djuX74NGs36nQk_7cgyhis">Ark Tolei</a>.</p>
   <p>Achievement set and badges by Jenettebaghead on <a href="https://retroachievements.org/game/2657">RetroAchievements</a>. This is a fan project. Persona 3 FES and its logo belong to Atlus.</p>
 </footer>
+<script src="../shared/ps2card.js"></script>
 <script src="../shared/retroachievements.js"></script>
 <script src="data.js"></script>
+<script src="save.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

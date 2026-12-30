@@ -10,7 +10,7 @@ const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 const SLOTS = [['school', 'School'], ['day', 'Daytime'], ['eve', 'Evening'], ['dark', 'Dark Hour'], ['late', 'Late Night']];
 const GOAL = [['Academics', 260], ['Charm', 80], ['Courage', 80]];
 const ABBR = { Hierophant: 'Hiero', Temperance: 'Temp', 'Hanged Man': 'Hanged', Priestess: 'Priest', Magician: 'Mag', Strength: 'Str', Chariot: 'Char', Hermit: 'Herm', Emperor: 'Emp', Empress: 'Empr' };
-const VIEWS = ['calendar', 'achievements', 'requests', 'links', 'compendium', 'exams', 'rules'];
+const VIEWS = ['calendar', 'achievements', 'requests', 'links', 'compendium', 'exams', 'rules', 'save'];
 const GROUPS = [['miss', 'Missable'], ['story', 'Story and Bosses'], ['link', 'Social Links'], ['comp', 'Compendium'], ['weapon', 'Weapons'], ['other', 'Requests and Extras'], ['plus', 'New Game+'], ['answer', 'The Answer']];
 
 const dateOf = k => new Date(+k.slice(0, 2) < 4 ? 2010 : 2009, +k.slice(0, 2) - 1, +k.slice(2));
@@ -24,6 +24,11 @@ let S = structuredClone(EMPTY);
 const clean = o => {
   const s = structuredClone(EMPTY);
   for (const g in s) for (const k in (o && typeof o[g] === 'object' && o[g]) || {}) if (o[g][k]) s[g][k] = g === 'art' ? String(o[g][k]).replace(/\D/g, '') : 1;
+  const v = o && o.save, num = x => Math.max(0, Math.floor(+x) || 0);
+  if (v && /^\d{4}$/.test(v.k) && Array.isArray(v.stats) && v.ranks) {
+    s.save = { k: v.k, lv: num(v.lv), yen: num(v.yen), stats: [0, 1, 2].map(i => num(v.stats[i])), ranks: {} };
+    for (const a in DATA.num) if (v.ranks[a]) s.save.ranks[a] = Math.min(10, num(v.ranks[a]));
+  }
   return s;
 };
 try { S = clean(JSON.parse(localStorage.getItem('p3fes-schedule'))); } catch (e) {}
@@ -171,7 +176,7 @@ function drawAch() {
   $('racount').textContent = `${got.length} of ${ach.length} unlocked, ${got.reduce((s, a) => s + a.p, 0)} of ${ach.reduce((s, a) => s + a.p, 0)} points.`;
   const rank = a => a.day ? days.indexOf(byKey[a.day]) : 999;
   const of = g => ach.filter(a => a.g === g).sort((a, b) => rank(a) - rank(b));
-  $('wall').innerHTML = GROUPS.flatMap(([g]) => of(g)).map(a => `<a href="#achievements" data-jump="${a.id}" class="${a.g === 'miss' ? 'miss' : ''} ${S.ra[a.id] ? 'got' : ''}" title="${esc(a.n)}" aria-label="${esc(a.n)}">${icon(a)}</a>`).join('');
+  $('wall').innerHTML = GROUPS.flatMap(([g]) => of(g)).map(a => `<a href="#achievements" data-jump="${a.id}" class="${a.g === 'miss' ? 'miss' : ''} ${S.ra[a.id] ? 'got' : ''}" aria-label="${esc(a.n)}">${icon(a)}</a>`).join('');
   $('groups').innerHTML = GROUPS.map(([g, n]) => `<button data-group="${g}" aria-pressed="${g === group}">${n}<small>${of(g).filter(a => S.ra[a.id]).length}/${of(g).length}</small></button>`).join('');
   const list = of(group).filter(a => filters.ra === 'all' || (filters.ra === 'done') === !!S.ra[a.id]);
   $('ralist').innerHTML = list.map(a => `
@@ -191,17 +196,25 @@ function drawReq() {
   $('rqnone').hidden = list.length > 0;
 }
 
-function drawLinks() {
+function linkDays() {
   const at = {};
   for (const d of days) if (d.link) {
     const put = (a, r) => ((at[a] ||= {})[r] = d.k);
     if (/^\d+$/.test(d.link.r)) put(d.link.a, d.link.r);
     if (d.link.also) put(...d.link.also.split(' '));
   }
+  return at;
+}
+const late = (a, r, k) => !!S.save && dateOf(k) < dateOf(S.save.k) && (S.save.ranks[a] || 0) < r;
+const reached = (a, r, k) => S.save && dateOf(k) <= dateOf(S.save.k) ? (S.save.ranks[a] || 0) >= r : !!S.day[k] || !!S.save && (S.save.ranks[a] || 0) >= r;
+function drawLinks() {
+  const at = linkDays();
+  const behind = Object.keys(at).some(a => Object.keys(at[a]).some(r => late(a, +r, at[a][r])));
+  $('lknote').textContent = behind ? 'Pick a rank to open its day. Red ranks are behind the schedule in your save.' : 'Pick a rank to open its day.';
   const ranks = Array.from({ length: 10 }, (_, i) => i + 1);
   $('ranks').innerHTML = `<thead><tr><th class="name"></th>${ranks.map(r => `<th>${r === 10 ? 'Max' : r}</th>`).join('')}</tr></thead><tbody>${Object.keys(at).map(a => `<tr><th class="name arc">${a}<small>${who[a]}</small></th>${ranks.map(r => {
     const k = at[a][r];
-    return `<td><button data-go="${k}" class="${S.day[k] ? 'got' : r === 10 ? 'max' : ''}" aria-label="${a} rank ${r}, ${nice(k)}">${nice(k)}</button></td>`;
+    return `<td><button data-go="${k}" class="${late(a, r, k) ? 'late' : reached(a, r, k) ? 'got' : r === 10 ? 'max' : ''}" aria-label="${a} rank ${r}, ${nice(k)}">${nice(k)}</button></td>`;
   }).join('')}</tr>`).join('')}</tbody>`;
   $('eves').innerHTML = ['Tower', 'Devil'].map(a => `<div><h4>${a}: ${who[a]}</h4><p>${where[a]}.</p><ul>${night.filter(n => n.a === a).map(n => `<li><b>${n.r}</b><span>${n.init ? esc(n.init) : n.ans.length ? n.ans.map(esc).join('<br>') : 'Any answer'}</span></li>`).join('')}</ul></div>`).join('');
 }
@@ -219,6 +232,47 @@ function register(key) {
   mark('The Sea of Souls', comp.every(c => inBook(c[1]) === c[1].length));
 }
 
+const longDay = k => `${WEEK[dateOf(k).getDay()]}, ${MONTHS.find(m => m[0] === k.slice(0, 2))?.[1] || 'February'} ${+k.slice(2)}`;
+const placeOf = k => (days.find(d => dateOf(d.k) >= dateOf(k)) || days.at(-1)).k;
+let found = [];
+function saveCard(v, i) {
+  const at = linkDays(), before = days.filter(d => dateOf(d.k) < dateOf(v.k)).at(-1), plan = before?.s;
+  const rows = [...new Set([...Object.keys(at), ...Object.keys(v.ranks)])].map(a => {
+    const want = Math.max(0, ...Object.keys(at[a] || {}).filter(r => dateOf(at[a][r]) < dateOf(v.k)).map(Number));
+    return [a, v.ranks[a] || 0, want];
+  }).filter(r => r[1] || r[2]);
+  return `<div class="save"><h4>${longDay(v.k)}</h4>
+    <p>Level ${v.lv}, ${yen(v.yen)}${v.per ? `, ${v.per.length} Personas registered` : ''}</p>
+    <div class="two"><table><thead><tr><th>Stat</th><th>Yours</th><th>Schedule</th></tr></thead><tbody>${GOAL.map(([n], j) => `<tr class="${plan && v.stats[j] < plan[j] ? 'late' : ''}"><td>${n}</td><td>${v.stats[j]}</td><td>${plan ? plan[j] : ''}</td></tr>`).join('')}</tbody></table>
+    <table><thead><tr><th>Social Link</th><th>Yours</th><th>Schedule</th></tr></thead><tbody>${rows.map(([a, r, w]) => `<tr class="${r < w ? 'late' : ''}"><td>${a}</td><td>${r === 10 ? 'Max' : r || 'Not Started'}</td><td>${w === 10 ? 'Max' : w || ''}</td></tr>`).join('')}</tbody></table></div>
+    ${i === undefined ? '' : `<button data-use="${i}">Use This Save</button>`}</div>`;
+}
+function drawSave() {
+  $('cards').innerHTML = found.length ? found.map(saveCard).join('') : S.save ? `<p><b>Save in Use</b></p>${saveCard(S.save)}` : '';
+}
+async function openCard(file) {
+  found = [];
+  try {
+    if (file.size > 70e6) throw Error('That file is too big for a memory card.');
+    const all = PS2.saves(await file.arrayBuffer(), file.name).map(P3Save.read).filter(Boolean);
+    found = all.filter(v => !v.answer);
+    if (!found.length) throw Error(all.length ? 'That card only has saves from The Answer. The calendar covers The Journey.' : 'No Persona 3 FES save was found in that file.');
+    $('cardmsg').textContent = found.length === 1 ? 'Found one save.' : `Found ${found.length} saves. Pick the one you are playing.`;
+  } catch (e) { $('cardmsg').textContent = e instanceof RangeError ? 'That file could not be read. Choose a PS2 memory card.' : e.message; }
+  drawSave();
+}
+function useSave(v) {
+  S.save = { k: v.k, lv: v.lv, yen: v.yen, stats: v.stats, ranks: v.ranks };
+  S.day = {};
+  for (const d of days) if (dateOf(d.k) < dateOf(v.k)) S.day[d.k] = 1;
+  const names = comp.flatMap(c => c[1]).map(p => p[0]);
+  for (const n of v.per) if (names.includes(n)) S.per[slug(n)] = 1;
+  save();
+  found = [];
+  $('cardmsg').textContent = '';
+  go(placeOf(v.k));
+}
+
 function drawExams() {
   const T = [['May', '05', '0525', '80 Academics (rank 3) by May 17.'], ['July', '07', '0724', '155 Academics by July 13.'], ['October', '10', '1019', 'Max Academics by October 12.'], ['December', '12', '1221', 'Max Academics.']];
   $('terms').innerHTML = T.map(([n, m, res, goal]) => `<div><h3>${n}</h3><p class="goal">${goal} Results on ${nice(res)}.</p><dl>${days.filter(d => d.exam && d.k.startsWith(m)).flatMap(d => d.st.filter(z => z[2] === 'exam' && / exam: /.test(z[1])).map(z => {
@@ -231,7 +285,7 @@ function drawExams() {
   })).join('');
 }
 
-const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, achievements: drawAch, requests: drawReq, links: drawLinks, compendium: drawBook, exams: drawExams, rules: () => {} };
+const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, achievements: drawAch, requests: drawReq, links: drawLinks, compendium: drawBook, exams: drawExams, rules: () => {}, save: drawSave };
 let view = 'calendar', whenRaOn = () => {};
 function showRa(on) {
   withRa = on;
@@ -239,6 +293,7 @@ function showRa(on) {
   $('raswitch').setAttribute('aria-checked', on);
 }
 function route() {
+  hideTip();
   const h = location.hash.slice(1);
   const v = view = VIEWS.includes(h) && (withRa || h !== 'achievements') ? h : 'calendar';
   if (h && h !== v) history.replaceState(null, '', '#' + v);
@@ -254,14 +309,38 @@ const pressed = () => {
   for (const t of document.querySelectorAll('[data-tools]')) for (const b of t.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.f === filters[t.dataset.tools]);
 };
 
+let tipFor = '', touched = false;
+function hideTip() { tipFor = ''; $('tip').hidden = true; }
+function showTip(tile) {
+  const a = achBy[tile.dataset.jump], t = $('tip');
+  tipFor = tile.dataset.jump;
+  t.innerHTML = `<h3>${esc(a.n)}</h3><p><b>${esc(a.d)}</b></p>${a.tip ? `<p>${esc(a.tip)}</p>` : ''}<p class="foot">${[a.day && nice(a.day), `${a.p} points`, a.g === 'miss' && 'Missable', a.ng && 'New Game Only', S.ra[a.id] && 'Unlocked'].filter(Boolean).map(x => `<span>${x}</span>`).join('')}</p>`;
+  t.hidden = false;
+  const r = tile.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight, room = document.documentElement.clientWidth;
+  t.style.left = `${Math.max(8, Math.min(room - w - 8, r.left + r.width / 2 - w / 2))}px`;
+  t.style.top = `${r.bottom + 8 + h > innerHeight && r.top - 8 - h > 0 ? r.top - 8 - h : r.bottom + 8}px`;
+}
+document.addEventListener('pointerdown', e => { touched = e.pointerType === 'touch'; if (!e.target.closest('#wall a')) hideTip(); });
+$('wall').addEventListener('pointerover', e => { const a = e.target.closest('a'); if (a && e.pointerType !== 'touch') showTip(a); });
+$('wall').addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hideTip(); });
+$('wall').addEventListener('focusin', e => { const a = e.target.closest('a'); if (a && a.matches(':focus-visible')) showTip(a); });
+$('wall').addEventListener('focusout', hideTip);
+addEventListener('scroll', hideTip, { passive: true });
+addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+
 document.addEventListener('click', e => {
   const b = e.target.closest('button,a');
   if (!b) return;
   if (b.dataset.k) go(b.dataset.k);
   else if (b.dataset.go) go(b.dataset.go);
   else if (b.dataset.m) { month = b.dataset.m; drawGrid(); }
-  else if (b.dataset.jump) { e.preventDefault(); filters.ra = 'all'; group = achBy[b.dataset.jump].g; pressed(); drawAch(); $('a' + b.dataset.jump).scrollIntoView({ block: 'center' }); }
+  else if (b.dataset.jump) {
+    e.preventDefault();
+    if (touched && tipFor !== b.dataset.jump) return showTip(b);
+    hideTip(); filters.ra = 'all'; group = achBy[b.dataset.jump].g; pressed(); drawAch(); $('a' + b.dataset.jump).scrollIntoView({ block: 'center' }); }
   else if (b.dataset.group) { group = b.dataset.group; drawAch(); }
+  else if (b.dataset.use) useSave(found[b.dataset.use]);
+  else if (b.id === 'pick') $('cardfile').click();
   else if (b.dataset.view) location.hash = b.dataset.view;
   else if (b.dataset.f) { filters[b.closest('[data-tools]').dataset.tools] = b.dataset.f; pressed(); drawAch(); drawReq(); }
   else if (b.id === 'pprev') move(-1);
@@ -383,6 +462,7 @@ function startSync() {
   if (withRa) whenRaOn();
 }
 
+$('cardfile').addEventListener('change', e => { const f = e.target.files[0]; if (f) openCard(f); e.target.value = ''; });
 $('rqq').addEventListener('input', drawReq);
 addEventListener('hashchange', route);
 pressed();

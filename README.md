@@ -24,7 +24,7 @@ A website with day-by-day calendars for getting everything done in the Persona g
 - All 170 [RetroAchievements](https://retroachievements.org/game/2657), with the missable ones marked (turn them on above the calendar)
 - A checklist for the Persona Compendium
 
-Tick things off as you play. The site remembers your progress in your browser, and can fill in your achievements from your RetroAchievements account.
+Tick things off as you play. The site remembers your progress in your browser, can fill in your achievements from your RetroAchievements account, and can read your PS2 memory card to jump to where you are.
 
 ## Credits
 

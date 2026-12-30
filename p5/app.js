@@ -206,10 +206,10 @@ function sign(s, was) {
 
 function drawHud() {
   const d = byKey[cur], w = dateOf(cur).getDay(), tone = w === 0 || OFF[cur] ? 'sun' : w === 6 ? 'sat' : '', x = d.x || ['', ''];
-  const p = near(cur) && palace.find(p => cur >= p.o && cur <= p.due && cur > '0400'), left = p && gap(cur, p.due), won = p && cur >= p.card;
+  const p = near(cur) && palace.find(p => cur >= p.o && cur <= p.due && cur > '0400'), left = p && gap(cur, p.due), then = p && (cur > p.win ? 'The treasure is already yours.' : cur === p.win ? 'Today is the day.' : cur > p.card ? `The treasure is next, on ${nice(p.win)}.` : cur === p.card ? 'Send the calling card today.' : `The calling card goes out on ${nice(p.card)}.`);
   $('date').innerHTML = `<p class="dt"><b class="m">${+cur.slice(0, 2)}</b><i></i><b class="d">${+cur.slice(2)}</b></p><p class="wd ${tone}">${cut(WEEK[w])}</p><p class="sky">${glyph(x[0] || x[1] || 'clear')}<span>${x[0] || x[1] ? x[0] === x[1] || !x[1] ? WEATHER[x[0]] : x[0] ? `${WEATHER[x[0]]}, then ${WEATHER[x[1]].toLowerCase()}` : `${WEATHER[x[1]]} in the evening` : 'Clear'}${OFF[cur] ? `. ${OFF[cur]}` : ''}</span></p>`;
   $('until').hidden = !p;
-  if (p) $('until').innerHTML = `<p class="u1"><span>Days until<br><b>${{ '0502': 'Expulsion', '0709': 'Reported to Police' }[p.due] || 'the Deadline'}</b></span><em>${left}</em></p><p class="u2">${esc(p.t)}</p><p class="u3">${won ? 'Calling card sent. Nothing left to do here.' : `The calling card goes out on ${nice(p.card)}.`}</p>`;
+  if (p) $('until').innerHTML = `<p class="u1"><span>Days until<br><b>${{ '0502': 'Expulsion', '0709': 'Reported to Police' }[p.due] || 'the Deadline'}</b></span><em>${left}</em></p><p class="u2">${esc(p.t)}</p><p class="u3">${then}</p>`;
 }
 
 const slotName = (s, k) => s === 'e' ? 'Evening' : free(k) ? 'Daytime' : 'After School';

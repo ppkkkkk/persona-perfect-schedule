@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Persona 3 FES perfect schedule</title>
+<meta name="description" content="A day-by-day calendar for Persona 3 FES: every social link maxed, 98 requests, first place in all four exams, and all 170 RetroAchievements placed on their days.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-side="April">
+<header>
+  <h1>Persona 3 FES perfect schedule</h1>
+  <a class="home" href="../index.html">All games</a>
+  <nav aria-label="Sections">
+    <a href="#calendar">Calendar</a>
+    <a href="#achievements">Achievements</a>
+    <a href="#requests">Requests</a>
+    <a href="#links">Social links</a>
+    <a href="#compendium">Compendium</a>
+    <a href="#exams">Exams</a>
+    <a href="#rules">Rules</a>
+  </nav>
+</header>
+
+<main>
+  <section id="v-calendar">
+    <div class="cal">
+      <div class="monthbar">
+        <button id="mprev" aria-label="Previous month">‹</button>
+        <h2 id="mname"></h2>
+        <button id="mnext" aria-label="Next month">›</button>
+        <button id="resume">Go to my day</button>
+      </div>
+      <div class="strip" id="months"></div>
+      <div class="week" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+      <div class="grid" id="grid"></div>
+      <ul class="key">
+        <li><i class="k-day"></i>Afternoon</li>
+        <li><i class="k-night"></i>Evening</li>
+        <li><i class="k-tar"></i>Tartarus</li>
+        <li><i class="k-full"></i>Full Moon</li>
+        <li><i class="k-ra"></i>Missable achievement</li>
+        <li><i class="k-any"></i>Other achievement</li>
+        <li><i class="k-due"></i>Requests expire</li>
+      </ul>
+    </div>
+    <article class="panel" id="panel" tabindex="-1"></article>
+  </section>
+
+  <section id="v-achievements" hidden>
+    <div class="head"><h2>Achievements</h2><p id="racount"></p></div>
+    <nav id="wall" aria-label="All achievements"></nav>
+    <div class="tools groups" id="groups"></div>
+    <div class="tools" data-tools="ra">
+      <button data-f="all">All</button><button data-f="open">Missing</button><button data-f="done">Unlocked</button>
+    </div>
+    <p class="none" id="ranone" hidden>Nothing here yet.</p>
+    <ul class="cards" id="ralist"></ul>
+    <details class="wide"><summary>Bosses to analyze</summary><p>Let the analysis finish on each one before you win the fight.</p><ul class="bosses" id="bosses"></ul></details>
+    <details class="wide"><summary>Tanaka’s offers</summary><p>Turn on the TV in your room on a Sunday. A day out by phone invitation skips the show.</p><div class="scroll"><table id="tv"><thead><tr><th>Sunday</th><th>Offer</th><th>Price</th></tr></thead><tbody></tbody></table></div></details>
+  </section>
+
+  <section id="v-requests" hidden>
+    <div class="head"><h2>Elizabeth’s requests</h2><p id="rqcount"></p></div>
+    <div class="tools" data-tools="rq">
+      <button data-f="all">All</button><button data-f="open">To do</button><button data-f="due">With a deadline</button><button data-f="done">Handed in</button>
+      <input type="search" id="rqq" aria-label="Search requests" placeholder="Search requests">
+    </div>
+    <ul class="rows" id="rqlist"></ul>
+    <p class="none" id="rqnone" hidden>No requests match.</p>
+  </section>
+
+  <section id="v-links" hidden>
+    <div class="head"><h2>Social links</h2><p>Pick a rank to open its day.</p></div>
+    <div class="scroll"><table class="ranks" id="ranks"></table></div>
+    <h3>Evening links</h3>
+    <p class="lead">Neither one uses your afternoon. Mutatsu wants a Tower Persona from rank 4 on. Tanaka never needs one.</p>
+    <div class="eves" id="eves"></div>
+  </section>
+
+  <section id="v-compendium" hidden>
+    <div class="head"><h2>Compendium</h2><p id="pcount"></p></div>
+    <p class="lead">Register each Persona once. The level is the lowest you need to fuse it.</p>
+    <div class="book" id="book"></div>
+  </section>
+
+  <section id="v-exams" hidden>
+    <div class="head"><h2>Exams and class questions</h2><p>First place needs every exam answer right and enough Academics.</p></div>
+    <div class="terms" id="terms"></div>
+    <h3>In class</h3>
+    <ul class="quiz" id="quiz"></ul>
+  </section>
+
+  <section id="v-rules" hidden>
+    <div class="head"><h2>Rules of the run</h2></div>
+    <div class="prose">
+      <h3>Before the first save</h3>
+      <ul>
+        <li>Start on Hard. Beating the final boss on Hard is its own achievement, and nothing unlocks on Easy.</li>
+        <li>Stay on your first cycle. 27 of the 35 missables only count on a new game.</li>
+        <li>Keep one save per week and one from the night before every Full Moon.</li>
+      </ul>
+      <h3>Social links</h3>
+      <ul>
+        <li>Carry a Persona of the same Arcana when a day says so. It only has to be in stock, and it adds half again to every answer.</li>
+        <li>Late night calls decide which Sundays you get. Only accept the ones on the calendar.</li>
+        <li>If a Justice or Strength day goes wrong, reload. Everything after June leans on them.</li>
+      </ul>
+      <h3>Stats</h3>
+      <ul>
+        <li>April to mid-May is the strict part. Academics has to reach 80 points before the May exams.</li>
+        <li>Studying at night sometimes leaves Makoto Tired. Until May 18 it is worth a reload. After that, sleep it off.</li>
+        <li>The bathroom cannot change your condition on the night before a Full Moon.</li>
+        <li>Skip donations and restaurants. They use up the afternoon.</li>
+      </ul>
+      <h3>Tartarus</h3>
+      <ul>
+        <li>A climb takes the evening and the late night.</li>
+        <li>Items for “retrieve” requests only drop while the request is open.</li>
+        <li>Elizabeth holds you to three requests at once.</li>
+        <li>The calendar marks the nights that matter. From June 20 any free evening can be an extra climb.</li>
+      </ul>
+      <h3>Before January 31</h3>
+      <ul>
+        <li>Finish the Compendium. You need level 90 and every social link maxed for the last ones.</li>
+        <li>Pick up all 16 unique weapons from Shinshoudo Antiques. Each one uses a Nihil weapon of any type, so keep every one that golden hand Shadows drop.</li>
+        <li>Watch the ten dorm recordings in the command room on the fourth floor.</li>
+        <li>Save your clear data in a new slot. The Ultimate Opponent only appears on New Game+.</li>
+      </ul>
+      <h3>Your progress</h3>
+      <p>Ticks are kept in this browser. Copy them to move to another one.</p>
+      <div class="tools"><button id="copy">Copy progress</button><button id="load">Load progress</button></div>
+      <textarea id="code" rows="4" aria-label="Progress code" placeholder="Paste a progress code, then choose Load progress"></textarea>
+      <p id="codemsg" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Built on the work of <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52512">penguin_knight</a> (social link route), <a href="https://docs.google.com/spreadsheets/d/1OIICOoAA4KmMxfJl5JoEFZg4EwJK3CFlvOyZVp4HCOA">toburr</a> (stat route), <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/61235">neoXsaga</a>, <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/82817">TidalsNotes</a>, <a href="https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52870">QueenMeshi</a> and <a href="https://docs.google.com/spreadsheets/d/1hJ-OVoIww5t4XXUdAEBe2djuX74NGs36nQk_7cgyhis">Ark Tolei</a>.</p>
+  <p>Achievement set and badges by Jenettebaghead on <a href="https://retroachievements.org/game/2657">RetroAchievements</a>. Persona 3 FES belongs to Atlus.</p>
+</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const { days, ach, req, boss, who, where, night, tv } = DATA;
+const { days, ach, req, boss, who, where, night, tv, comp, num } = DATA;
 const byKey = Object.fromEntries(days.map(d => [d.k, d]));
 const achBy = Object.fromEntries(ach.map(a => [a.id, a]));
 const reqBy = Object.fromEntries(req.map(r => [r.n, r]));
@@ -10,7 +10,8 @@ const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 const SLOTS = [['school', 'School'], ['day', 'Daytime'], ['eve', 'Evening'], ['dark', 'Dark Hour'], ['late', 'Late night']];
 const GOAL = [['Academics', 260], ['Charm', 80], ['Courage', 80]];
 const ABBR = { Hierophant: 'Hiero', Temperance: 'Temp', 'Hanged Man': 'Hanged', Priestess: 'Priest', Magician: 'Mag', Strength: 'Str', Chariot: 'Char', Hermit: 'Herm', Emperor: 'Emp', Empress: 'Empr' };
-const VIEWS = ['calendar', 'achievements', 'requests', 'links', 'exams', 'rules'];
+const VIEWS = ['calendar', 'achievements', 'requests', 'links', 'compendium', 'exams', 'rules'];
+const GROUPS = [['miss', 'Missable'], ['story', 'Story and bosses'], ['link', 'Social links'], ['comp', 'Compendium'], ['weapon', 'Weapons'], ['other', 'Requests and extras'], ['plus', 'New Game+'], ['answer', 'The Answer']];
 
 const dateOf = k => new Date(+k.slice(0, 2) < 4 ? 2010 : 2009, +k.slice(0, 2) - 1, +k.slice(2));
 const nice = k => `${SHORT[k.slice(0, 2)]} ${+k.slice(2)}`;
@@ -18,7 +19,7 @@ const pad = n => String(n).padStart(3, '0');
 const yen = n => '¥' + n.toLocaleString('en-US');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const EMPTY = { day: {}, step: {}, ra: {}, req: {}, boss: {} };
+const EMPTY = { day: {}, step: {}, ra: {}, req: {}, boss: {}, per: {} };
 let S = structuredClone(EMPTY);
 const clean = o => {
   const s = structuredClone(EMPTY);
@@ -35,8 +36,9 @@ const firstOpen = () => days[Math.min(days.length - 1, days.findLastIndex(d => S
 let cur = firstOpen();
 let month = cur.slice(0, 2);
 const filters = { ra: 'all', rq: 'all' };
+let group = 'miss';
 
-function moon(phase, lit = '#ffe11a', dark = '#08113a') {
+function moon(phase, lit = '#ffc64a', dark = '#03293f') {
   const r = 10, waxing = phase <= .5, f = (1 - Math.cos(2 * Math.PI * phase)) / 2;
   const rx = Math.abs(1 - 2 * f) * r, bulge = f > .5;
   const outer = waxing ? 1 : 0, inner = bulge ? outer : 1 - outer;
@@ -74,6 +76,7 @@ const cellNight = d => {
 
 function drawGrid() {
   const list = days.filter(d => d.k.slice(0, 2) === month);
+  document.body.dataset.side = MONTHS.find(m => m[0] === month)[1];
   $('mname').innerHTML = `${MONTHS.find(m => m[0] === month)[1]}<small>${+month < 4 ? 2010 : 2009}</small>`;
   $('months').innerHTML = MONTHS.map(([m, n]) => {
     const all = days.filter(d => d.k.startsWith(m)), done = all.filter(d => S.day[d.k]).length;
@@ -88,11 +91,12 @@ function drawGrid() {
       <span class="t"><span class="n">${+d.k.slice(2)}</span>${moon(d.m)}</span>
       <span class="l">${cellLink(d)}</span>
       <span class="e ${nc}">${esc(n)}</span>
-      ${d.ra ? `<span class="b">${d.ra.slice(0, 2).map(i => `<img src="icons/${achBy[i].ico}.png" alt="" class="${S.ra[i] ? 'got' : ''}">`).join('')}</span>` : ''}
+      ${d.ra ? `<span class="b">${d.ra.some(i => !achBy[i].ico) ? '<i></i>' : ''}${d.ra.filter(i => achBy[i].ico).slice(0, 2).map(i => `<span class="${S.ra[i] ? 'got' : ''}"><img src="icons/${achBy[i].ico}.png" alt=""></span>`).join('')}</span>` : ''}
     </button>`;
   }).join('');
 }
 
+const icon = a => a.ico ? `<img src="icons/${a.ico}.png" alt="" width="64" height="64">` : `<i class="tile g-${a.g}" aria-hidden="true">${a.t}</i>`;
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 26);
 const box = (g, key, on, inner, cls = '') => `<label class="step ${cls}"><input type="checkbox" data-g="${g}" data-key="${key}" ${on ? 'checked' : ''}><span>${inner}</span></label>`;
 const badge = (a) => `<div class="badge ${S.ra[a.id] ? 'got' : ''}"><img src="icons/${a.ico}.png" alt=""><div><h3>${esc(a.n)}</h3><p><b>${esc(a.d)}</b> ${a.p} points.</p>${a.tip ? `<p>${esc(a.tip)}</p>` : ''}${box('ra', a.id, S.ra[a.id], 'Unlocked')}</div></div>`;
@@ -118,12 +122,14 @@ function stepHtml(d, z) {
 function drawPanel(focus) {
   const d = byKey[cur], i = days.indexOf(d), full = 'full' in d;
   const slots = SLOTS.map(([s, n]) => [s, n, d.st.filter(z => z[0] === s)]).filter(x => x[2].length);
+  const plain = (d.ra || []).map(id => achBy[id]).filter(a => !a.ico);
   $('panel').className = 'panel' + (full ? ' isfull' : '');
   $('panel').innerHTML = `
-    <div class="phead"><h2>${+cur.slice(0, 2)}/${+cur.slice(2)}</h2><p><b>${WEEK[dateOf(cur).getDay()]}</b>${full ? 'Full Moon' : +cur.slice(0, 2) === 3 ? 'Epilogue' : `Full Moon in ${d.fm} ${d.fm === 1 ? 'day' : 'days'}`}${d.hol ? `<br>${d.hol}` : ''}</p>${moon(d.m, full ? '#c6f25c' : '#ffe11a', full ? '#062218' : '#1b2a66')}</div>
+    <div class="phead"><h2>${+cur.slice(0, 2)}/${+cur.slice(2)}</h2><p><b>${WEEK[dateOf(cur).getDay()]}</b>${full ? 'Full Moon' : +cur.slice(0, 2) === 3 ? 'Epilogue' : `Full Moon in ${d.fm} ${d.fm === 1 ? 'day' : 'days'}`}${d.hol ? `<br>${d.hol}` : ''}</p>${moon(d.m, '#ffc64a', full ? '#00291e' : '#0d4766')}</div>
     <div class="pnav"><button id="pprev" ${i ? '' : 'disabled'}>Previous</button><button id="pdone" aria-pressed="${!!S.day[cur]}">${S.day[cur] ? 'Day done' : 'Finish this day'}</button><button id="pnext" ${i < days.length - 1 ? '' : 'disabled'}>Next</button></div>
-    ${(d.ra || []).map(id => badge(achBy[id])).join('')}
+    ${(d.ra || []).filter(id => achBy[id].ico).map(id => badge(achBy[id])).join('')}
     ${slots.map(([s, n, z]) => `<div class="slot ${s}"><h3>${n}</h3>${z.map(x => stepHtml(d, x)).join('')}</div>`).join('')}
+    ${plain.length ? `<div class="more"><h3>Achievements today</h3>${plain.map(a => `<label class="${S.ra[a.id] ? 'got' : ''}">${icon(a)}<span><b>${esc(a.n)}</b><small>${esc(a.d)}${a.tip ? ' ' + esc(a.tip) : ''}</small></span><input type="checkbox" data-g="ra" data-key="${a.id}" ${S.ra[a.id] ? 'checked' : ''}></label>`).join('')}</div>` : ''}
     ${d.s ? `<div class="stats">${GOAL.map(([n, g], j) => {
       const v = d.s[j];
       return `<div class="${v >= g ? 'full' : ''}"><span>${n}</span><u style="--w:${Math.min(100, v / g * 100)}%"><i></i></u><span>${v >= g ? 'Max' : `${v}/${g}`}</span></div>`;
@@ -147,14 +153,17 @@ function finish() {
 
 function drawAch() {
   const got = ach.filter(a => S.ra[a.id]);
-  $('racount').textContent = `${got.length} of ${ach.length} unlocked, ${got.reduce((s, a) => s + a.p, 0)} of ${ach.reduce((s, a) => s + a.p, 0)} points. The other 135 in the set are not marked missable.`;
-  const rank = k => k ? days.indexOf(byKey[k]) : 999;
-  const list = [...ach].sort((a, b) => rank(a.day) - rank(b.day));
-  $('wall').innerHTML = list.map(a => `<a href="#achievements" data-jump="${a.id}" class="${S.ra[a.id] ? 'got' : ''}" title="${esc(a.n)}" aria-label="${esc(a.n)}"><img src="icons/${a.ico}.png" alt="" width="64" height="64"></a>`).join('');
-  $('ralist').innerHTML = list.filter(a => filters.ra === 'all' || (filters.ra === 'done') === !!S.ra[a.id]).map(a => `
-    <li id="a${a.id}" class="${S.ra[a.id] ? 'got' : ''}"><img src="icons/${a.ico}.png" alt="" width="64" height="64">
-    <div><h3>${esc(a.n)}</h3><p><b>${esc(a.d)}</b></p><p class="tip">${esc(a.tip)}</p><p>${a.p} points${a.ng ? ', new game only' : ''}. <button data-go="${a.day}">${nice(a.day)}</button></p></div>
+  $('racount').textContent = `${got.length} of ${ach.length} unlocked, ${got.reduce((s, a) => s + a.p, 0)} of ${ach.reduce((s, a) => s + a.p, 0)} points.`;
+  const rank = a => a.day ? days.indexOf(byKey[a.day]) : 999;
+  const of = g => ach.filter(a => a.g === g).sort((a, b) => rank(a) - rank(b));
+  $('wall').innerHTML = GROUPS.flatMap(([g]) => of(g)).map(a => `<a href="#achievements" data-jump="${a.id}" class="${S.ra[a.id] ? 'got' : ''}" title="${esc(a.n)}" aria-label="${esc(a.n)}">${icon(a)}</a>`).join('');
+  $('groups').innerHTML = GROUPS.map(([g, n]) => `<button data-group="${g}" aria-pressed="${g === group}">${n}<small>${of(g).filter(a => S.ra[a.id]).length}/${of(g).length}</small></button>`).join('');
+  const list = of(group).filter(a => filters.ra === 'all' || (filters.ra === 'done') === !!S.ra[a.id]);
+  $('ralist').innerHTML = list.map(a => `
+    <li id="a${a.id}" class="${S.ra[a.id] ? 'got' : ''}">${icon(a)}
+    <div><h3>${esc(a.n)}</h3><p><b>${esc(a.d)}</b></p>${a.tip ? `<p>${esc(a.tip)}</p>` : ''}<p>${a.day ? `<button data-go="${a.day}">${nice(a.day)}</button> ` : a.g === 'comp' ? '<button data-view="compendium">Compendium</button> ' : ''}${a.p} points${a.ng ? ', new game only' : ''}</p></div>
     <input type="checkbox" data-g="ra" data-key="${a.id}" aria-label="Unlocked ${esc(a.n)}" ${S.ra[a.id] ? 'checked' : ''}></li>`).join('');
+  $('ranone').hidden = list.length > 0;
   $('bosses').innerHTML = boss.map(([k, n, f]) => `<li><label><input type="checkbox" data-g="boss" data-key="${slug(n)}" ${S.boss[slug(n)] ? 'checked' : ''}><span>${esc(n)}<small>${nice(k)}${f ? ', ' + f : ''}</small></span></label></li>`).join('');
   $('tv').tBodies[0].innerHTML = tv.map(([k, t, p, buy, off]) => `<tr class="${buy ? 'buy' : off ? 'off' : ''}"><td>${nice(k)}</td><td>${esc(t)}${off ? ' (you are out that day)' : ''}</td><td>${yen(p)}</td></tr>`).join('');
 }
@@ -175,11 +184,23 @@ function drawLinks() {
     if (d.link.also) put(...d.link.also.split(' '));
   }
   const ranks = Array.from({ length: 10 }, (_, i) => i + 1);
-  $('ranks').innerHTML = `<thead><tr><th class="name"></th>${ranks.map(r => `<th>${r === 10 ? 'Max' : r}</th>`).join('')}</tr></thead><tbody>${Object.keys(at).map(a => `<tr><th class="name">${a}<small>${who[a]}</small></th>${ranks.map(r => {
+  $('ranks').innerHTML = `<thead><tr><th class="name"></th>${ranks.map(r => `<th>${r === 10 ? 'Max' : r}</th>`).join('')}</tr></thead><tbody>${Object.keys(at).map(a => `<tr><th class="name arc">${a}<small>${who[a]}</small></th>${ranks.map(r => {
     const k = at[a][r];
     return `<td><button data-go="${k}" class="${S.day[k] ? 'got' : r === 10 ? 'max' : ''}" aria-label="${a} rank ${r}, ${nice(k)}">${nice(k)}</button></td>`;
   }).join('')}</tr>`).join('')}</tbody>`;
   $('eves').innerHTML = ['Tower', 'Devil'].map(a => `<div><h4>${a}: ${who[a]}</h4><p>${where[a]}.</p><ul>${night.filter(n => n.a === a).map(n => `<li><b>${n.r}</b><span>${n.init ? esc(n.init) : n.ans.length ? n.ans.map(esc).join('<br>') : 'Any answer'}</span></li>`).join('')}</ul></div>`).join('');
+}
+
+const inBook = ps => ps.filter(p => S.per[slug(p[0])]).length;
+function drawBook() {
+  const all = comp.flatMap(c => c[1]);
+  $('pcount').textContent = `${inBook(all)} of ${all.length} registered.`;
+  $('book').innerHTML = comp.map(([a, ps]) => `<div class="${inBook(ps) === ps.length ? 'all' : ''}"><h3 class="arc"><i>${num[a]}</i>${a}<span>${inBook(ps)}/${ps.length}</span></h3>${ps.map(([n, lv, note]) => `<label><input type="checkbox" data-g="per" data-key="${slug(n)}" ${S.per[slug(n)] ? 'checked' : ''}><span><b>${esc(n)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span><em>${lv}</em></label>`).join('')}</div>`).join('');
+}
+function register() {
+  const mark = (name, on) => set('ra', ach.find(a => a.n === name).id, on);
+  for (const [a, ps] of comp) mark(`The ${a} Arcana`, inBook(ps) === ps.length);
+  mark('The Sea of Souls', comp.every(([, ps]) => inBook(ps) === ps.length));
 }
 
 function drawExams() {
@@ -194,13 +215,15 @@ function drawExams() {
   })).join('');
 }
 
-const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, achievements: drawAch, requests: drawReq, links: drawLinks, exams: drawExams, rules: () => {} };
+const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, achievements: drawAch, requests: drawReq, links: drawLinks, compendium: drawBook, exams: drawExams, rules: () => {} };
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'calendar';
   for (const x of VIEWS) $('v-' + x).hidden = x !== v;
   for (const a of document.querySelectorAll('header nav a')) a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   const tab = document.querySelector('header nav [aria-current]');
   tab.parentNode.scrollLeft = tab.offsetLeft - 60;
+  document.body.className = v === 'links' || v === 'compendium' ? 'velvet' : '';
+  document.body.dataset.side = v === 'calendar' ? MONTHS.find(m => m[0] === month)[1] : '';
   DRAW[v]();
 }
 const pressed = () => {
@@ -213,7 +236,9 @@ document.addEventListener('click', e => {
   if (b.dataset.k) go(b.dataset.k);
   else if (b.dataset.go) go(b.dataset.go);
   else if (b.dataset.m) { month = b.dataset.m; drawGrid(); }
-  else if (b.dataset.jump) { e.preventDefault(); filters.ra = 'all'; pressed(); drawAch(); $('a' + b.dataset.jump).scrollIntoView({ block: 'center' }); }
+  else if (b.dataset.jump) { e.preventDefault(); filters.ra = 'all'; group = achBy[b.dataset.jump].g; pressed(); drawAch(); $('a' + b.dataset.jump).scrollIntoView({ block: 'center' }); }
+  else if (b.dataset.group) { group = b.dataset.group; drawAch(); }
+  else if (b.dataset.view) location.hash = b.dataset.view;
   else if (b.dataset.f) { filters[b.closest('[data-tools]').dataset.tools] = b.dataset.f; pressed(); drawAch(); drawReq(); }
   else if (b.id === 'pprev') move(-1);
   else if (b.id === 'pnext') move(1);
@@ -240,9 +265,10 @@ document.addEventListener('change', e => {
   const { g, key } = e.target.dataset;
   if (!g) return;
   set(g, key, e.target.checked);
-  if (!$('v-calendar').hidden) { if (g === 'ra') { drawGrid(); e.target.closest('.badge').classList.toggle('got', e.target.checked); } }
+  if (!$('v-calendar').hidden) { if (g === 'ra') { drawGrid(); e.target.closest('.badge,.more label').classList.toggle('got', e.target.checked); } }
   else if (g === 'ra') drawAch();
   else if (g === 'req') drawReq();
+  else if (g === 'per') { register(); drawBook(); document.querySelector(`[data-key="${key}"]`).focus(); }
 });
 document.addEventListener('keydown', e => {
   if ($('v-calendar').hidden || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;

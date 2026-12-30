@@ -45,7 +45,7 @@ footer p{margin:0;max-width:none;background:var(--navy);color:#cfeaff;padding:10
 footer p:first-child{border-radius:7px 7px 0 0}footer p:last-child{border-radius:0 0 7px 7px}
 
 .head{margin:0 0 14px}
-.head h2{font-size:clamp(34px,4.6vw,68px);letter-spacing:-.045em;text-transform:uppercase;color:var(--peach);text-shadow:0 0 5px #6b4300,0 0 2px #6b4300;margin-left:-28px}
+.head h2{font-size:clamp(34px,4.6vw,68px);letter-spacing:-.045em;text-transform:uppercase;color:var(--peach);text-shadow:0 0 5px #6b4300,0 0 2px #6b4300;margin-left:-.05em}
 .head p,.lead{display:inline-flex;align-items:center;gap:12px;margin:8px 0 0;background:var(--panel);border-radius:5px;padding:7px 16px 7px 12px;font-weight:700}
 .head p::before,.lead::before{content:"";width:16px;height:12px;background:var(--navy);flex:none}
 section>h3{font-size:24px;letter-spacing:-.03em;margin:32px 0 10px}
@@ -250,7 +250,7 @@ table{border-collapse:collapse;width:100%}
 .velvet header nav a:hover{color:#fff}
 .velvet header nav a[aria-current]{background:linear-gradient(90deg,var(--violet),#fff);color:var(--indigo);box-shadow:0 0 12px 2px #9a5fd0}
 .velvet header nav a[aria-current]::before{background:var(--indigo)}
-.velvet .head h2{display:inline-block;margin-left:-14px;font-size:clamp(28px,3.4vw,46px);color:#fff;text-shadow:none;background:var(--ribbon);border-block:5px solid #20a4ec;padding:10px 74px 10px 16px;clip-path:polygon(0 0,100% 0,calc(100% - 44px) 100%,0 100%)}
+.velvet .head h2{display:inline-block;margin-left:0;font-size:clamp(28px,3.4vw,46px);color:#fff;text-shadow:none;background:var(--ribbon);border-block:5px solid #20a4ec;padding:10px 74px 10px 16px;clip-path:polygon(0 0,100% 0,calc(100% - 44px) 100%,0 100%)}
 .velvet .head p,.velvet .lead{display:flex;width:fit-content;background:var(--cell);color:var(--indigo)}
 .velvet .head p::before,.velvet .lead::before{background:var(--indigo)}
 .velvet section>h3{color:#fff}
@@ -308,9 +308,9 @@ table{border-collapse:collapse;width:100%}
   header nav a[aria-current],.velvet header nav a[aria-current]{border-radius:8px 8px 0 0;box-shadow:none}
   header nav a[aria-current]{color:var(--peach)}
   main,footer{margin-left:0;padding-inline:12px}
-  .head h2,.monthbar h2{margin-left:0}
+  .head h2{margin-left:0}
   .head h2{font-size:clamp(24px,8.4vw,40px)}
-  .velvet .head h2{margin-left:-12px;font-size:23px;padding-right:46px}
+  .velvet .head h2{font-size:23px;padding-right:46px}
   .monthbar h2{font-size:28px}
   .monthbar h2 small{display:none}
   #resume{font-size:13px}

@@ -5,7 +5,7 @@
 <title>Persona 3 Portable Perfect Schedule</title>
 <meta name="description" content="Two day-by-day calendars for Persona 3 Portable, one for Makoto and one for Kotone: every Social Link maxed, all 80 requests, every missing person, and both achievement lists on their days.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=b413acd9">
+<link rel="stylesheet" href="style.css?v=8ac1a535">
 <script>try{const s=/[?&]side=(makoto|kotone)/.exec(location.search);document.documentElement.dataset.side=s?(s[1]==='kotone'?'f':'m'):localStorage.getItem('p3p-side')==='f'?'f':'m'}catch(e){}</script>
 </head>
 <body>
@@ -24,6 +24,7 @@
     <a href="#save">Progress</a>
   </nav>
   <div class="track">
+    <button id="blind" class="switch" role="switch" aria-checked="false"><i></i>Spoiler-Free</button>
     <button id="raswitch" class="switch" role="switch" aria-checked="false"><i></i>Achievements</button>
     <fieldset class="ra-only"><legend>Achievement List</legend>
       <label><input type="radio" name="track" value="ra"><span>RetroAchievements</span></label>
@@ -50,6 +51,7 @@
       <div class="strip" id="months"></div>
       <div class="week" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
       <div class="grid" id="grid"></div>
+      <p class="blindnote">Later days are locked. Finish a day to open the next one.</p>
       <ul class="key">
         <li><i class="k-day"></i>Afternoon</li>
         <li><i class="k-eve"></i>Evening</li>
@@ -64,8 +66,8 @@
 
   <section id="v-links" hidden>
     <div class="head"><h1>Social Links</h1><p>Pick a rank to open its day.</p></div>
-    <p class="lead only-m">The girls marked with a heart become your girlfriend by themselves as the link grows.</p>
-    <p class="lead only-f">Three links can end as a couple. Choose here, and the answers on their days change with it.</p>
+    <p class="lead only-m spoils">The girls marked with a heart become your girlfriend by themselves as the link grows.</p>
+    <p class="lead only-f spoils">Three links can end as a couple. Choose here, and the answers on their days change with it.</p>
     <div class="cards" id="linklist"></div>
   </section>
 
@@ -76,10 +78,12 @@
       <input type="search" id="rqq" aria-label="Search Requests" placeholder="Search Requests">
     </div>
     <ul class="rows" id="rqlist"></ul>
+    <div id="rqlater"></div>
     <p class="none" id="rqnone" hidden>No requests match.</p>
     <h2>Missing People</h2>
     <p class="lead">They vanish in Tartarus a few at a time. Each one waits somewhere on the same floor until the next Full Moon.</p>
     <ul class="rows" id="lostlist"></ul>
+    <div id="lostlater"></div>
     <details><summary>Tanaka’s Offers</summary><p>Turn on the TV in your room on a Sunday. A day out by phone invitation skips the show.</p><div class="scroll"><table id="tv"><thead><tr><th>Sunday</th><th>Offer</th><th>Price</th></tr></thead><tbody></tbody></table></div></details>
   </section>
 
@@ -122,11 +126,12 @@
       <p id="ranow" hidden></p>
       <p id="ramsg" role="status"></p>
     </form>
-    <p class="lead" id="gamenote">The same 36 are on Steam, PlayStation, Xbox and Switch. You need one run with each lead, and nothing depends on the difficulty.</p>
+    <p class="lead" id="gamenote">The same list is on Steam, PlayStation and Xbox, where Xbox leaves out The Answer to Life. The Switch version has none. You need one run with each lead, and nothing depends on the difficulty.</p>
     <nav id="wall" aria-label="All achievements"></nav>
     <div class="tools groups" id="groups"></div>
     <div class="tools" data-tools="ra"><button data-f="all">All</button><button data-f="open">Missing</button><button data-f="done">Unlocked</button></div>
     <ul class="rows achs" id="ralist"></ul>
+    <div id="ralater"></div>
     <p class="none" id="ranone" hidden>Nothing here yet.</p>
   </section>
 
@@ -149,6 +154,7 @@
         <li class="only-ra">For RetroAchievements, a full mastery takes at least two runs, one with each lead, and one of them on Maniac. Maxing every link only counts on a first run.</li>
         <li class="only-game">For the PC and console list, you need two runs, one with each lead. Difficulty does not matter, so make the second one New Game+ on Beginner.</li>
         <li>Under Config you can turn on retries and raise the experience you earn at any time.</li>
+        <li>Turn on Spoiler-Free to lock the days ahead. Finishing a day opens the next one, and every page only shows what you have reached.</li>
         <li>Keep one save per week and one from the night before every Full Moon.</li>
       </ul>
       <h2>Social Links</h2>
@@ -156,10 +162,10 @@
         <li>Carry a Persona of the same Arcana when a day says so. It only has to be in stock, and it adds half again to every answer.</li>
         <li>Charm at its highest adds another half on top. That is why the early evenings go to the arcade.</li>
         <li>Decline phone calls unless the day tells you to accept one. Nobody minds.</li>
-        <li class="only-m">Yuko, Chihiro, Yukari, Mitsuru and Fuuka become girlfriends as their links grow, and there is no way to say no. Nobody gets jealous in Portable, so all five can reach max.</li>
-        <li class="only-f">Akihiko, Shinjiro and Ryoji can be boyfriends or friends, and either way fills the link. Pick one, some or none of them on the Social Links page, and the days show the right answers.</li>
+        <li class="only-m spoils">Yuko, Chihiro, Yukari, Mitsuru and Fuuka become girlfriends as their links grow, and there is no way to say no. Nobody gets jealous in Portable, so all five can reach max.</li>
+        <li class="only-f spoils">Akihiko, Shinjiro and Ryoji can be boyfriends or friends, and either way fills the link. Pick one, some or none of them on the Social Links page, and the days show the right answers.</li>
         <li>If a link falls behind, draw a friendship fortune at Naganaki Shrine. It takes the afternoon and adds 10 points, or 15 with a matching Persona.</li>
-        <li>Two links depend on Tartarus. Bring Bunkichi home by October 4 and Maiko by November 3.</li>
+        <li class="spoils">Two links depend on Tartarus. Bring Bunkichi home by October 4 and Maiko by November 3.</li>
       </ul>
       <h2>Tartarus</h2>
       <ul>
@@ -173,7 +179,7 @@
       <ul>
         <li>Your level, stats, money, equipment and Compendium carry over. So do the items that a maxed link gave you.</li>
         <li>Links, requests, the floors you reached and most consumables start again.</li>
-        <li>Heaven’s Door and the Paradigm Door are open from the start.</li>
+        <li class="spoils">Heaven’s Door and the Paradigm Door are open from the start.</li>
       </ul>
     </div>
   </section>
@@ -214,13 +220,13 @@
 <script src="../shared/glyphs.js?v=5e691832"></script>
 <script src="../shared/party.js?v=c55e1166"></script>
 <script src="../shared/retroachievements.js?v=ef4dd5b7"></script>
-<script src="../shared/shadows.js?v=c0cfe717"></script>
+<script src="../shared/shadows.js?v=23e6ae29"></script>
 <script src="shadow-data.js?v=1292b44e"></script>
 <script src="../shared/cast3.js?v=23d02510"></script>
-<script src="data.js?v=adf543a4"></script>
+<script src="data.js?v=69d1f8fe"></script>
 <script src="fusion-data.js?v=37f84147"></script>
 <script src="../shared/fusion.js?v=65db0182"></script>
-<script src="app.js?v=74302f76"></script>
+<script src="app.js?v=c5e27a94"></script>
 <script src="../shared/fusion-panel.js?v=c97b4ed5"></script>
 </body>
 </html>

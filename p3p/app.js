@@ -15,10 +15,10 @@ const STATS = [
 const SLOT = { school: 'At School', day: 'After School', eve: 'Evening', dark: 'Dark Hour' };
 const PLACE = {
   antique: 'Shinshoudo Antiques', arcade: 'Game Parade', art: 'Art Room', beach: 'Yakushima', bench: 'Naganaki Shrine', books: 'Bookworms', bridge: 'Moonlight Bridge', bunker: 'Underground Base', cafe: 'Chagall Café', cinema: 'Screen Shot',
-  class: 'Classroom 2-F', class_s: 'Classroom 2-F', club: 'Club Escapade', clubd: 'Club Escapade', command: 'Command Room', commute: 'On the Way Home', cook: 'Cooking Room', council: 'Student Council Room', court: 'Sports Competition', courtyard: 'School Courtyard',
+  class: 'Classroom 2-F', class_s: 'Classroom 2-F', club: 'Club Escapade', clubd: 'Club Escapade', command: 'Command Room', commute: 'Train to School', cook: 'Cooking Room', council: 'Student Council Room', court: 'Sports Competition', courtyard: 'School Courtyard',
   desk: 'Your Room', desk_n: 'Your Room', faculty: 'Faculty Office', festival: 'Summer Festival', forest: 'Yakushima', gate_au: 'Gekkoukan High School', gate_d: 'Gekkoukan High School', gate_su: 'Gekkoukan High School', gate_wi: 'Gekkoukan High School', grad: 'Gekkoukan High School',
   hall1: 'First Floor Hallway', hall2: 'Second Floor Hallway', homeec: 'Fashion Club', hospital: 'Tatsumi Memorial Hospital', hotel: 'Shirakawa Boulevard', inn: 'Kyoto', lab: 'School Laboratory', library: 'Library', lounge: 'Dorm Lounge', mall: 'Paulownia Mall', malln: 'Paulownia Mall',
-  newyear: 'Naganaki Shrine', nurse: 'Nurse’s Office', onsen: 'Kyoto', oracle: 'Naganaki Shrine', outskirts: 'Port Island Station Outskirts', pa: 'PA Room', pier: 'Yakushima', play: 'Naganaki Shrine', police: 'Paulownia Police Station', pool: 'Sports Competition', port: 'Port Island Station',
+  newyear: 'Naganaki Shrine', nurse: 'Nurse’s Office', onsen: 'Kyoto', out: 'Out With Ryoji', oracle: 'Naganaki Shrine', outskirts: 'Port Island Station Outskirts', pa: 'PA Room', pier: 'Yakushima', play: 'Naganaki Shrine', police: 'Paulownia Police Station', pool: 'Sports Competition', port: 'Port Island Station',
   roof: 'School Roof', roof_d: 'School Roof', room_f: 'Your Room', room_m: 'Your Room', room_n_f: 'Your Room', room_n_m: 'Your Room', shop: 'School Shop', shrine: 'Naganaki Shrine', stationd: 'Port Island Station', strip: 'Iwatodai Strip Mall', tartarus: 'Tartarus', tennis: 'Tennis Courts',
   top: 'Tartarus, the Top', track: 'Track', train: 'Monorail', upstairs: 'Dorm, Upstairs', velvet: 'Velvet Room', volley: 'Gym', walk: 'Naganaki Shrine', xmas: 'Port Island Station', thebel: 'Thebel', arqa: 'Arqa', yabbashah: 'Yabbashah', tziah: 'Tziah', harabah: 'Harabah', adamah: 'Adamah', monad: 'Monad' };
 const GROUPS = {
@@ -63,6 +63,12 @@ let cur = firstOpen(), month = cur.slice(0, 2), view = 'calendar', rqFilter = 'a
 let kind = read('p3p-list') === 'game' ? 'game' : 'ra', track = (read('p3p-achievements') === null ? Object.keys(S.ra).length > 0 : read('p3p-achievements') === '1') ? kind : '';
 let group = 'story', raFilter = 'all';
 const shown = new Set();
+let blind = read('p3p-blind') === '1';
+const open = k => !blind || order(k) <= order(firstOpen());
+const LATE = { weapon: '0116', quest: '0129', r024: '0131', r129: '0129' };
+const hushed = x => blind && !got(x) && (x.o && x.o !== side || !open(dayOf(x) || LATE[x.id] || LATE[x.g] || '0406'));
+const more = (n, what) => n ? `<p class="later">${lock}${n} more ${what} as you finish days.</p>` : '';
+const lock = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2h2v12H4V10zm3 0h6V8a3 3 0 0 0-6 0z"/></svg>';
 let opened = false;
 const list = () => track ? TRACK[track].list : [];
 const got = x => !!(x.id[0] === 'r' ? S.ra : S.game)[x.id];
@@ -97,7 +103,7 @@ const ICON = { study: 'study', book: 'book', class: 'school', exam: 'exam', walk
 
 function cellDay(d) {
   if (d.exam) return ['plain', 'Exam', 'exam', ''];
-  const l = d.link || d.also;
+  const l = d.link?.auto && d.also ? d.also : d.link || d.also;
   if (l) return ['link', l.a, l.a, short(l.r)];
   if (d.da) return ['plain', d.da, d.c || (d.da === 'Film' ? 'tv' : 'Star'), ''];
   const z = d.st.filter(x => x[0] === 'day');
@@ -129,6 +135,7 @@ function drawGrid() {
   $('grid').innerHTML = all.map(d => {
     const w = dateOf(d.k).getDay(), day = +d.k.slice(2), gap = at === null ? w : (day - at - 1) % 7;
     at = day;
+    if (!open(d.k)) return '<span></span>'.repeat(gap) + `<button class="day shut ${w === 0 ? 'off' : w === 6 ? 'sat' : ''}" data-k="${d.k}" aria-pressed="${d.k === cur}" aria-label="${WEEK[w]} ${nice(d.k)}, locked"><span class="t"><b>${day}</b></span>${lock}</button>`;
     const a = cellDay(d), n = cellNight(d), found = raOf(d.k), off = w === 0 || d.hol && d.hol !== 'Summer Break';
     const label = [`${WEEK[w]} ${nice(d.k)}`, a[1] && `${a[1]} ${a[3]}`.trim(), n[1] && `evening ${n[1]} ${n[3]}`.trim(), d.open && 'new requests', d.due && 'requests expire', d.gone && 'last day for missing people', found.length && 'achievement'].filter(Boolean).join(', ');
     return '<span></span>'.repeat(gap) + `<button class="day ${off ? 'off' : w === 6 ? 'sat' : ''} ${d.full ? 'moon' : ''} ${S[side].day[d.k] ? 'past' : ''}" data-k="${d.k}" aria-pressed="${d.k === cur}" aria-label="${esc(label)}">
@@ -213,13 +220,21 @@ const dead = d => [...(d.due || []).filter(n => !my('req')[n]).map(n => `${num(n
 
 function drawPanel(focus) {
   const d = byKey[cur], i = days.indexOf(d), wd = dateOf(cur).getDay(), found = raOf(cur), late = dead(d);
+  if (!open(cur)) {
+    $('panel').innerHTML = `<div class="clock"><p class="date"><b>${+cur.slice(0, 2)}/${+cur.slice(2)}</b> ${WK[wd]}</p></div>
+      <div class="closed">${lock}<h2>Locked</h2><p>Finish ${nice(firstOpen())} to open the next day.</p>
+      <button id="myday">Go to My Day</button><p>Already playing further on? Open the calendar up to here.</p><button id="here">I’m on This Day</button></div>`;
+    $('panel').scrollTop = 0;
+    if (focus && innerWidth <= 1250) $('panel').scrollIntoView({ block: 'start' });
+    return;
+  }
   const slot = d.st[0][0];
   $('panel').innerHTML = `
     <div class="clock">${d.full ? `<img src="ui/moon-${side}.webp" alt="" width="900" height="900">` : moon(d)}
       <p class="date"><b>${+cur.slice(0, 2)}/${+cur.slice(2)}</b> ${WK[wd]}</p>
       <p class="when">${d.hol || slotName(slot, d)}</p>
       <p class="next">${d.full ? (cur === '0131' ? 'The Final Night' : 'Full Moon tonight') : d.fm > 0 ? `Full Moon in ${d.fm} ${d.fm === 1 ? 'day' : 'days'}` : 'The story is over'}</p></div>
-    <div class="pnav"><button id="pprev" ${i ? '' : 'disabled'}>Previous</button><button id="pdone" aria-pressed="${!!my('day')[cur]}">${my('day')[cur] ? 'Day Done' : 'Finish This Day'}</button><button id="pnext" ${i < days.length - 1 ? '' : 'disabled'}>Next</button></div>
+    <div class="pnav"><button id="pprev" ${i ? '' : 'disabled'}>Previous</button><button id="pdone" aria-pressed="${!!my('day')[cur]}">${my('day')[cur] ? 'Day Done' : blind && cur === firstOpen() ? 'Finish and Open Next' : 'Finish This Day'}</button><button id="pnext" ${i < days.length - 1 && open(days[i + 1].k) ? '' : 'disabled'}>Next</button></div>
     ${late.length ? `<div class="alarm"><h3>Last Day For</h3><ul>${late.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
     ${scenes(d)}
     ${d.open ? `<section class="extra"><h3>New Requests</h3><ul>${d.open.map(n => { const q = reqBy[n]; return `<li><b>${num(n)}</b><span>${esc(q.t)}<small>${q.due ? `Until ${nice(q.due)}` : 'No deadline'}. ${q.k[side] === cur ? 'You hand it in today.' : `You hand it in on ${nice(q.k[side])}.`}</small></span></li>`; }).join('')}</ul></section>` : ''}
@@ -246,9 +261,9 @@ function dress(d) {
   }
 }
 function drawBanner() {
-  const d = byKey[cur];
+  const at = open(cur) ? cur : firstOpen(), d = byKey[at];
   dress(d);
-  $('banner').innerHTML = `<p class="huge">${VIEWS[view]}</p><div class="stats"><p class="by">${view === 'calendar' ? 'By tonight' : `By ${nice(cur)}`}</p>${STATS.map(([n, jp, cap, names], j) => {
+  $('banner').innerHTML = `<p class="huge">${VIEWS[view]}</p><div class="stats"><p class="by">${view === 'calendar' && at === cur ? 'By tonight' : `By ${nice(at)}`}</p>${STATS.map(([n, jp, cap, names], j) => {
     const v = d.s[j], r = cap.filter(c => v >= c).length, set = Array.isArray(names) ? names : names[side];
     return `<div><i lang="ja">${jp}</i><b>${n}</b><span class="bar">${cap.map((c, x) => `<s style="--w:${Math.max(0, Math.min(1, (v - (cap[x - 1] || 0)) / (c - (cap[x - 1] || 0)))) * 100}%"></s>`).join('')}</span><em>${set[r]}</em></div>`;
   }).join('')}</div>`;
@@ -277,25 +292,29 @@ function finish() {
 }
 
 function drawLinks() {
+  let late = 0;
   $('linklist').innerHTML = Object.keys(DATA.who[side]).sort((a, b) => (ARCANA.indexOf(a) + 30) % 30 - (ARCANA.indexOf(b) + 30) % 30 || 0).sort((a, b) => (a === 'Aeon') - (b === 'Aeon')).map(a => {
     const at = {};
     for (const d of days) for (const l of linksOf(d)) if (l.a === a && typeof l.r === 'number') at[l.r] = d.k;
+    if (!open(at[1])) { late++; return ''; }
     const done = Math.max(0, ...Object.keys(at).filter(r => my('day')[at[r]]).map(Number));
     const faces = keysOf(who(a)), today = byKey[cur];
     return `<article class="${done === 10 ? 'max' : ''}"><div class="frame n${faces.length}">${faces.map(k => stand(k, today, '')).join('')}${tarot(a)}</div><div class="lh"><p>${a}</p><h2>${who(a)}</h2>${alone(a) ? `<span>Only with ${LEAD[side]}</span>` : ''}<p class="rk">${done === 10 ? 'Max' : `Rank ${done}`}</p></div>
-      <p class="lw">${DATA.where[side][a]}.${side === 'm' && GIRLS.includes(a) ? ` <span class="mark">${glyph('Lovers')}Becomes your girlfriend</span>` : ''}</p>${side === 'f' && BOYS.includes(a) ? loveSwitch(a) : ''}
-      <div class="ranks">${Array.from({ length: 10 }, (_, i) => i + 1).map(r => at[r] ? `<button data-go="${at[r]}" class="${my('day')[at[r]] ? 'got' : ''}" aria-label="${a} ${r === 10 ? 'max' : `rank ${r}`}, ${nice(at[r])}"><b>${r === 10 ? 'Max' : r}</b>${nice(at[r])}</button>` : `<span><b>${r}</b>Story</span>`).join('')}</div></article>`;
-  }).join('') + '<p class="lead">Fool, Death and Judgement rise by themselves as the story goes on.</p>';
+      <p class="lw">${DATA.where[side][a]}.${side === 'm' && !blind && GIRLS.includes(a) ? ` <span class="mark">${glyph('Lovers')}Becomes your girlfriend</span>` : ''}</p>${side === 'f' && BOYS.includes(a) ? loveSwitch(a) : ''}
+      <div class="ranks">${Array.from({ length: 10 }, (_, i) => i + 1).map(r => at[r] && !open(at[r]) ? `<span><b>${r === 10 ? 'Max' : r}</b>${lock}</span>` : at[r] ? `<button data-go="${at[r]}" class="${my('day')[at[r]] ? 'got' : ''}" aria-label="${a} ${r === 10 ? 'max' : `rank ${r}`}, ${nice(at[r])}"><b>${r === 10 ? 'Max' : r}</b>${nice(at[r])}</button>` : `<span><b>${r}</b>Story</span>`).join('')}</div></article>`;
+  }).join('') + (blind ? more(late, 'Social Links open') : '<p class="lead">Fool, Death and Judgement rise by themselves as the story goes on.</p>');
 }
 
 function drawRequests() {
   const q = $('rqq').value.trim().toLowerCase(), mine = my('req');
   $('rqcount').textContent = `${req.filter(x => mine[x.n]).length} of ${req.length} handed in.`;
-  const found = req.filter(x => (rqFilter === 'all' || rqFilter === 'done' && mine[x.n] || rqFilter === 'open' && !mine[x.n] || rqFilter === 'due' && x.due) && `${num(x.n)} ${x.t} ${x.h} ${x.w}`.toLowerCase().includes(q));
+  const known = req.filter(x => open(x.o[side])), near = lost.filter(p => open(p.o));
+  const found = known.filter(x => (rqFilter === 'all' || rqFilter === 'done' && mine[x.n] || rqFilter === 'open' && !mine[x.n] || rqFilter === 'due' && x.due) && `${num(x.n)} ${x.t} ${x.h} ${x.w}`.toLowerCase().includes(q));
   $('rqlist').innerHTML = found.map(x => `<li class="${mine[x.n] ? 'got' : ''}"><input type="checkbox" data-g="req" data-key="${x.n}" aria-label="Handed in ${num(x.n)}" ${mine[x.n] ? 'checked' : ''}><b class="no">${String(x.n).padStart(3, '0')}</b><div><h3>${esc(x.t)}</h3><p>${deal(x)}</p><p class="meta"><span>You get ${esc(x.w)}</span><span>Opens ${nice(x.o[side])}${x.a.length ? `, after ${x.a.map(num).join(' and ')}` : ''}</span>${x.due ? `<span class="late">Until ${nice(x.due)}</span>` : '<span>No deadline</span>'}</p></div><button data-go="${x.k[side]}">${nice(x.k[side])}</button></li>`).join('');
-  $('rqnone').hidden = found.length > 0;
-  $('lostlist').innerHTML = lost.map((p, i) => `<li class="${my('lost')[i] ? 'got' : ''}"><input type="checkbox" data-g="lost" data-key="${i}" aria-label="Rescued ${esc(p.n)}" ${my('lost')[i] ? 'checked' : ''}><b class="no">${p.f}F</b><div><h3>${esc(p.n)}</h3><p class="meta"><span>You get ${esc(p.w)}</span><span>Missing from ${nice(p.o)}</span><span class="late">Until ${nice(p.due)}</span></p></div><button data-go="${p.k[side]}">${nice(p.k[side])}</button></li>`).join('');
-  $('tv').tBodies[0].innerHTML = DATA.tv[side].map(([k, t, p, buy]) => `<tr class="${buy ? 'buy' : ''}"><td>${byKey[k] ? `<button data-go="${k}">${nice(k)}</button>` : nice(k)}</td><td>${esc(t)}</td><td>¥${p.toLocaleString('en-US')}</td></tr>`).join('');
+  $('rqlater').innerHTML = more(req.length - known.length, 'requests open') ; $('lostlater').innerHTML = more(lost.length - near.length, 'people go missing');
+  $('rqnone').hidden = found.length > 0 || !known.length;
+  $('lostlist').innerHTML = lost.map((p, i) => !near.includes(p) ? '' : `<li class="${my('lost')[i] ? 'got' : ''}"><input type="checkbox" data-g="lost" data-key="${i}" aria-label="Rescued ${esc(p.n)}" ${my('lost')[i] ? 'checked' : ''}><b class="no">${p.f}F</b><div><h3>${esc(p.n)}</h3><p class="meta"><span>You get ${esc(p.w)}</span><span>Missing from ${nice(p.o)}</span><span class="late">Until ${nice(p.due)}</span></p></div><button data-go="${p.k[side]}">${nice(p.k[side])}</button></li>`).join('');
+  $('tv').tBodies[0].innerHTML = DATA.tv[side].filter(t => open(t[0])).map(([k, t, p, buy]) => `<tr class="${buy ? 'buy' : ''}"><td>${byKey[k] ? `<button data-go="${k}">${nice(k)}</button>` : nice(k)}</td><td>${esc(t)}</td><td>¥${p.toLocaleString('en-US')}</td></tr>`).join('');
 }
 
 const extraBoss = ([n, p, t, w], cls = '') => { const b = { n: `${cls}${n}`, w: [], x: [], p, t }, key = slug(b.n); return `<div class="foe ${my('boss')[key] ? 'got' : ''}"><div class="fh"><h4>${esc(n)}</h4>${w ? `<span>${esc(w)}</span>` : ''}</div><p class="act"><label><input type="checkbox" data-g="boss" data-key="${key}" ${my('boss')[key] ? 'checked' : ''}>Beaten</label></p>${spoil || shown.has(key) ? bossInfo(b) : reveal(key)}</div>`; };
@@ -303,9 +322,9 @@ function drawBosses() {
   const tally = Object.keys(my('boss')).length, total = boss.length + vq.length + last.length;
   $('bscount').textContent = `${tally} of ${total} beaten.`;
   document.querySelector('.spoilbar [data-spoil]').setAttribute('aria-checked', spoil);
-  $('bosslist').innerHTML = MONTHS.map(([m, n]) => { const l = allBosses.filter(b => b.k[side].startsWith(m)); return l.length ? `<h2>${n}</h2><div class="foegrid">${l.map(b => bossCard(b, true)).join('')}</div>` : ''; }).join('')
-    + `<h2>Vision Quest</h2><p class="lead">Thirteen doors in the Velvet Room bring the Full Moon bosses back, stronger. This calendar takes them in January.</p><div class="foegrid">${vq.map(x => extraBoss(x, 'quest ')).join('')}</div>
-    <h2>The Hardest Fights</h2><div class="foegrid">${last.map(x => extraBoss(x)).join('')}</div>`;
+  $('bosslist').innerHTML = MONTHS.map(([m, n]) => { const l = allBosses.filter(b => b.k[side].startsWith(m) && open(b.k[side])); return l.length ? `<h2>${n}</h2><div class="foegrid">${l.map(b => bossCard(b, true)).join('')}</div>` : ''; }).join('')
+    + (!open('0101') ? more(allBosses.filter(b => !open(b.k[side])).length + vq.length + last.length, 'bosses appear') : more(allBosses.filter(b => !open(b.k[side])).length, 'bosses appear') + `<h2>Vision Quest</h2><p class="lead">Thirteen doors in the Velvet Room bring the Full Moon bosses back, stronger. This calendar takes them in January.</p><div class="foegrid">${vq.map(x => extraBoss(x, 'quest ')).join('')}</div>
+    <h2>The Hardest Fights</h2><div class="foegrid">${last.map(x => extraBoss(x)).join('')}</div>`);
 }
 
 const inBook = ps => ps.filter(p => S.per[slug(p[0])]).length;
@@ -318,15 +337,17 @@ function drawBook() {
 function drawExams() {
   const T = [['May Midterms', '05', 55, 'This route has about 40 by then, so first place in May waits for a second run, where your stats carry over.'], ['July Finals', '07', 100, ''], ['October Midterms', '10', 155, ''], ['December Finals', '12', 230, 'That is the maximum.']];
   const ex = d => d.st.filter(z => z[2] === 'exam');
-  $('terms').innerHTML = T.map(([n, m, need, more]) => `<div class="say"><h2>${n}</h2><p>You need ${need} Academics. ${more}</p><dl>${days.filter(d => d.k.startsWith(m) && ex(d).length).map(d => `<dt><button data-go="${d.k}">${nice(d.k)}</button></dt><dd>${ex(d).map(z => { const a = /“.+”/.exec(z[1]); return a ? esc(a[0]) : 'Nothing to answer'; }).join('')}</dd>`).join('')}</dl></div>`).join('');
-  $('quiz').innerHTML = days.flatMap(d => d.st.filter(z => z[2] === 'class' && /“/.test(z[1])).map(z => `<li><button data-go="${d.k}">${nice(d.k)}</button><span>${esc(/“.+”/.exec(z[1])[0])}${/Charm/.test(z[1]) ? '<small>Charm +2</small>' : ''}</span></li>`)).join('');
+  const now = days.filter(d => open(d.k));
+  $('terms').innerHTML = T.filter(([, m]) => now.some(d => d.k.startsWith(m) && ex(d).length)).map(([n, m, need, more]) => `<div class="say"><h2>${n}</h2><p>You need ${need} Academics. ${more}</p><dl>${now.filter(d => d.k.startsWith(m) && ex(d).length).map(d => `<dt><button data-go="${d.k}">${nice(d.k)}</button></dt><dd>${ex(d).map(z => { const a = /“.+”/.exec(z[1]); return a ? esc(a[0]) : 'Nothing to answer'; }).join('')}</dd>`).join('')}</dl></div>`).join('') + (blind ? '<p class="later">' + lock + 'Later answers open with their days.</p>' : '');
+  $('quiz').innerHTML = now.flatMap(d => d.st.filter(z => z[2] === 'class' && /“/.test(z[1])).map(z => `<li><button data-go="${d.k}">${nice(d.k)}</button><span>${esc(/“.+”/.exec(z[1])[0])}${/Charm/.test(z[1]) ? '<small>Charm +2</small>' : ''}</span></li>`)).join('');
   const G = [['Academics', [['Quiz Game at Game Parade', '+4, ¥3,000', 'Evening'], ['Film at Screen Shot', '+4, ¥1,500', 'Daytime'], ['Summer school', '+3', 'Daytime in August'], ['Study in your room', '+2', 'Evening'], ['Stay awake in class', '+2', 'When a teacher asks']]],
     ['Charm', [['Print Club at Game Parade', '+4, ¥1,500', 'Evening'], ['Pheromone Coffee at Chagall Café', '+2, ¥500', 'Evening'], ['Right answer in class', '+2', 'At school']]],
     ['Courage', [['Horror House at Game Parade', '+4, ¥3,000', 'Evening'], ['The nurse’s medicine', '+2', 'After a night in Tartarus']]]];
   $('gain').innerHTML = G.map(([n, l]) => `<div class="say"><h3>${n}</h3><ul>${l.map(([a, b, c]) => `<li><span>${a}<small>${c}</small></span><b>${b}</b></li>`).join('')}</ul></div>`).join('');
 }
 
-const shades = shadowList({ list: SHADOWS, tabs: $('shtabs'), input: $('shq'), hits });
+const FIRST = { Monad: '0115' };
+const shades = shadowList({ list: SHADOWS, tabs: $('shtabs'), input: $('shq'), hits, may: g => !blind || open(FIRST[g] || days.find(d => d.tar === g)?.k || '0129') });
 const dayOf = x => x.k[side] || '';
 const order = k => k ? (+k.slice(0, 2) + 9) % 12 * 100 + +k.slice(2) : 9999;
 function drawAch() {
@@ -334,11 +355,13 @@ function drawAch() {
   if (!GROUPS[track].some(g => g[0] === group)) group = 'story';
   $('racount').textContent = track === 'ra' ? `${done.length} of ${all.length} unlocked, ${done.reduce((n, x) => n + x.p, 0).toLocaleString('en-US')} of ${all.reduce((n, x) => n + x.p, 0).toLocaleString('en-US')} points.` : `${done.length} of ${all.length} unlocked.`;
   $('rasync').hidden = track !== 'ra'; $('gamenote').hidden = track !== 'game';
-  $('wall').innerHTML = GROUPS[track].flatMap(([g]) => of(g)).map(x => `<a href="#achievements" data-jump="${x.id}" aria-label="${esc(x.n)}">${icon(x)}</a>`).join('');
+  $('wall').innerHTML = GROUPS[track].flatMap(([g]) => of(g)).map(x => hushed(x) ? `<span class="hid">${lock}</span>` : `<a href="#achievements" data-jump="${x.id}" aria-label="${esc(x.n)}">${icon(x)}</a>`).join('');
   $('groups').innerHTML = GROUPS[track].map(([g, n]) => `<button data-group="${g}" aria-pressed="${g === group}">${n} <small>${of(g).filter(got).length}/${of(g).length}</small></button>`).join('');
-  const found = of(group).filter(x => raFilter === 'all' || (raFilter === 'done') === got(x)), other = side === 'm' ? 'f' : 'm';
+  const quiet = of(group).filter(hushed).length;
+  const found = of(group).filter(x => !hushed(x) && (raFilter === 'all' || (raFilter === 'done') === got(x))), other = side === 'm' ? 'f' : 'm';
   $('ralist').innerHTML = found.map(x => `<li id="a${x.id}" class="${got(x) ? 'got' : ''}">${icon(x)}<div><h3>${esc(x.n)}</h3><p>${esc(x.d)}</p>${tipOf(x) ? `<p class="tipp">${esc(tipOf(x))}</p>` : ''}<p class="meta">${x.p ? `<span>${x.p} points</span>` : ''}${x.t ? `<span class="tier ${x.t.toLowerCase()}">${x.t}</span>` : ''}${x.o ? `<span>Only with ${LEAD[x.o]}</span>` : ''}</p></div>${dayOf(x) ? `<button data-go="${dayOf(x)}">${nice(dayOf(x))}</button>` : x.o && x.o !== side && x.k[other] ? `<button data-go="${x.k[other]}" data-to="${other}">${nice(x.k[other])}, ${LEAD[other]}</button>` : ''}<input type="checkbox" data-g="${track}" data-key="${x.id}" aria-label="Unlocked ${esc(x.n)}" ${got(x) ? 'checked' : ''}></li>`).join('');
-  $('ranone').hidden = found.length > 0;
+  $('ralater').innerHTML = more(quiet, 'achievements show up');
+  $('ranone').hidden = found.length > 0 || quiet > 0;
 }
 
 function drawSave() {
@@ -378,7 +401,7 @@ function showTip(tile) {
   $('tip').innerHTML = `<h3>${esc(x.n)}</h3><p>${esc(x.d)}</p>${tipOf(x) ? `<p>${esc(tipOf(x))}</p>` : ''}<p class="meta">${[dayOf(x) && nice(dayOf(x)), x.p && `${x.p} points`, x.t, x.o && `Only with ${LEAD[x.o]}`, got(x) && 'Unlocked'].filter(Boolean).map(t => `<span>${t}</span>`).join('')}</p>`;
   placeTip(tile);
 }
-const marked = e => { const c = e.target.closest('.day'), d = c && byKey[c.dataset.k]; return d && (d.open || d.lost || dead(d).length || raOf(d.k).length) ? c : null; };
+const marked = e => { const c = e.target.closest('.day'), d = c && byKey[c.dataset.k]; return d && open(d.k) && (d.open || d.lost || dead(d).length || raOf(d.k).length) ? c : null; };
 function showDay(cell) {
   const d = byKey[cell.dataset.k], late = dead(d), found = raOf(d.k);
   const part = (h, l) => l.length ? `<h3>${h}</h3><ul>${l.join('')}</ul>` : '';
@@ -409,6 +432,15 @@ function setTrack(on, to) {
   if (!track && view === 'achievements') location.hash = 'calendar'; else if (view === 'calendar' || view === 'achievements') DRAW[view]();
   if (track === 'ra') whenRaOn();
 }
+function setBlind(on) {
+  blind = on; write('p3p-blind', on ? '1' : '0');
+  root.classList.toggle('blind', on);
+  $('blind').setAttribute('aria-checked', on);
+  if (on && !open(cur)) { cur = firstOpen(); month = cur.slice(0, 2); }
+  drawBanner(); DRAW[view]();
+}
+root.classList.toggle('blind', blind);
+$('blind').setAttribute('aria-checked', blind);
 const pressed = () => { for (const t of document.querySelectorAll('[data-tools]')) for (const b of t.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.f === (t.dataset.tools === 'ra' ? raFilter : rqFilter)); };
 
 document.addEventListener('click', e => {
@@ -448,6 +480,14 @@ document.addEventListener('click', e => {
   else if (b.dataset.f) { if (b.closest('[data-tools=ra]')) { raFilter = b.dataset.f; pressed(); drawAch(); } else { rqFilter = b.dataset.f; pressed(); drawRequests(); } }
   else if (b.dataset.group) { group = b.dataset.group; drawAch(); }
   else if (b.id === 'raswitch') setTrack(!track);
+  else if (b.id === 'blind') setBlind(!blind);
+  else if (b.id === 'myday') go(firstOpen());
+  else if (b.id === 'here') {
+    const upto = days.slice(0, days.indexOf(byKey[cur])).filter(d => !my('day')[d.k]);
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = `Mark ${upto.length} ${upto.length === 1 ? 'Day' : 'Days'} as Done`; return; }
+    for (const d of upto) my('day')[d.k] = 1;
+    save(); go(cur);
+  }
   else if (b.id === 'pprev') move(-1);
   else if (b.id === 'pnext') move(1);
   else if (b.id === 'pdone') finish();

@@ -15,7 +15,7 @@ const STATUS = [
   ['勇気', [15, 30, 45, 65, 80], ['Timid', 'Ordinary', 'Determined', 'Tough', 'Fearless', 'Badass']]];
 days.reduce((last, d) => d.s ||= GOAL.map(([n], j) => d.st.reduce((sum, z) => sum + [...z[1].matchAll(new RegExp(`${n} \\+(\\d+)`, 'g'))].reduce((t, m) => t + +m[1], 0), last[j])), [0, 0, 0]);
 const ABBR = { Hierophant: 'Hiero', Temperance: 'Temp', 'Hanged Man': 'Hanged', Priestess: 'Priest', Magician: 'Mag', Strength: 'Str', Chariot: 'Char', Hermit: 'Herm', Emperor: 'Emp', Empress: 'Empr' };
-const VIEWS = ['calendar', 'achievements', 'requests', 'links', 'compendium', 'bosses', 'shadows', 'answer', 'exams', 'rules', 'save'];
+const VIEWS = ['calendar', 'achievements', 'requests', 'links', 'compendium', 'bosses', 'shadows', 'answer', 'exams', 'town', 'rules', 'save'];
 const GROUPS = [['miss', 'Missable'], ['story', 'Story and Bosses'], ['link', 'Social Links'], ['comp', 'Compendium'], ['weapon', 'Weapons'], ['other', 'Requests and Extras'], ['plus', 'New Game+'], ['answer', 'The Answer']];
 
 const dateOf = k => new Date(+k.slice(0, 2) < 4 ? 2010 : 2009, +k.slice(0, 2) - 1, +k.slice(2));
@@ -312,7 +312,6 @@ function drawAch() {
     <div><h3>${esc(a.n)}</h3><p><b>${esc(a.d)}</b></p>${a.tip ? `<p>${esc(a.tip)}</p>` : ''}<p>${a.day ? `<button data-go="${a.day}">${nice(a.day)}</button> ` : a.g === 'comp' ? '<button data-view="compendium">Compendium</button> ' : ''}${a.p} points${a.ng ? ', new game only' : ''}</p></div>
     <input type="checkbox" data-g="ra" data-key="${a.id}" aria-label="Unlocked ${esc(a.n)}" ${S.ra[a.id] ? 'checked' : ''}></li>`).join('');
   $('ranone').hidden = list.length > 0 || quiet > 0;
-  $('tv').tBodies[0].innerHTML = tv.filter(t => near(t[0])).map(([k, t, p, buy, off]) => `<tr class="${buy ? 'buy' : off ? 'off' : ''}"><td>${nice(k)}</td><td>${esc(t)}${off ? ' (you are out that day)' : ''}</td><td>${yen(p)}</td></tr>`).join('');
 }
 
 function drawReq() {
@@ -437,7 +436,6 @@ function drawExams() {
     const [s, a] = z[1].split(' exam: ');
     return `<dt>${nice(d.k)}, ${s}</dt><dd>${esc(a.replace(/\.$/, ''))}</dd>`;
   })).join('')}</dl></div>`).join('');
-  $('gain').innerHTML = GAIN.map(([n, l]) => `<div><h4>${n}</h4><ul>${l.map(([t, v]) => `<li><b>+${v}</b><span>${t}</span></li>`).join('')}</ul></div>`).join('');
   $('quiz').innerHTML = here.flatMap(d => d.st.filter(z => / question: /.test(z[1])).map(z => {
     const [s, a] = z[1].split(' question: ');
     return `<li><button data-go="${d.k}">${nice(d.k)}</button><span>${esc(a.replace(/\. Charm \+2\.$/, ''))}<small>${s}</small></span></li>`;
@@ -445,11 +443,55 @@ function drawExams() {
 }
 
 const GAIN = [
-  ['Academics', [['Offer ¥100 at the shrine while Great', 4], ['Quiz Game at the arcade, Wednesday and Saturday', 4], ['Study in your room during the day', 4], ['Offer ¥100 at the shrine while Good', 3], ['Prodigy Platter at Wakatsu, closed on Tuesday', 3], ['Summer school', 3], ['Study in your room at night', 2], ['Study in the library', 2], ['Stay awake in class', 2]]],
-  ['Charm', [['Print Club at the arcade, Monday and Thursday', 4], ['First place in an exam', 4], ['Pheromone Coffee at Chagall Café', 2], ['Tuna at Hagakure', 2], ['Right answer in class', 2]]],
-  ['Courage', [['Horror House at the arcade, Tuesday and Friday', 4], ['Karaoke at Mandragora, Sunday to Thursday', 2], ['Mystery Burger at Wild-Duck Burger', 2], ['Odd medicine in the infirmary while Tired or Sick', 2]]]];
+  ['Academics', [['Offer ¥100 at the shrine while Great', 4], ['Quiz Game at Game Panic, ¥3,000', 4], ['Study in your room during the day', 4], ['Offer ¥100 at the shrine while Good', 3], ['Prodigy Platter at Wakatsu, closed on Tuesday', 3], ['Summer school', 3], ['Study in your room at night', 2], ['Study in the library', 2], ['Stay awake in class', 2]]],
+  ['Charm', [['Print Club at Game Panic, ¥1,500', 4], ['First place in an exam', 4], ['Pheromone Coffee at Chagall Café, ¥500', 2], ['Tuna at Hagakure', 2], ['Right answer in class', 2]]],
+  ['Courage', [['Horror House at Game Panic, ¥3,000', 4], ['Karaoke at Mandragora, ¥800', 2], ['Mystery Burger at Wild-Duck Burger', 2], ['Odd medicine in the infirmary while Tired or Sick', 2]]]];
+const TOWNWEEK = [['Sun', ['Karaoke'], '25% off at Be Blue V'], ['Mon', ['Print Club', 'Karaoke'], '25% off at the police station'], ['Tue', ['Horror House', 'Karaoke']], ['Wed', ['Quiz Game', 'Karaoke']], ['Thu', ['Print Club', 'Karaoke']], ['Fri', ['Horror House', 'Jack Frost Dolls in the crane game']], ['Sat', ['Quiz Game', 'Jack Frost Dolls in the crane game', 'Every item at the school store'], '25% off at the pharmacy']];
+const SHOPS = [
+  ['Paulownia Mall', [
+    ['Police Station', '0422', 'Weapons and armor. Better stock as you level up. Closed in the evening.'],
+    ['Aohige Pharmacy', '0422', 'Medicine ¥300, Revival Bead ¥1,200. Medical Powder ¥1,500 and Me Patra Gem ¥900 from level 14.'],
+    ['Be Blue V', '0422', 'Bands that add 1 to a stat, ¥1,000. Bracers that boost one element, ¥7,000 from level 12 and ¥36,000 for the strong ones from level 26. Closed in the evening.'],
+    ['Shinshoudo Antiques', '0609', 'Takes gems instead of money, and fuses Nihil weapons with Personas. A weapon takes two days.'],
+    ['Game Panic', '0422', 'One game a day, each for a different stat. The crane game outside costs ¥200 and no time.'],
+    ['Club Escapade', '0606', 'Evenings only, from Courage rank 2. Mutatsu sits here from Thursday to Sunday.']]],
+  ['Iwatodai Station', [
+    ['Octopia', '0422', 'Weird Takoyaki, ¥400. Maiko wants one.'],
+    ['Hagakure, Wakatsu and Wild-Duck Burger', '0422', 'One dish each that raises a stat. Eating uses up the afternoon.'],
+    ['Vending Machines', '0422', 'Every drink is ¥120.']]],
+  ['Port Island Station', [
+    ['Rafflesia', '0422', 'Flowers and vases for dates, ¥2,000 to ¥5,000.'],
+    ['Screen Shot', '0422', 'One film for ¥1,500. In August a different festival film every day.']]],
+  ['School and Dorm', [
+    ['School Store', '0422', 'Bread and sandwiches from ¥80. The Book Cover is ¥5,000.'],
+    ['Dorm Vending Machine', '0422', 'Mad Bull, SoBay and Cielo Mist, ¥120 each. Three SoBay are worth an Amrita Water at the fox shrine.']]]];
+const GIRLS = [['Yuko', 'Strength'], ['Chihiro', 'Justice'], ['Fuuka', 'Priestess'], ['Yukari', 'Lovers'], ['Mitsuru', 'Empress']];
+const GIFTS = [
+  ['Brand Bag', 'Tanaka, Oct 25 or Dec 6', '¥10,000 or ¥20,000', 33332, '1025'], ['Brand Watch', 'Tanaka, Sep 6 or Oct 25', '¥10,000', 33232, '0906'], ['Brand Purse', 'Tanaka, Jun 14 or Jul 26', '¥5,980 or ¥7,980', 32232, '0614'],
+  ['Teddy Bear', 'Shinshoudo Antiques', '2 Amethyst', 22222, '0609'], ['Perfume', 'Tanaka, Jun 7 or Jun 14', '¥3,980 or ¥5,980', 2032, '0607'], ['Glass Vase', 'Rafflesia', '¥5,000', 2320, '0422'], ['Japanese Doll', 'Shinshoudo Antiques', '2 Onyx', 2203, '0609'],
+  ['Mini Cactus', 'Rafflesia', '¥4,000', 22200, '0422'], ['Kaleidoscope', 'Shinshoudo Antiques', '2 Aquamarine', 2202, '0609'], ['Book Cover', 'School store', '¥5,000', 2202, '0422'], ['Rose Bouquet', 'Rafflesia', '¥2,000', 2020, '0422'],
+  ['Jack Frost Doll', 'Crane game, Fri and Sat', '¥200 a try', 2020, '0422'], ['Red Pine Bonsai', 'Rafflesia', '¥3,000', 202, '0422'], ['Ganesha Bank', 'Crane game', '¥200 a try', 2200, '0422'], ['Goggle-eyed Idol', 'Shinshoudo Antiques', '2 Turquoise', 3, '0609'], ['Lucky Charm', 'Fortunes at Naganaki Shrine', 'With a fortune', 2, '0422']];
+const TRADES = [
+  ['Snuff Soul', 'A little SP', '2 Emerald'], ['Chewing Soul', 'More SP', '3 Emerald'], ['Precious Egg', 'All SP, one ally', '2 Ruby, 1 Pearl'], ['Bead', 'All HP, one ally', '1 Opal, 1 Garnet'], ['Bead Chain', 'All HP, everyone', '2 Opal'], ['Balm of Life', 'Revives with full HP', '1 Pearl, 1 Garnet'],
+  ['Homunculus', 'Takes an instant kill for you', '1 Diamond, 1 Sapphire'], ['Magic Mirror', 'Reflects magic once, everyone', '1 Sapphire, 1 Topaz'], ['Attack Mirror', 'Reflects physical once, everyone', '1 Diamond, 1 Opal'], ['Megido Gem', 'Almighty damage to all foes', '2 Garnet'], ['Traesto Gem', 'Leaves Tartarus', '2 Topaz'],
+  ['Kings, one per suit', 'Persona stat +4 and Luck +2', '2 Onyx, and 1 Amethyst, Turquoise, Garnet or Aquamarine']];
+const FOX = [['5 Rancid Gravy', '1 Soma'], ['2 Lucky Charm', '5 Pearl'], ['2 Agilao Gem', '1 Bead Chain'], ['3 SoBay', '1 Amrita Water'], ['20 Medicine', '10 Snuff Soul']];
+const grid = (head, rows) => `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+function drawTown() {
+  $('weekly').innerHTML = TOWNWEEK.map(([d, l, off]) => `<li><h4>${d}</h4>${off ? `<b>${off}</b>` : ''}${l.map(x => `<span>${x}</span>`).join('')}</li>`).join('');
+  $('gain').innerHTML = GAIN.map(([n, l]) => `<div><h4>${n}</h4><ul>${l.map(([t, v]) => `<li><b>+${v}</b><span>${t}</span></li>`).join('')}</ul></div>`).join('');
+  $('shops').innerHTML = SHOPS.map(([n, l]) => `<div><h4>${n}</h4><dl>${l.filter(x => near(x[1])).map(([t, k, x]) => `<dt>${t}${k > '0422' ? `<small>From ${nice(k)}</small>` : ''}</dt><dd>${x}</dd>`).join('')}</dl></div>`).join('');
+  $('shopwrap').hidden = !near('0422');
+  $('tvwrap').hidden = !near(tv[0][0]);
+  const met = GIRLS.map(([n, a], i) => [n, i, days.find(d => d.link && d.link.a === a).k]).filter(([, , k]) => near(k));
+  $('gifts').innerHTML = grid(['Gift', 'Where', 'Price', ...met.map(g => g[0])], GIFTS.filter(g => near(g[4])).map(([n, w, p, v]) => [`<b>${n}</b><small>${w}. ${p}.</small>`, w, p, ...met.map(([, i]) => { const x = String(v).padStart(5, '0')[i]; return x > 0 ? `<i class="like${x}">${x}</i>` : ''; })]));
+  $('antiques').innerHTML = near('0609') ? `<h3>Gem Trades</h3><p class="lead">The trades worth your gems at Shinshoudo Antiques.</p><div class="ledger">${grid(['Trade', 'What It Does', 'Gems'], TRADES.map(([n, x, g]) => [`<b>${n}</b>`, x, g]))}</div>` : '';
+  $('fox').innerHTML = grid(['You Give', 'You Get'], FOX.map(([a, b]) => [a, `<b>${b}</b>`]));
+  $('tv').tBodies[0].innerHTML = tv.filter(t => near(t[0])).map(([k, t, p, buy, off]) => `<tr class="${buy ? 'buy' : off ? 'off' : ''}"><td>${nice(k)}</td><td>${esc(t)}${off ? ' (you are out that day)' : ''}</td><td>${yen(p)}</td></tr>`).join('');
+}
+
 const shades = shadowList({ list: SHADOWS, tabs: $('shtabs'), input: $('shq'), hits: (n, l, c) => hits(n, l, c), may: g => { const i = BLOCKS.findIndex(b => b[0] === g), c = climbs.find(x => blockAt(x[1]) === i); return near(c ? c[0] : days.at(-1).k); } });
-const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, achievements: drawAch, requests: drawReq, links: drawLinks, compendium: drawBook, bosses: drawBosses, shadows: shades.draw, answer: drawAnswer, exams: drawExams, rules: () => {}, save: drawSave };
+const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, achievements: drawAch, requests: drawReq, links: drawLinks, compendium: drawBook, bosses: drawBosses, shadows: shades.draw, answer: drawAnswer, exams: drawExams, town: drawTown, rules: () => {}, save: drawSave };
 let view = 'calendar', whenRaOn = () => {};
 function setBlind(on) {
   blind = on; try { localStorage.setItem('p3fes-blind', on ? '1' : '0'); } catch (e) {}

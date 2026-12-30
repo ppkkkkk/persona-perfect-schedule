@@ -5,7 +5,7 @@
 <title>Persona 3 FES Perfect Schedule</title>
 <meta name="description" content="A day-by-day calendar for Persona 3 FES: every social link maxed, 98 requests, first place in all four exams, and all 170 RetroAchievements placed on their days.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=c030c1cb">
+<link rel="stylesheet" href="style.css?v=fe68518b">
 </head>
 <body data-side="April">
 <header>
@@ -20,6 +20,7 @@
     <a href="#bosses">Bosses</a>
     <a href="#answer" class="spoils">The Answer</a>
     <a href="#exams">Exams</a>
+    <a href="#town">Town</a>
     <a href="#rules">Rules</a>
     <a href="#save">Save Data</a>
   </nav>
@@ -88,7 +89,6 @@
     <ul class="cards" id="ralist"></ul>
     <div id="ralater"></div>
     <p><button data-view="bosses">Bosses to Analyze</button></p>
-    <details class="wide"><summary>Tanaka’s Offers</summary><p>Turn on the TV in your room on a Sunday. A day out by phone invitation skips the show.</p><div class="scroll"><table id="tv"><thead><tr><th>Sunday</th><th>Offer</th><th>Price</th></tr></thead><tbody></tbody></table></div></details>
   </section>
 
   <section id="v-requests" hidden>
@@ -168,9 +168,28 @@
     <div id="exlater"></div>
     <h3>In Class</h3>
     <ul class="quiz" id="quiz"></ul>
+    <p><button data-view="town">Ways to Raise Academics</button></p>
+  </section>
+
+  <section id="v-town" hidden>
+    <div class="head"><h2>Town</h2><p>What each place is good for, and the best day to go.</p></div>
+    <h3>The Week</h3>
+    <ol class="weekly" id="weekly"></ol>
     <h3>Raise a Stat</h3>
-    <p class="lead">Use these when a day goes wrong and you need the points back. A film festival day adds 4 to one stat.</p>
+    <p class="lead">Use these when a day goes wrong and you need the points back.</p>
     <div class="gain" id="gain"></div>
+    <div id="shopwrap"><h3>Shops</h3>
+    <div class="shops" id="shops"></div>
+    <h3>Gifts</h3>
+    <p class="lead">A gift only counts on a date that does not raise the rank. The number is how much she likes it.</p>
+    <div class="ledger" id="gifts"></div></div>
+    <div id="antiques"></div>
+    <h3>Fox Shrine</h3>
+    <p class="lead">The fox at Naganaki Shrine swaps your spare items for better ones. It takes the first line you can pay.</p>
+    <div class="ledger slim" id="fox"></div>
+    <div id="tvwrap"><h3>Tanaka’s Offers</h3>
+    <p class="lead">Turn on the TV in your room on a Sunday. Going out on a phone invitation skips the show. The calendar buys the ones in orange.</p>
+    <div class="ledger"><table id="tv"><thead><tr><th>Sunday</th><th>Offer</th><th>Price</th></tr></thead><tbody></tbody></table></div></div>
   </section>
 
   <section id="v-rules" hidden>
@@ -243,11 +262,11 @@
 <script src="shadow-data.js?v=47335c67"></script>
 <script src="../shared/cast3.js?v=23d02510"></script>
 <script src="../shared/lock.js?v=f15d2a29"></script>
-<script src="data.js?v=ca2c1d70"></script>
+<script src="data.js?v=8826746d"></script>
 <script src="fusion-data.js?v=80765760"></script>
 <script src="../shared/fusion.js?v=65db0182"></script>
 <script src="save.js?v=563ed3fe"></script>
-<script src="app.js?v=c482efcd"></script>
+<script src="app.js?v=45a75fff"></script>
 <script src="../shared/fusion-panel.js?v=c97b4ed5"></script>
 </body>
 </html>

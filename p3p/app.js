@@ -184,7 +184,8 @@ const spoilSwitch = () => `<button class="switch" data-spoil role="switch" aria-
 const seen = b => spoil || shown.has(slug(b.n));
 const bossInfo = b => `${hits('Weak To', b.w, 'weak')}${hits('Avoid', b.x, 'bad')}${bring(b.p)}<p>${esc(b.t)}</p>
   ${b.form ? `<table class="forms"><thead><tr><th>Form</th><th>Avoid</th></tr></thead><tbody>${b.form.map(([n, x]) => `<tr><td>${glyph(n)}${n}</td><td>${x.split(', ').map(y => `<span>${type(y)}${y}</span>`).join('')}</td></tr>`).join('')}</tbody></table>` : ''}`;
-const bossCard = (b, when) => `<div class="foe ${my('boss')[slug(b.n)] ? 'got' : ''}"><div class="fh"><h4>${esc(b.n)}</h4><span>${b.f ? `${b.f}F` : byKey[b.k[side]].full ? 'Full Moon' : 'Story'}</span></div>
+const bossTag = b => b.lv ? `<p class="power">Level ${b.lv}<span>${b.hp}</span></p>` : '';
+const bossCard = (b, when) => `<div class="foe ${my('boss')[slug(b.n)] ? 'got' : ''}"><div class="fh"><h4>${esc(b.n)}</h4><span>${b.f ? `${b.f}F` : byKey[b.k[side]].full ? 'Full Moon' : 'Story'}</span></div>${bossTag(b)}
   <p class="act">${when ? `<button data-go="${b.k[side]}">${nice(b.k[side])}</button>` : ''}<label><input type="checkbox" data-g="boss" data-key="${slug(b.n)}" ${my('boss')[slug(b.n)] ? 'checked' : ''}>Beaten</label></p>
   ${seen(b) ? bossInfo(b) : reveal(slug(b.n))}</div>`;
 
@@ -314,7 +315,7 @@ function drawRequests() {
   $('tv').tBodies[0].innerHTML = DATA.tv[side].filter(t => open(t[0])).map(([k, t, p, buy]) => `<tr class="${buy ? 'buy' : ''}"><td>${byKey[k] ? `<button data-go="${k}">${nice(k)}</button>` : nice(k)}</td><td>${esc(t)}</td><td>¥${p.toLocaleString('en-US')}</td></tr>`).join('');
 }
 
-const extraBoss = ([n, p, t, w], cls = '') => { const b = { n: `${cls}${n}`, w: [], x: [], p, t }, key = slug(b.n); return `<div class="foe ${my('boss')[key] ? 'got' : ''}"><div class="fh"><h4>${esc(n)}</h4>${w ? `<span>${esc(w)}</span>` : ''}</div><p class="act"><label><input type="checkbox" data-g="boss" data-key="${key}" ${my('boss')[key] ? 'checked' : ''}>Beaten</label></p>${spoil || shown.has(key) ? bossInfo(b) : reveal(key)}</div>`; };
+const extraBoss = ([n, p, t, w, lv, hp], cls = '') => { const b = { n: `${cls}${n}`, w: [], x: [], p, t, lv, hp }, key = slug(b.n); return `<div class="foe ${my('boss')[key] ? 'got' : ''}"><div class="fh"><h4>${esc(n)}</h4>${w ? `<span>${esc(w)}</span>` : ''}</div>${bossTag(b)}<p class="act"><label><input type="checkbox" data-g="boss" data-key="${key}" ${my('boss')[key] ? 'checked' : ''}>Beaten</label></p>${spoil || shown.has(key) ? bossInfo(b) : reveal(key)}</div>`; };
 function drawBosses() {
   const tally = Object.keys(my('boss')).length, total = boss.length + vq.length + last.length;
   $('bscount').textContent = `${tally} of ${total} beaten.`;

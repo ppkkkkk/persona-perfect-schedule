@@ -252,7 +252,8 @@ textarea{width:100%;padding:12px 14px;resize:vertical;font-size:14px}
 .cards article{display:grid;grid-template-columns:138px 1fr;grid-template-rows:auto auto auto 1fr;column-gap:16px;padding:14px 16px 14px 14px;border-radius:4px 24px;background:var(--paper)}
 .frame{grid-row:1/6;position:relative;align-self:stretch;min-height:166px;overflow:hidden;border-radius:4px 16px;background:linear-gradient(160deg,var(--soft),var(--field))}
 .frame img{--z:.46;--at:50%;--y:10px;position:absolute;left:var(--at);top:var(--y);height:auto;width:auto;max-width:none;transform-origin:0 0;transform:scale(var(--z)) translate(calc(var(--x)*-1px),calc(var(--t)*-1px))}
-.frame.n2 img{--z:.275;top:auto;bottom:0;transform-origin:0 100%;transform:scale(var(--z)) translateX(calc(var(--x)*-1px))}.frame.n2 img:nth-child(1){--at:27%}.frame.n2 img:nth-child(2){--at:69%}
+.cards article:has(>.frame.n2){grid-template-columns:200px 1fr}.frame.n2{min-height:216px}.frame.n2~.ranks>*{padding-inline:0;white-space:nowrap}
+.frame.n2 img{top:auto;bottom:0;height:min(94%,212px);transform-origin:0 100%;transform:translateX(calc(var(--c)*-1%))}.frame.n2 img:nth-child(1){--c:45;--at:27%}.frame.n2 img:nth-child(2){--c:36;--at:75%}
 .frame .tarot{position:absolute;left:7px;bottom:7px;width:40px;box-shadow:0 0 0 2px #fff}
 .frame.n0{background:none;overflow:visible}.frame.n0 .tarot{position:static;width:100%}
 .cards .heart{justify-self:start;margin:0 0 9px}
@@ -442,7 +443,7 @@ details p{margin:8px 0}
   #fuse{width:62px;height:62px;right:10px;bottom:10px;font-size:11px}.when{font-size:12px}.date b{font-size:29px}.date{font-size:18px}
   .pin,.pin img{width:18px;height:18px}.pin>i{display:none}.pin .cup .tarot{width:13px}
   .day.moon .t>b{width:26px;height:26px;font-size:15px;margin:0 0 0 -2px;box-shadow:none}.day .t{gap:2px;padding-left:1px}
-  .cards article{grid-template-columns:104px 1fr;column-gap:12px}.frame{grid-row:1/5;min-height:128px;margin-bottom:9px}.frame img{--z:.36}.frame.n2 img{--z:.215}.ranks{grid-column:1/-1}
+  .cards article{grid-template-columns:104px 1fr;column-gap:12px}.frame{grid-row:1/5;min-height:128px;margin-bottom:9px}.frame img{--z:.36}.cards article:has(>.frame.n2){grid-template-columns:148px 1fr}.frame.n2{min-height:164px}.frame.n2 img{height:156px}.ranks{grid-column:1/-1}
   .stats .bar{display:none}.stats div{grid-template-columns:66px 110px 1fr}
 }
 

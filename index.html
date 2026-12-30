@@ -8,6 +8,7 @@
 <style>
 @font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo.woff2) format("woff2")}
 @font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-style:italic;font-display:swap;src:url(fonts/archivo-italic.woff2) format("woff2")}
+@font-face{font-family:"Inaba Wide";font-weight:700;font-display:swap;src:url(fonts/inaba-wide.woff2) format("woff2")}
 *{box-sizing:border-box}
 :root{--pad:clamp(18px,4vw,72px)}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#fff;font:600 17px/1.35 Archivo,"Arial Black",sans-serif;overflow-x:clip}
@@ -19,7 +20,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .jump a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.jump a{transition:none}}
 h1{margin:0;font-size:clamp(20px,2.4vw,30px);line-height:1.1;font-weight:800;color:#fff}
-main{flex:1;display:grid;grid-template-rows:2fr 1.8fr 1.8fr 1.1fr 1fr}
+main{flex:1;display:grid;grid-template-rows:2fr 1.8fr 1.8fr .7fr 1.1fr 1fr}
 .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .game{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;min-height:92px;padding:20px var(--pad);background:var(--b);color:var(--c);text-decoration:none}
 h2{margin:0;font-weight:850;line-height:1;font-size:clamp(23px,2.9vw,50px);letter-spacing:-.03em}
@@ -99,7 +100,22 @@ h2 img{display:block;height:auto}
 .next4 b{display:block;font-size:clamp(30px,5cqw,44px);font-weight:850;font-stretch:125%;letter-spacing:-.04em;line-height:1;color:#ffe100}
 @container(max-width:560px){.next4{display:none}}
 @container(max-width:460px){.p4{--pad:14px;gap:8px}.wheel{width:184px;height:184px}.wheel a{height:29px;font-size:14px}.wheel:not(:has(:hover,:focus-visible)) a:first-child,.wheel a:is(:hover,:focus-visible){font-size:16px}.wheel:not(:has(:hover,:focus-visible)) a:first-child::before,.wheel a:is(:hover,:focus-visible)::before{box-shadow:170px 0;left:14px}.logo4 img{height:120px}}
-.p4g{--b:#ffc400;--c:#2a1a00}
+.p4g{container-type:inline-size;--b:#ffe92c;--c:#2b2b2b;position:relative;isolation:isolate;overflow:hidden;flex-wrap:nowrap;gap:22px;min-height:270px;padding-left:0}
+.p4g::before{content:"";position:absolute;z-index:-2;inset:0;background:var(--sp) 58% 12%/54px 54px no-repeat,var(--sp) 95% 88%/70px 70px no-repeat,var(--sp) 72% 90%/26px 26px no-repeat,radial-gradient(circle at 104% -14%,transparent 0 150px,#fff6 150px 176px,transparent 176px 196px,#ffc21a80 196px 222px,transparent 222px),linear-gradient(118deg,#ffe92c 40%,#fff56a 58%,#ffe92c 76%,#ffd91f);--sp:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C52 38 62 48 100 50 62 52 52 62 50 100 48 62 38 52 0 50 38 48 48 38 50 0Z' fill='%23fff'/%3E%3C/svg%3E")}
+.ring,.logog,.words{--r:min(25.5cqw,190px);--mid:calc(var(--r) + 2.2cqw)}
+.ring{position:absolute;z-index:-1;left:0;top:50%;width:calc(var(--mid)*2);height:calc(var(--r)*2);translate:0 -50%;background:linear-gradient(180deg,#ff9d00 0% 18%,#fff3a0 18% 26%,#2fae3f 26% 42%,#fff3a0 42% 49%,#d8001e 49% 74%,#5c0a2a 74% 87%,#ff7a00 87% 100%) 0 50%/50% 104px no-repeat}
+.ring::before{content:"";position:absolute;left:50%;top:50%;width:calc(var(--r)*2);height:calc(var(--r)*2);translate:-50% -50%;border-radius:50%;background:radial-gradient(circle closest-side,#ffe92c 0 72%,#7ec8f0 72.4% 75.5%,#ffae1c 75.9% 79%,#fff 79.4% 83%,#16a832 83.4% 86.5%,#7b46a6 86.9% 90%,#e0152b 90.4% 95%,#7a0f2b 95.4% 99.4%,transparent 100%)}
+.logog{display:block;margin-left:calc(var(--mid) - var(--r)*.675);transition:rotate .2s}
+.logog img{display:block;width:calc(var(--r)*1.35);height:auto}
+.logog:hover{rotate:-3deg}.logog:focus-visible{outline:4px solid #2b2b2b;outline-offset:4px}
+.words{display:grid;justify-items:start;gap:1px;margin-left:calc(var(--r)*.325)}
+.words a{padding:1px 4px;font:700 clamp(18px,3.1cqw,25px)/1.14 "Inaba Wide",Optima,sans-serif;color:#2b2b2b;text-decoration:none;-webkit-text-stroke:7px #fff;paint-order:stroke fill;white-space:nowrap}
+.words:not(:has(:hover,:focus-visible)) a:first-child,.words a:is(:hover,:focus-visible){font-size:clamp(25px,4.7cqw,39px);line-height:1.05;outline:0}
+.nextg{margin-left:auto;text-align:right;font:700 17px/1.2 "Inaba Wide",Optima,sans-serif;white-space:nowrap}
+.nextg b{display:block;margin-bottom:5px;padding:3px 16px;border-radius:10px;background:#2b2b2b;color:#fff;font-size:27px;font-style:italic;line-height:1.25}
+@container(max-width:640px){.nextg{display:none}}
+@container(max-width:520px){.p4g{gap:8px}}
+.p4r{--b:#ffb300;--c:#2a1a00}
 .p5{--b:#d9001b;--c:#fff}.p5r{--b:#0a0a0a;--c:#fff}
 .p5 h2,.p5r h2{font-stretch:68%;font-style:italic;font-weight:900}
 .meta{--b:#123f45;--c:#f3d9a2}.meta h2{font-stretch:88%;font-weight:700;letter-spacing:-.01em}
@@ -115,6 +131,7 @@ footer{padding:14px var(--pad);font-size:14px;color:#03293f}
     <a href="p3fes/index.html" title="Persona 3 FES"><img src="logos/p3f-icon.png" alt="Persona 3 FES" width="132" height="132"></a>
     <a href="p3p/index.html" title="Persona 3 Portable"><img src="logos/p3p-icon.svg" alt="Persona 3 Portable" width="132" height="132"></a>
     <a href="p4/index.html" title="Persona 4"><img src="logos/p4-icon.png" alt="Persona 4" width="132" height="132"></a>
+    <a href="p4g/index.html" title="Persona 4 Golden"><img src="logos/p4g-icon.png" alt="Persona 4 Golden" width="132" height="132"></a>
   </nav>
 </header>
 <main>
@@ -170,7 +187,21 @@ footer{padding:14px var(--pad);font-size:14px;color:#03293f}
       </nav>
       <div class="next4" id="next4"></div>
     </div>
-    <div class="game p4g"><h2>Persona 4 Golden</h2><span>Planned</span></div>
+    <div class="game p4g">
+      <div class="ring" aria-hidden="true"></div>
+      <h2><a class="logog" href="p4g/index.html"><img src="logos/p4g-plain.png" alt="Persona 4 Golden" width="900" height="649"></a></h2>
+      <nav class="words" aria-label="Persona 4 Golden">
+        <a href="p4g/index.html#calendar">Calendar</a>
+        <a href="p4g/index.html#links">S. Links</a>
+        <a href="p4g/index.html#quests">Quests</a>
+        <a href="p4g/index.html#bosses">Bosses</a>
+        <a href="p4g/index.html#compendium">Personas</a>
+      </nav>
+      <div class="nextg" id="nextg"></div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="game p4r"><h2>Persona 4 Revival</h2><span>Planned</span></div>
   </div>
   <div class="row">
     <div class="game p5"><h2>Persona 5</h2><span>Planned</span></div>
@@ -197,13 +228,17 @@ const turn = left / 29.5, r = 27, wide = Math.abs(r * Math.cos(turn * 2 * Math.P
 document.getElementById('month').textContent = NAMES[day.getMonth()];
 document.getElementById('today').innerHTML = `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="${r}" fill="#0d4766"/>${left ? `<path fill="#ffc64a" d="M30 3A27 27 0 0 ${turn < .5 ? 1 : 0} 30 57A${wide} 27 0 0 ${(turn < .5) === gibbous ? 1 : 0} 30 3"/>` : `<circle cx="30" cy="30" r="${r}" fill="#ffc64a"/>`}</svg><b>${day.getMonth() + 1}/${day.getDate()}</b><span>${WEEK[day.getDay()]}</span><span>${over ? 'Epilogue' : left ? `Full Moon in ${left} ${left === 1 ? 'Day' : 'Days'}` : 'Full Moon'}</span>${done.length ? `<span>${done.length} of 303 Days Done</span>` : ''}`;
 
-let done4 = [];
 const at4 = k => new Date(+k.slice(0, 2) < 4 ? 2012 : 2011, +k.slice(0, 2) - 1, +k.slice(2));
-try { done4 = Object.keys(JSON.parse(localStorage.getItem('p4-schedule')).day).filter(k => /^\d{4}$/.test(k)).sort((a, b) => at4(a) - at4(b)); } catch (e) {}
-const day4 = done4.length ? at4(done4.at(-1)) : at4('0410');
-day4.setDate(day4.getDate() + 1);
-if (day4 > at4('1225')) day4.setTime(at4('0320').getTime());
-document.getElementById('next4').innerHTML = `<b>${day4.getMonth() + 1}/${day4.getDate()}</b>${WEEK[day4.getDay()]}${done4.length ? `<br>${done4.length} of 260 Days Done` : ''}`;
+function inaba(key, box, end, total) {
+  let done = [];
+  try { done = Object.keys(JSON.parse(localStorage.getItem(key)).day).filter(k => /^\d{4}$/.test(k)).sort((a, b) => at4(a) - at4(b)); } catch (e) {}
+  const day = done.length ? at4(done.at(-1)) : at4('0410');
+  day.setDate(day.getDate() + 1);
+  if (day > at4(end)) day.setTime(at4('0320').getTime());
+  document.getElementById(box).innerHTML = `<b>${day.getMonth() + 1}/${day.getDate()}</b>${WEEK[day.getDay()]}${done.length ? `<br>${done.length} of ${total} Days Done` : ''}`;
+}
+inaba('p4-schedule', 'next4', '1225', 260);
+inaba('p4g-schedule', 'nextg', '0215', 313);
 let run = {};
 try { run = JSON.parse(localStorage.getItem('p3p-schedule')) || {}; } catch (e) {}
 for (const [id, side] of [['next-mk', 'm'], ['next-kt', 'f']]) {

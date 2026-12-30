@@ -10,7 +10,8 @@ A website with day-by-day calendars for getting everything done in the Persona g
 | Persona 3 Reload | Planned |
 | [Persona 3 Portable](https://ppkkkkk.github.io/persona-perfect-schedules/p3p/) | Ready |
 | [Persona 4](https://ppkkkkk.github.io/persona-perfect-schedules/p4/) | Ready |
-| Persona 4 Golden | Planned |
+| [Persona 4 Golden](https://ppkkkkk.github.io/persona-perfect-schedules/p4g/) | Ready |
+| Persona 4 Revival | Planned |
 | Persona 5 | Planned |
 | Persona 5 Royal | Planned |
 | Metaphor: ReFantazio | Planned |
@@ -46,6 +47,18 @@ Tick things off as you play. The site remembers your progress in your browser, c
 - Jobs, fish trades, books and shopping offers
 - A checklist of all 186 Personas and the same fusion calculator
 
+## Persona 4 Golden
+
+- What to do each day and evening, from April through the winter to the true ending, with a switch to the original at the top
+- All 23 social links maxed in one playthrough, including Marie and Adachi, with the best answers and a choice of who to date
+- All 69 quests, with days to take and hand in each one
+- Evenings out, scooter rides, movies, packed lunches and all 32 books, each on its own day
+- Exam and classroom answers up to February
+- Every boss in order, including the Hollow Forest, hidden until you ask
+- All 50 achievements, the same on every platform, each on the day you can get it
+- Weaknesses of every Shadow, a checklist of all 204 Personas and the same fusion calculator with Golden's own rules
+- Jobs, meals, bugs and fish, garden, outfits and Tanaka's offers
+
 ## Persona 3 Portable
 
 - Two calendars, one for Makoto and one for Kotone, with a switch at the top of every page
@@ -62,6 +75,8 @@ Tick things off as you play. The site remembers your progress in your browser, c
 The Persona 3 FES schedule is based on guides by [penguin_knight](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52512), [toburr](https://docs.google.com/spreadsheets/d/1OIICOoAA4KmMxfJl5JoEFZg4EwJK3CFlvOyZVp4HCOA), [neoXsaga](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/61235), [TidalsNotes](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/82817), [QueenMeshi](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/52870), [_Ultimate_Sora_](https://gamefaqs.gamespot.com/ps2/937269-shin-megami-tensei-persona-3-fes/faqs/53747) and [Ark Tolei](https://docs.google.com/spreadsheets/d/1hJ-OVoIww5t4XXUdAEBe2djuX74NGs36nQk_7cgyhis), with Persona and weapon data from [Megaten Wiki](https://megatenwiki.com/) and the [Megami Tensei Wiki](https://megamitensei.fandom.com/). The portraits come from The Spriters Resource, the achievement set and badges are by Jenettebaghead, and the fusion calculator uses the rules and data of [megaten-fusion-tool](https://github.com/aqiu384/megaten-fusion-tool) by aqiu384.
 
 The Persona 4 portraits come from The Spriters Resource. The schedule is based on guides by [neoXsaga](https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/60532) and [penguin_knight](https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/55038), checked against [Zoel](https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/53550) and [KADFC](https://gamefaqs.gamespot.com/ps2/945498-shin-megami-tensei-persona-4/faqs/65252), with availability from the [Megami Tensei Wiki](https://megatenwiki.com/wiki/Calendar_in_Persona_4) and answers and quests from the [Megami Tensei Fandom wiki](https://megamitensei.fandom.com/wiki/Calendar/Persona_4).
+
+The Persona 4 Golden schedule is based on the guide by [TenSquare3](https://gamefaqs.gamespot.com/vita/641695-persona-4-golden/faqs/81937/introduction), checked against [Hurricanehaon](https://steamcommunity.com/sharedfiles/filedetails/?id=2130716409), [ARKphoenix](https://psnprofiles.com/guide/8564-persona-4-golden-platinum-walkthrough) and the calendar of the [Megami Tensei Wiki](https://megamitensei.fandom.com/). The portraits come from The Spriters Resource.
 
 The Persona 3 Portable schedule is based on the Steam guides by [HayateButler](https://steamcommunity.com/sharedfiles/filedetails/?id=2920234556), the [Ultimate 100% Walkthrough](https://psnprofiles.com/guide/15974-persona-3-portable-ultimate-100-walkthrough) on PSNProfiles, and guides by [penguin_knight](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60439), [Lukaight](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/81013), [KADFC](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60441) and [GrayFox2510](https://gamefaqs.gamespot.com/pc/370651-persona-3-portable/faqs/60516). The achievement set and badges are by Altomar, the interface sprites were ripped by 80constant, and the portraits come from The Spriters Resource.
 

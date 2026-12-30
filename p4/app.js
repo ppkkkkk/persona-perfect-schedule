@@ -1,25 +1,23 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const { ach, days, quest, boss, who, where, links, marg, ranks, tv, comp } = DATA;
+const { ach, days, quest, boss, who, where, links, marg, ranks, tv, comp, last = {} } = DATA;
 const byKey = Object.fromEntries(days.map(d => [d.k, d]));
 const qBy = Object.fromEntries(quest.map(q => [q.n, q]));
-const MONTHS = [['04', 'April'], ['05', 'May'], ['06', 'June'], ['07', 'July'], ['08', 'August'], ['09', 'September'], ['10', 'October'], ['11', 'November'], ['12', 'December'], ['03', 'March']];
-const SHORT = { '03': 'Mar', '04': 'Apr', '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Aug', '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dec' };
+const { MONTHS, FREE, GROUPS, ARCANA, TERMS } = GAME, KEEP = GAME.id;
+const SHORT = { '01': 'Jan', '02': 'Feb', '03': 'Mar', '04': 'Apr', '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Aug', '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dec' };
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], WK = ['Su', 'M', 'Tu', 'W', 'Th', 'F', 'Sa'];
 const STATS = Object.keys(ranks);
 const VIEWS = ['calendar', 'links', 'quests', 'bosses', 'shadows', 'compendium', 'achievements', 'exams', 'town', 'rules', 'save'];
-const GROUPS = [['miss', 'Missable'], ['story', 'Story'], ['link', 'Social Links'], ['stat', 'Stats'], ['weapon', 'Weapons'], ['quest', 'Quests'], ['town', 'Town'], ['comp', 'Personas'], ['plus', 'New Game+']];
 const achBy = Object.fromEntries(ach.map(x => [x.id, x]));
-const WEATHER = { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', fog: 'Fog' };
-const FREE = { 429: 1, 503: 1, 504: 1, 505: 1, 718: 1, 919: 1, 923: 1, 1010: 1, 1031: 1, 1103: 1, 1123: 1, 1205: 1, 320: 1 };
+const WEATHER = { clear: 'Clear', cloudy: 'Cloudy', rain: 'Rain', fog: 'Fog', snow: 'Snow' };
 
 const dateOf = k => new Date(+k.slice(0, 2) < 4 ? 2012 : 2011, +k.slice(0, 2) - 1, +k.slice(2));
 const nice = k => `${SHORT[k.slice(0, 2)]} ${+k.slice(2)}`;
-const num = n => '#' + String(n).padStart(3, '0');
+const num = n => '#' + String(n).padStart(GAME.digits, '0');
 const yen = n => '¥' + n.toLocaleString('en-US');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 26);
-const noSchool = k => { const d = dateOf(k); return d.getDay() === 0 || FREE[+k] || (d >= dateOf('0727') && d <= dateOf('0831')); };
+const noSchool = k => { const d = dateOf(k); return d.getDay() === 0 || FREE[+k] || (GAME.breaks.some(([a, b]) => d >= dateOf(a) && d <= dateOf(b))); };
 const slotName = (s, k) => s === 'eve' ? 'Evening' : s === 'school' ? (noSchool(k) ? 'Morning' : 'At School') : noSchool(k) ? 'Daytime' : 'After School';
 const mask = (n, c = '') => `<i class="ty ${c}" style="--i:url(ui/${n}.png)"></i>`;
 const type = n => mask(n.toLowerCase());
@@ -35,14 +33,14 @@ const clean = o => {
 };
 const read = (k, f) => { try { return localStorage.getItem(k); } catch (e) { return f; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-try { S = clean(JSON.parse(read('p4-schedule'))); } catch (e) {}
-const save = () => write('p4-schedule', JSON.stringify(S));
+try { S = clean(JSON.parse(read(KEEP + '-schedule'))); } catch (e) {}
+const save = () => write(KEEP + '-schedule', JSON.stringify(S));
 const set = (g, key, on) => { if (on) S[g][key] = 1; else delete S[g][key]; save(); };
 
 const firstOpen = () => days[Math.min(days.length - 1, days.findLastIndex(d => S.day[d.k]) + 1)].k;
-let cur = firstOpen(), month = cur.slice(0, 2), view = 'calendar', filter = 'all', spoil = read('p4-spoilers') === '1';
-let group = 'miss', raFilter = 'all', withRa = read('p4-achievements') ? read('p4-achievements') === '1' : Object.keys(S.ra).length > 0;
-let blind = read('p4-blind') === '1';
+let cur = firstOpen(), month = cur.slice(0, 2), view = 'calendar', filter = 'all', spoil = read(KEEP + '-spoilers') === '1';
+let group = 'miss', raFilter = 'all', withRa = read(KEEP + '-achievements') ? read(KEEP + '-achievements') === '1' : Object.keys(S.ra).length > 0;
+let blind = read(KEEP + '-blind') === '1';
 const near = k => !blind || !k || dateOf(k) <= dateOf(firstOpen());
 const ended = () => !blind || firstOpen() === days.at(-1).k;
 function shade() {
@@ -52,21 +50,21 @@ function shade() {
 const hushed = x => blind && !S.ra[x.id] && !(x.k ? near(x.k) : x.g === 'comp' || ended());
 const raOf = k => withRa ? ach.filter(x => x.k === k) : [];
 const ART = 'https://media.retroachievements.org/Badge/';
-const icon = x => `<img src="${ART}${S.art[x.id] || x.ico}${S.ra[x.id] ? '' : '_lock'}.png" alt="" width="64" height="64" loading="lazy">`;
+const icon = x => GAME.steam ? `<img class="${S.ra[x.id] ? '' : 'dim'}" src="${GAME.steam}${x.ico}.jpg" alt="" width="64" height="64" loading="lazy">` : `<img src="${ART}${S.art[x.id] || x.ico}${S.ra[x.id] ? '' : '_lock'}.png" alt="" width="64" height="64" loading="lazy">`;
 const shown = new Set();
 
 const ABBR = { Hierophant: 'Hiero.', Temperance: 'Temper.', 'Hanged Man': 'Hanged', Judgement: 'Judge.' };
 const linkOf = (d, slot) => d.st.filter(z => z[0] === slot && z[2] === 'link').map(z => z[3]);
-const timed = l => l.m !== 'auto' && l.m !== 'margaret';
+const timed = l => l.m !== 'auto' && l.m !== 'margaret', soft = l => l.r === 'ST' || l.r === 'U';
 const main = d => linkOf(d, 'day').find(timed) || linkOf(d, 'school').find(timed);
-const PLAIN = { study: 'Study', book: 'Read', fish: 'Fish', cook: 'Cook', job: 'Work', food: 'Aiya', model: 'Model Kit', shrine: 'Shrine', phone: 'Outing', free: 'Free' };
-const ICON = { study: 'study', book: 'book', fish: 'fish', cook: 'cook', job: 'job', food: 'food', model: 'model', shrine: 'shrine', phone: 'phone', free: 'clear', dungeon: 'tv', exam: 'exam', fridge: 'fridge', tv: 'tv', class: 'school', 'exam-result': 'exam', talk: 'Expression', ending: 'Star', story: 'book', quest: 'quest', take: 'quest' };
-const busy = (d, slot) => d.st.findLast(z => z[0] === slot && ['study', 'fish', 'cook', 'food', 'model', 'shrine', 'free', 'book', 'job', 'phone'].includes(z[2]) && !/^(Buy|Take the|Sell|Turn down|Finish books)/.test(z[1]));
+const PLAIN = { study: 'Study', book: 'Read', fish: 'Fish', cook: 'Cook', job: 'Work', food: 'Aiya', model: 'Model Kit', shrine: 'Shrine', phone: 'Outing', free: 'Free', movie: 'Movie', ride: 'Scooter', garden: 'Garden' };
+const ICON = { study: 'study', book: 'book', fish: 'fish', cook: 'cook', job: 'job', food: 'food', model: 'model', shrine: 'shrine', phone: 'phone', free: 'clear', dungeon: 'tv', exam: 'exam', fridge: 'fridge', tv: 'tv', class: 'school', 'exam-result': 'exam', talk: 'Expression', ending: 'Star', story: 'book', quest: 'quest', take: 'quest', errand: 'quest', buy: 'book', movie: 'movie', ride: 'ride', garden: 'garden' };
+const busy = (d, slot) => d.st.findLast(z => z[0] === slot && ['study', 'fish', 'cook', 'food', 'model', 'shrine', 'free', 'book', 'job', 'phone', 'movie', 'ride', 'garden'].includes(z[2]) && !(GAME.idle || /^(Buy|Take the|Sell|Turn down|Finish books)/).test(z[1]));
 function cellDay(d) {
   const l = main(d);
   if (d.st.some(z => z[2] === 'dungeon')) return ['dungeon', 'TV World', 'tv', ''];
   if (d.st.some(z => z[2] === 'exam')) return ['plain', 'Exam', 'exam', ''];
-  if (l) return ['link', ABBR[l.a] || l.a, l.a, l.r === 'ST' ? '' : l.r === 10 ? 'Max' : l.r];
+  if (l) return ['link', ABBR[l.a] || l.a, l.a, soft(l) ? '' : l.r === 10 ? 'Max' : l.r];
   if (d.k === '0320') return ['dungeon', 'Finale', 'tv', ''];
   const b = busy(d, 'day');
   if (b) return ['plain', b[2] === 'phone' && /Turn down/.test(b[1]) ? 'Story' : PLAIN[b[2]], ICON[b[2]], ''];
@@ -75,7 +73,7 @@ function cellDay(d) {
 }
 function cellNight(d) {
   const l = linkOf(d, 'eve').find(timed);
-  if (l) return [ABBR[l.a] || l.a, l.a, l.r === 'ST' ? '' : l.r === 10 ? 'Max' : l.r];
+  if (l) return [ABBR[l.a] || l.a, l.a, soft(l) ? '' : l.r === 10 ? 'Max' : l.r];
   const b = busy(d, 'eve');
   return b ? [PLAIN[b[2]], ICON[b[2]], ''] : d.st.some(z => z[2] === 'ending' && z[0] === 'eve') ? ['Choice', 'Star', ''] : ['', '', ''];
 }
@@ -111,13 +109,12 @@ function drawGrid() {
 }
 
 const box = (g, key, on, inner, cls = '') => `<label class="step ${cls}"><input type="checkbox" data-g="${g}" data-key="${key}" ${on ? 'checked' : ''}><span>${inner}</span></label>`;
-const ARCANA = ['Fool', 'Magician', 'Priestess', 'Empress', 'Emperor', 'Hierophant', 'Lovers', 'Chariot', 'Justice', 'Hermit', 'Fortune', 'Strength', 'Hanged Man', 'Death', 'Temperance', 'Devil', 'Tower', 'Star', 'Moon', 'Sun', 'Judgement'];
 const tarot = a => `<i class="tarot" style="--n:${ARCANA.indexOf(a)}"></i>`;
 const chip = a => `${tarot(a)}<span class="arc">${a}</span>`;
-const DATES = [...new Set(days.flatMap(d => d.st.filter(z => z[2] === 'link' && z[3].love).map(z => z[3].a)))];
+const DATES = [...new Set(days.flatMap(d => d.st.filter(z => z[2] === 'link' && (z[3].love || z[3].alt)).map(z => z[3].a)))];
 const dating = a => !!S.love[a];
 const heart = a => `<button class="heart" data-love="${a}" aria-pressed="${dating(a)}">${glyph('Lovers')}${dating(a) ? `Dating ${who[a]}` : `Date ${who[a]}`}</button>`;
-const rankName = r => r === 'ST' ? 'Spend Time' : r === 10 ? 'Max' : `Rank ${r}`;
+const rankName = r => r === 'ST' ? 'Spend Time' : r === 'U' ? 'Last Step' : r === 10 ? 'Max' : `Rank ${r}`;
 function facesOf(text) {
   const t = text.replace(/“[^”]*”/g, '').replace(/Nanako Dojima/g, 'Nanako').replace(/\bthe fox\b/g, 'Fox');
   return Object.keys(CAST).map(k => [k, t.search(new RegExp(`\\b${k[0].toUpperCase()}${k.slice(1)}\\b(?!’s)`))]).filter(x => x[1] >= 0).sort((a, b) => a[1] - b[1]).slice(0, 2).map(x => x[0]);
@@ -125,14 +122,14 @@ function facesOf(text) {
 function figure(name, k) {
   const sign = { 'Investigation Team': ['tvset', 280, 300], 'Seekers of Truth': ['glasses', 320, 190] }[name];
   if (sign) return `<i class="fig set ${sign[0]}" aria-hidden="true"><img src="ui/${sign[0]}.svg" alt="" width="${sign[1]}" height="${sign[2]}"></i>`;
-  const keys = facesOf(name), off = noSchool(k), warm = k >= '0601' && k < '1001';
+  const keys = facesOf(name), off = noSchool(k), warm = k >= '0601' && k < '1001', cold = GAME.cold && k >= '12' || k < '03';
   return keys.length ? `<i class="fig n${keys.length}" aria-hidden="true">${keys.map(key => {
-    const o = CAST[key], x = [off && (warm ? 'cs' : 'cw'), off && 'c', warm ? 's' : 'w', 'x'].find(n => n && o[n]), [w, h, hx] = o[x];
-    return `<img src="cast/${key}-${x}.webp" alt="" width="${w}" height="${h}" style="--x:${hx}">`;
+    const o = CAST[key], x = [cold && (off ? 'ci' : 'i'), cold && 'i', off && (warm ? 'cs' : 'cw'), off && 'c', warm ? 's' : 'w', 'x'].find(n => n && o[n]), [w, h, hx, own] = o[x];
+    return `<img src="${GAME.cast && !own ? GAME.cast : 'cast/'}${key}-${x}.webp" alt="" width="${w}" height="${h}" style="--x:${hx}">`;
   }).join('')}</i>` : '';
 }
 function linkHtml(d, l) {
-  const id = `${d.k}-${slug(l.a)}${l.r}`, own = l.r !== 1 && l.r !== 10 && !l.m;
+  const id = `${d.k}-${slug(l.a)}${l.r}`, own = l.r !== 1 && l.r !== 10 && l.r !== 'U' && !l.m && !(GAME.free4all || []).includes(l.a), ans = l.alt && dating(l.a) ? l.alt : l.ans;
   const fig = figure(who[l.a], d.k), has = fig ? 'has' : '';
   if (l.m === 'auto') return `<div class="selfup ${has}">${fig}${chip(l.a)}<b>${rankName(l.r)}</b><span>${who[l.a]}. Happens by itself.</span></div>`;
   if (l.m === 'margaret') {
@@ -140,10 +137,11 @@ function linkHtml(d, l) {
     return `<div class="lk ${has}">${fig}${box('step', id, S.step[id], `${chip(l.a)}<b>${rankName(l.r)}</b><small>Show Margaret ${m[0]} with ${m[1]}. ${m[2]}</small>`)}<button class="mini" data-fuse="${esc(m[0])}">Fuse ${esc(m[0])}</button></div>`;
   }
   const need = l.need ? l.need.reduce((o, x, i) => i % 2 ? o : [...o, `${l.need[i]} ${ranks[l.need[i]][l.need[i + 1] - 1]} (${l.need[i + 1]})`], []).join(' and ') : '';
-  return `<div class="lk ${has}">${fig}${box('step', id, S.step[id], `${chip(l.a)}<b>${rankName(l.r)}</b><small>${who[l.a]}. ${l.m === 'fox' ? 'Report the finished wish at the shrine' : where[l.a]}.</small>`)}
+  return `<div class="lk ${has}">${fig}${box('step', id, S.step[id], `${chip(l.a)}<b>${rankName(l.r)}</b><small>${who[l.a]}. ${l.m === 'fox' ? 'Report the finished wish at the shrine' : l.at || where[l.a]}.${l.sk ? ` ${l.r === 'U' ? 'You get' : 'New skill:'} ${esc(l.sk)}.` : ''}</small>`)}
     ${need ? `<p class="need">Needs ${need}.</p>` : ''}
-    ${l.ans && l.ans.length ? l.ans.length === 1 ? `<p class="ans">${esc(l.ans[0])}</p>` : `<ol class="ans">${l.ans.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : l.r === 'ST' ? '<p class="ans">No rank today. It brings the next one closer.</p>' : ''}
+    ${ans && ans.length ? ans.length === 1 ? `<p class="ans">${esc(ans[0])}</p>` : `<ol class="ans">${ans.map(a => `<li>${esc(a)}</li>`).join('')}</ol>` : l.r === 'ST' ? '<p class="ans">No rank today. It brings the next one closer.</p>' : ''}
     ${l.love ? `<div class="love"><p>${dating(l.a) ? `<b>To be a couple, answer ${esc(l.love)}${/[.”]$/.test(l.love) ? '' : '.'}</b>` : `To stay friends, do not answer ${esc(l.love)}${/[.”]$/.test(l.love) ? '' : '.'}`}</p>${heart(l.a)}</div>` : ''}
+    ${l.alt ? `<div class="love"><p>${dating(l.a) ? '<b>These answers make you a couple.</b>' : 'These answers keep you friends.'}</p>${heart(l.a)}</div>` : ''}
     ${own ? `<button class="mini" data-arcana="${l.a}">Carry a Persona of the ${l.a} Arcana</button>` : ''}</div>`;
 }
 function stepHtml(d, z) {
@@ -160,7 +158,7 @@ function stepHtml(d, z) {
   return talk ? `<div class="lk has">${figure(t, d.k)}${line}</div>` : line;
 }
 
-const badge = x => `<div class="badge ${S.ra[x.id] ? 'got' : ''}">${icon(x)}<div><h4>${esc(x.n)}</h4><p><b>${esc(x.d)}</b> ${x.p} points.</p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}${box('ra', x.id, S.ra[x.id], 'Unlocked')}</div></div>`;
+const badge = x => `<div class="badge ${S.ra[x.id] ? 'got' : ''}">${icon(x)}<div><h4>${esc(x.n)}</h4><p><b>${esc(x.d)}</b>${x.p ? ` ${x.p} points.` : ''}</p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}${box('ra', x.id, S.ra[x.id], 'Unlocked')}</div></div>`;
 const reveal = key => `<button class="reveal" data-show="${key}">Show Boss Spoilers</button>`;
 const spoilSwitch = () => `<button class="switch" data-spoil role="switch" aria-checked="${spoil}"><i></i>Boss Spoilers</button>`;
 const bossKey = b => 'b' + b.k + slug(b.n);
@@ -168,7 +166,7 @@ const seen = b => spoil || shown.has(bossKey(b));
 const hits = (name, list, cls) => list.length ? `<p class="hits ${cls}"><b>${name}</b>${list.map(x => `<span>${type(x)}${x}</span>`).join('')}</p>` : '';
 const bossInfo = b => `${hits('Weak To', b.w, 'weak')}${hits('Avoid', b.x, 'bad')}${bring(b.p)}<p>${esc(b.t)}</p>`;
 const bossName = b => b.h && !seen(b) ? 'Story Boss' : esc(b.n);
-const bossTag = b => `${esc(b.g)}${b.lv ? `<span>Level ${b.lv}</span><span>${b.hp.toLocaleString('en-US')} HP</span>` : ''}`;
+const bossTag = b => `${esc(b.g)}${b.lv ? `<span>Level ${b.lv}</span>` : ''}${b.hp ? `<span>${b.hp.toLocaleString('en-US')} HP</span>` : ''}`;
 const bossCard = b => `<div class="foe"><h4>${bossName(b)}</h4><p class="tag">${bossTag(b)}</p>${seen(b) ? bossInfo(b) : reveal(bossKey(b))}</div>`;
 
 function pentagon(s) {
@@ -232,7 +230,7 @@ function drawLinks() {
     if (!near(Object.values(links[a]).sort((x, y) => dateOf(x) - dateOf(y))[0])) { late++; return ''; }
     const at = links[a], keys = Object.keys(at).map(Number), got = keys.filter(r => S.day[at[r]]).length ? Math.max(...keys.filter(r => S.day[at[r]])) : 0;
     return `<li class="${got === 10 ? 'max' : ''}">${tarot(a)}<span class="pic">${figure(who[a], cur)}</span><div class="sl"><p class="rk">${got === 10 ? '<b>Max</b>' : `Rank <b>${got}</b>`}</p><span class="ar">${a}</span></div>
-      <div class="nm"><h3>${who[a]}</h3><p>${where[a]}.</p>${DATES.includes(a) ? heart(a) : ''}</div>
+      <div class="nm"><h3>${who[a]}</h3><p>${where[a]}.</p>${DATES.includes(a) ? heart(a) : ''}${last[a] && near(last[a]) ? `<button class="final" data-go="${last[a]}">Last Step ${nice(last[a])}</button>` : ''}</div>
       <div class="pill">${Array.from({ length: 10 }, (_, i) => i + 1).map(r => at[r] && !near(at[r]) ? `<span class="skip"><i></i>${LOCK}</span>` : at[r] ? `<button data-go="${at[r]}" class="${S.day[at[r]] ? 'got' : ''}" aria-label="${a} ${r === 10 ? 'max' : 'rank ' + r}, ${nice(at[r])}"><i></i><span>${nice(at[r])}</span></button>` : '<span class="skip"><i></i></span>').join('')}</div></li>`;
   }).join('');
   $('lklater').innerHTML = laterLine(late, 'Social Links open');
@@ -241,11 +239,11 @@ function drawLinks() {
 
 function drawQuests() {
   const q = $('qq').value.trim().toLowerCase();
-  $('qcount').textContent = `${quest.filter(x => S.quest[x.n]).length} of 50 handed in.`;
+  $('qcount').textContent = `${quest.filter(x => S.quest[x.n]).length} of ${quest.length} handed in.`;
   const known = quest.filter(x => near(x.o || x.k));
   $('qlater').innerHTML = laterLine(quest.length - known.length, 'quests open');
   const list = known.filter(x => (filter === 'all' || filter === 'done' && S.quest[x.n] || filter === 'open' && !S.quest[x.n] || filter === 'fox' && x.w === 'Fox') && `${num(x.n)} ${x.t} ${x.w} ${x.h}`.toLowerCase().includes(q));
-  $('qlist').innerHTML = list.map(x => `<li class="${S.quest[x.n] ? 'got' : ''}"><input type="checkbox" data-g="quest" data-key="${x.n}" aria-label="Handed in ${num(x.n)}" ${S.quest[x.n] ? 'checked' : ''}><span class="no">${String(x.n).padStart(3, '0')}</span><div><h3>${esc(x.t)}</h3><p>${esc(x.h)}</p><p class="meta"><span>${esc(x.w)}</span><span>Reward: ${/^Hermit/.test(x.r) ? `Hermit ${x.r === 'Hermit Max' ? 'toward max' : 'rank ' + x.r.split(' ')[1]}` : esc(x.r)}</span></p><p>${x.k ? `<button data-go="${x.k}">Take on ${nice(x.k)}</button>` : `<button data-go="${x.o}">Opens ${nice(x.o)}</button>`}${x.d ? `<button data-go="${x.d}">Hand In on ${nice(x.d)}</button>` : ''}</p></div></li>`).join('');
+  $('qlist').innerHTML = list.map(x => `<li class="${S.quest[x.n] ? 'got' : ''}"><input type="checkbox" data-g="quest" data-key="${x.n}" aria-label="Handed in ${num(x.n)}" ${S.quest[x.n] ? 'checked' : ''}><span class="no">${String(x.n).padStart(GAME.digits, '0')}</span><div><h3>${esc(x.t)}</h3><p>${esc(x.h)}</p><p class="meta"><span>${esc(x.w)}</span><span>Reward: ${/^Hermit/.test(x.r) ? `Hermit ${x.r === 'Hermit Max' ? 'toward max' : 'rank ' + x.r.split(' ')[1]}` : esc(x.r)}</span></p><p>${x.k ? `<button data-go="${x.k}">Take on ${nice(x.k)}</button>` : `<button data-go="${x.o}">Opens ${nice(x.o)}</button>`}${x.d ? `<button data-go="${x.d}">Hand In on ${nice(x.d)}</button>` : ''}</p></div></li>`).join('');
   $('qnone').hidden = list.length > 0 || !known.length;
 }
 
@@ -260,17 +258,17 @@ function drawBosses() {
 
 const inBook = ps => ps.filter(p => S.per[slug(p[0])]).length;
 function drawBook() {
+  const known = p => { const at = p[2].match(/^Needs the (.+) link/); return !at || near(links[at[1]]?.[10]); };
   const all = comp.flatMap(c => c[1]);
   $('pcount').textContent = `${inBook(all)} of ${all.length} registered.`;
-  $('book').innerHTML = comp.map(([a, ps]) => `<div class="${inBook(ps) === ps.length ? 'all' : ''}"><h3>${tarot(a)}${a}<span>${inBook(ps)}/${ps.length}</span></h3>${ps.map(([n, lv, note]) => `<label><input type="checkbox" data-g="per" data-key="${slug(n)}" ${S.per[slug(n)] ? 'checked' : ''}><span><b>${esc(n)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span><em>${lv}</em><button data-fuse="${esc(n)}" aria-label="Fuse ${esc(n)}">Fuse</button></label>`).join('')}</div>`).join('');
+  $('book').innerHTML = comp.map(([a, list]) => [a, list.filter(known)]).map(([a, ps]) => `<div class="${inBook(ps) === ps.length ? 'all' : ''}"><h3>${tarot(a)}${a}<span>${inBook(ps)}/${ps.length}</span></h3>${ps.map(([n, lv, note]) => `<label><input type="checkbox" data-g="per" data-key="${slug(n)}" ${S.per[slug(n)] ? 'checked' : ''}><span><b>${esc(n)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span><em>${lv}</em><button data-fuse="${esc(n)}" aria-label="Fuse ${esc(n)}">Fuse</button></label>`).join('')}</div>`).join('');
 }
 
 function drawExams() {
-  const T = [['May Midterms', '05', '0519', 'Knowledge rank 3 puts you in the top ten.'], ['July Finals', '07', '0725', 'Knowledge rank 4 for first place.'], ['October Midterms', '10', '1024', 'Knowledge rank 5 for first place.'], ['December Finals', '1', '1208', 'Knowledge rank 5 for first place.']];
   const ex = d => d.st.filter(z => z[2] === 'exam');
   const here = days.filter(d => near(d.k)), of = m => here.filter(d => ex(d).length && (m === '1' ? d.k >= '1128' && d.k <= '1202' : d.k.startsWith(m)));
   $('exlater').innerHTML = blind ? `<p class="later">${LOCK}Later answers open with their days.</p>` : '';
-  $('terms').innerHTML = T.filter(t => of(t[1]).length).map(([n, m, res, goal]) => `<div class="say"><h3>${n}</h3><div><p>${goal} Results on ${nice(res)}.</p><dl>${of(m).map(d => `<dt><button data-go="${d.k}">${nice(d.k)}</button></dt><dd>${ex(d).flatMap(z => z[1].split(' | ')).map(a => `<span>${esc(a)}</span>`).join('')}</dd>`).join('')}</dl></div></div>`).join('');
+  $('terms').innerHTML = TERMS.filter(t => of(t[1]).length).map(([n, m, res, goal]) => `<div class="say"><h3>${n}</h3><div><p>${goal} Results on ${nice(res)}.</p><dl>${of(m).map(d => `<dt><button data-go="${d.k}">${nice(d.k)}</button></dt><dd>${ex(d).flatMap(z => z[1].split(' | ')).map(a => `<span>${esc(a)}</span>`).join('')}</dd>`).join('')}</dl></div></div>`).join('');
   $('quiz').innerHTML = here.flatMap(d => d.st.filter(z => z[2] === 'class').map(z => `<li><button data-go="${d.k}">${nice(d.k)}</button><span>${esc(z[1])}<small>${z[3]}</small></span></li>`)).join('');
 }
 
@@ -280,53 +278,25 @@ const shades = shadowList({ list: SHADOWS, tabs: $('shtabs'), input: $('shq'), h
 function drawAch() {
   const got = ach.filter(x => S.ra[x.id]), at = x => x.k ? days.indexOf(byKey[x.k]) : 999;
   const of = g => ach.filter(x => x.g === g).sort((x, y) => at(x) - at(y));
-  $('racount').textContent = `${got.length} of ${ach.length} unlocked, ${got.reduce((n, x) => n + x.p, 0)} of ${ach.reduce((n, x) => n + x.p, 0).toLocaleString('en-US')} points.`;
+  const sum = l => l.reduce((n, x) => n + (x.p || 0), 0).toLocaleString('en-US');
+  $('racount').textContent = `${got.length} of ${ach.length} unlocked${GAME.steam ? '' : `, ${sum(got)} of ${sum(ach)} points`}.`;
   $('wall').innerHTML = GROUPS.flatMap(([g]) => of(g)).map(x => hushed(x) ? `<span class="hid">${LOCK}</span>` : `<a href="#achievements" data-jump="${x.id}" class="${x.g === 'miss' ? 'miss' : ''}" aria-label="${esc(x.n)}">${icon(x)}</a>`).join('');
   $('groups').innerHTML = GROUPS.map(([g, n]) => `<button data-group="${g}" aria-pressed="${g === group}">${n} <small>${of(g).filter(x => S.ra[x.id]).length}/${of(g).length}</small></button>`).join('');
   const quiet = of(group).filter(hushed).length;
   $('ralater').innerHTML = laterLine(quiet, 'achievements show up');
   const list = of(group).filter(x => !hushed(x) && (raFilter === 'all' || (raFilter === 'done') === !!S.ra[x.id]));
-  $('ralist').innerHTML = list.map(x => `<li id="r${x.id}" class="${S.ra[x.id] ? 'got' : ''}">${icon(x)}<div><h3>${esc(x.n)}</h3><p><b>${esc(x.d)}</b></p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}<p>${x.k ? `<button data-go="${x.k}">${nice(x.k)}</button> ` : ''}${x.p} points${x.ng ? ', new game only' : ''}</p></div><input type="checkbox" data-g="ra" data-key="${x.id}" aria-label="Unlocked ${esc(x.n)}" ${S.ra[x.id] ? 'checked' : ''}></li>`).join('');
+  $('ralist').innerHTML = list.map(x => `<li id="r${x.id}" class="${S.ra[x.id] ? 'got' : ''}">${icon(x)}<div><h3>${esc(x.n)}</h3><p><b>${esc(x.d)}</b></p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}<p>${x.k ? `<button data-go="${x.k}">${nice(x.k)}</button> ` : ''}${x.p ? `${x.p} points` : ''}${x.ng ? ', new game only' : ''}</p></div><input type="checkbox" data-g="ra" data-key="${x.id}" aria-label="Unlocked ${esc(x.n)}" ${S.ra[x.id] ? 'checked' : ''}></li>`).join('');
   $('ranone').hidden = list.length > 0 || quiet > 0;
 }
 
-const JOBS = [
-  ['Envelopes', 'At home, any evening', 'Diligence', [1000, 1500, 2000, 3000, 5000], 'Diligence'],
-  ['Translations', 'At home, any evening. Needs Knowledge rank 2', 'Expression', [0, 2000, 3000, 4000, 5000], 'Expression'],
-  ['Paper Cranes', 'At home, any evening', 'Understanding', null, ''],
-  ['Day Care', 'Bus stop after school, Monday, Friday and Saturday', 'Understanding', [4000, 5000, 6000, 8000, 10000], 'Understanding'],
-  ['Hospital', 'Wednesday, Thursday and Friday evening. Needs Diligence rank 3', 'Courage', [4000, 5000, 5000, 6500, 8000], 'Diligence'],
-  ['Tutor', 'Tuesday, Thursday and Saturday evening. Needs Understanding rank 5', 'Expression', [10000], '']];
-const FISH = [
-  ['May', 'Titanium Club', '2 Inaba Trout'], ['May', 'Chest Key', '1 Genji Ayu'],
-  ['June', 'Duchess', '3 Inaba Trout'], ['June', 'Land Badge', '1 Huge Fish'], ['June', 'Chest Key', '1 Amber Seema'],
-  ['July', 'Bath Lid', '1 Huge Fish'], ['July', 'Blessed Hands', '4 Amber Seema'], ['July', 'Chest Key', '2 Red Goldfish'],
-  ['August', 'Cute Assassin', '6 Red Goldfish'], ['August', 'Red Battlesuit', '2 Huge Fish'], ['August', 'Chest Key', '2 Genji Ayu'],
-  ['September', 'Steel Slippers', '8 Amber Seema'], ['September', 'Haikara Shirt', '1 Guardian'], ['September', 'Chest Key', '2 Red Goldfish'],
-  ['October', 'Titanium Wrench', '4 Huge Fish'], ['October', 'Eagle Eye', '3 Huge Fish'], ['October', 'Chest Key', '1 Inaba Trout'],
-  ['November', 'Red-Leaf Gusoku', '10 Genji Ayu'], ['November', 'Bead Chain', '6 Red Goldfish'],
-  ['December', 'Musashi Shinai', '2 Guardians'], ['December', 'Uzume Robe', '3 Huge Fish'], ['December', 'Chest Key', '2 Genji Ayu']];
-const SHOP = (n, k, p) => [n, `Yomenaido, from <button data-go="${k}">${nice(k)}</button>, ${yen(p)}`];
-const BOOKS = [
-  [...SHOP('The Great Man', '0420', 1200), 'Courage'], [...SHOP('Forever Macho', '0601', 1200), 'Courage'], [...SHOP('Man of History', '0715', 1200), 'Courage'], [...SHOP('Man-God', '0826', 1200), 'Courage'], [...SHOP('Farewell to Man', '1009', 1200), 'Courage'],
-  [...SHOP('Off Today', '0507', 1500), 'Understanding'], [...SHOP('Short on Cash', '0628', 1500), 'Understanding'], [...SHOP('Changing Careers', '0804', 1500), 'Understanding'], [...SHOP('Sensei’s Friend', '0920', 1500), 'Understanding'], [...SHOP('The Final Lesson', '1101', 1500), 'Understanding'],
-  ['The Gentle Way', 'Quest #008', 'Knowledge and Expression'], ['The Punk’s Way', 'Quest #014', 'Knowledge and Expression'], ['The O-Cha Way', 'Kou, on August 10', 'Knowledge and Expression'], ['The Divine Way', 'The festival on August 21', 'Knowledge and Expression'], ['The Ramen Way', 'The owner of Aiya, after a few meals', 'Knowledge and Expression'],
-  ['Witch Detective', 'Kou, on May 29', 'Understanding and Diligence'], ['Guide to Pests', 'Quest #022', 'Knowledge and Courage'], ['Fun with Numbers', 'Kou, on July 17', 'Understanding and Diligence'], ['Riddlemania', 'Quest #027', 'Understanding and Diligence'], ['Who Am I?', 'Quest #034', 'Knowledge and Diligence']];
-function drawTown() {
-  $('jobs').tBodies[0].innerHTML = JOBS.map(([n, w, r, p, by]) => `<tr><td>${n}</td><td>${w}</td><td>${r}</td><td>${p ? `${p.map(v => v ? yen(v) : 'None').join(', ')}${by ? `<small>By ${by}</small>` : ''}` : 'None'}</td></tr>`).join('');
-  const until = MONTHS.findIndex(m => firstOpen().startsWith(m[0]));
-  $('fish').tBodies[0].innerHTML = FISH.filter(([m]) => !blind || MONTHS.findIndex(x => x[1] === m) <= until || ended()).map(([m, t, f], i) => `<tr class="${FISH[i - 1]?.[0] === m ? '' : 'top'}"><td>${FISH[i - 1]?.[0] === m ? '' : m}</td><td>${t}</td><td>${f}</td></tr>`).join('');
-  $('books').tBodies[0].innerHTML = BOOKS.map(([n, w, r]) => `<tr><td>${n}</td><td>${w}</td><td>${r}</td></tr>`).join('');
-  $('tv').tBodies[0].innerHTML = tv.filter(t => near(t[0])).map(([k, t, p, buy]) => `<tr class="${buy ? 'buy' : ''}"><td><button data-go="${k}">${nice(k)}</button></td><td>${esc(t)}</td><td>${yen(p)}</td></tr>`).join('');
-}
-
-const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, links: drawLinks, quests: drawQuests, bosses: drawBosses, shadows: shades.draw, compendium: drawBook, achievements: drawAch, exams: drawExams, town: drawTown, rules: () => {}, save: () => {} };
+const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, links: drawLinks, quests: drawQuests, bosses: drawBosses, shadows: shades.draw, compendium: drawBook, achievements: drawAch, exams: drawExams, town: () => GAME.town({ nice, yen, near, ended, blind, tv, month: MONTHS.findIndex(m => firstOpen().startsWith(m[0])), MONTHS, esc }), rules: () => {}, save: () => {} };
 function redraw() { const y = $('panel').scrollTop; if (view === 'calendar') { drawPanel(); $('panel').scrollTop = y; } else DRAW[view](); }
 function route() {
   const h = location.hash.slice(1), v = view = VIEWS.includes(h) && (withRa || h !== 'achievements') ? h : 'calendar', nav = v === 'shadows' ? 'bosses' : v;
   if (h && h !== v) history.replaceState(null, '', '#' + v);
   $('tip').hidden = true;
   for (const x of VIEWS) $('v-' + x).hidden = x !== v;
+  for (const a of document.querySelectorAll('.ver a')) a.hash = v;
   for (const a of document.querySelectorAll('header nav a')) a.getAttribute('href') === '#' + nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   for (const a of document.querySelectorAll('.duo a')) a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   const tab = document.querySelector('header nav [aria-current]');
@@ -346,7 +316,7 @@ function hideTip() { tipFor = ''; $('tip').hidden = true; }
 function showTip(tile) {
   const x = achBy[tile.dataset.jump];
   tipFor = x.id;
-  $('tip').innerHTML = `<h3>${esc(x.n)}</h3><p><b>${esc(x.d)}</b></p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}<p class="foot">${[x.k && nice(x.k), `${x.p} points`, x.g === 'miss' && 'Missable', x.ng && 'New Game Only', S.ra[x.id] && 'Unlocked'].filter(Boolean).map(t => `<span>${t}</span>`).join('')}</p>`;
+  $('tip').innerHTML = `<h3>${esc(x.n)}</h3><p><b>${esc(x.d)}</b></p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}<p class="foot">${[x.k && nice(x.k), x.p && `${x.p} points`, x.g === 'miss' && 'Missable', x.ng && 'New Game Only', S.ra[x.id] && 'Unlocked'].filter(Boolean).map(t => `<span>${t}</span>`).join('')}</p>`;
   placeTip(tile);
 }
 function placeTip(tile) {
@@ -368,7 +338,7 @@ $('grid').addEventListener('focusout', hideTip);
 addEventListener('scroll', hideTip, { passive: true });
 
 function setBlind(on) {
-  blind = on; write('p4-blind', on ? '1' : '0'); shade();
+  blind = on; write(KEEP + '-blind', on ? '1' : '0'); shade();
   $('blind').setAttribute('aria-checked', on);
   if (on && !near(cur)) { cur = firstOpen(); month = cur.slice(0, 2); }
   DRAW[view]();
@@ -407,7 +377,7 @@ document.addEventListener('click', e => {
     now.tabIndex = -1; now.focus({ preventScroll: true });
   }
   else if ('spoil' in b.dataset) {
-    spoil = !spoil; shown.clear(); write('p4-spoilers', spoil ? '1' : '0');
+    spoil = !spoil; shown.clear(); write(KEEP + '-spoilers', spoil ? '1' : '0');
     const top = b.getBoundingClientRect().top;
     redraw();
     const again = document.querySelector(`#v-${view} [data-spoil]`);
@@ -426,7 +396,7 @@ document.addEventListener('click', e => {
     save(); go(cur);
   }
   else if (b.id === 'raswitch') {
-    showRa(!withRa); write('p4-achievements', withRa ? '1' : '0');
+    showRa(!withRa); write(KEEP + '-achievements', withRa ? '1' : '0');
     if (!withRa && view === 'achievements') location.hash = 'calendar'; else if (view === 'calendar') DRAW.calendar();
     if (withRa) whenRaOn();
   }
@@ -474,7 +444,7 @@ const dayIn = text => {
   return byKey[k] ? k : '';
 };
 function startSync() {
-  const GAME = 3030, form = $('rasync');
+  const form = $('rasync');
   let timer = 0, turn = 0, busy = false;
   const say = (t, bad) => { $('ramsg').textContent = t; $('ramsg').classList.toggle('bad', !!bad); };
   const show = () => {
@@ -501,14 +471,14 @@ function startSync() {
     busy = true;
     if (!quiet) say('Checking RetroAchievements.');
     try {
-      const list = await RA.unlocks(GAME, who);
+      const list = await RA.unlocks(GAME.ra, who);
       if (mine !== turn) return;
       if (who !== RA.account) { RA.connect(who.user, who.key); $('rakey').value = ''; }
       const { fresh, on, hard } = take(list);
       show();
       DRAW[view]();
       say(`${on} unlocked on RetroAchievements, ${hard} in hardcore. ${fresh ? `${fresh} new here.` : 'Nothing new.'}`);
-      const text = await RA.playing(GAME).catch(() => '');
+      const text = await RA.playing(GAME.ra).catch(() => '');
       if (mine !== turn) return;
       const k = dayIn(text);
       $('ranow').hidden = !text;
@@ -541,4 +511,4 @@ addEventListener('hashchange', route);
 pressed();
 showRa(withRa);
 route();
-startSync();
+if (GAME.ra) startSync();

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" class="no-ra">
+<head>
+<meta charset="utf-8">
+<title>Persona 4 Golden Perfect Schedule</title>
+<meta name="description" content="A day-by-day calendar for Persona 4 Golden: all 23 Social Links maxed in one run, all 69 quests, every exam answer, the winter dungeon and the true ending.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../p4/style.css?v=3fe0b4f9">
+<link rel="stylesheet" href="style.css?v=9fb2b1ba">
+</head>
+<body>
+<header>
+  <h1><a class="logo" href="../index.html" title="All Games"><img src="../logos/p4g.png" alt="Persona 4 Golden" width="900" height="681"></a><span>Perfect Schedule</span></h1>
+  <a class="home" href="../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4 6.5 12l8 8M7 12h12" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>All Games</a>
+  <div class="ver" role="navigation" aria-label="Version"><a href="../p4/index.html">Persona 4</a><a href="../p4g/index.html" aria-current="true">Golden</a></div>
+  <nav aria-label="Sections">
+    <a href="#calendar">Calendar</a>
+    <a href="#links">S. Links</a>
+    <a href="#quests">Quests</a>
+    <a href="#bosses">Bosses</a>
+    <a href="#compendium">Personas</a>
+    <a href="#achievements" class="ra-only">Achievements</a>
+    <a href="#exams">Exams</a>
+    <a href="#town">Town</a>
+    <a href="#rules" class="low low-a">Rules</a>
+    <a href="#save" class="low low-b">Progress</a>
+  </nav>
+  <button id="blind" class="switch" role="switch" aria-checked="false"><i></i>Spoiler-Free</button>
+  <button id="raswitch" class="switch" role="switch" aria-checked="false"><i></i>Achievements</button>
+</header>
+
+<main>
+  <section id="v-calendar">
+    <div class="cal">
+      <div class="monthbar">
+        <h2 id="mname"></h2>
+        <button id="mprev" aria-label="Previous month">‹</button>
+        <button id="mnext" aria-label="Next month">›</button>
+        <button id="resume">Go to My Day</button>
+      </div>
+      <div class="strip" id="months"></div>
+      <div class="week" aria-hidden="true"><span>Su</span><span>M</span><span>Tu</span><span>W</span><span>Th</span><span>F</span><span>Sa</span></div>
+      <div class="grid" id="grid"></div>
+      <p class="blindnote">Later days are locked. Finish a day to open the next one.</p>
+      <ul class="key" id="key"></ul>
+    </div>
+    <article class="panel" id="panel" tabindex="-1"></article>
+  </section>
+
+  <section id="v-links" hidden>
+    <div class="head"><h2>Social Links</h2><p id="lknote"></p></div>
+    <ul class="slinks" id="slinks"></ul>
+    <div id="lklater"></div>
+    <h3>Margaret’s Personas</h3>
+    <p class="lead">Fuse each Persona with the skill on it, then show it to her in the Velvet Room.</p>
+    <ul class="marg" id="marg"></ul>
+  </section>
+
+  <section id="v-quests" hidden>
+    <div class="head"><h2>Quests</h2><p id="qcount"></p></div>
+    <div class="tools" data-tools="q">
+      <button data-f="all">All</button><button data-f="open">To Do</button><button data-f="fox">From the Fox</button><button data-f="done">Handed In</button>
+      <input type="search" id="qq" aria-label="Search Quests" placeholder="Search Quests">
+    </div>
+    <ul class="rows" id="qlist"></ul>
+    <div id="qlater"></div>
+    <p class="none" id="qnone" hidden>No quests match.</p>
+  </section>
+
+  <section id="v-bosses" hidden>
+    <div class="head"><h2>Bosses</h2><p id="bcount"></p></div>
+    <div class="tools duo"><a href="#bosses">Bosses</a><a href="#shadows">Shadows</a></div>
+    <div class="bar"><p>Reveal bosses one at a time, or turn on Boss Spoilers for all of them.</p><button class="switch" data-spoil role="switch"><i></i>Boss Spoilers</button></div>
+    <div id="blist" class="tvs"></div>
+    <div id="blater"></div>
+  </section>
+
+  <section id="v-shadows" hidden>
+    <div class="head"><h2>Shadows</h2><p>What each one is weak to, and what it blocks, absorbs or sends back.</p></div>
+    <div class="tools duo"><a href="#bosses">Bosses</a><a href="#shadows">Shadows</a></div>
+    <div class="tools"><span id="shtabs"></span><input type="search" id="shq" aria-label="Search Shadows" placeholder="Search Shadows"></div>
+    <div id="shlist"></div>
+  </section>
+
+  <section id="v-compendium" hidden>
+    <div class="head"><h2>Personas</h2><p id="pcount"></p></div>
+    <p class="lead">Tick a Persona once it is registered. The level is the lowest you need to fuse it. Pick Fuse to see its recipes.</p>
+    <div class="book" id="book"></div>
+  </section>
+
+  <section id="v-achievements" hidden>
+    <div class="head"><h2>Achievements</h2><p id="racount"></p></div>
+    <nav id="wall" aria-label="All achievements"></nav>
+    <ul class="key wallkey">
+      <li><i class="k-gold"></i>Red Border: Missable</li>
+      <li><i class="k-grey"></i>Gray: Still Locked</li>
+      <li><i class="k-colour"></i>Color: Unlocked</li>
+    </ul>
+    <div class="tools groups" id="groups"></div>
+    <div class="tools" data-tools="ra">
+      <button data-f="all">All</button><button data-f="open">Missing</button><button data-f="done">Unlocked</button>
+    </div>
+    <p class="none" id="ranone" hidden>Nothing here yet.</p>
+    <ul class="cards" id="ralist"></ul>
+    <div id="ralater"></div>
+  </section>
+
+  <section id="v-exams" hidden>
+    <div class="head"><h2>Exams and Class Questions</h2><p>First place needs every exam answer right and enough Knowledge.</p></div>
+    <div class="terms" id="terms"></div>
+    <div id="exlater"></div>
+    <h3>In Class</h3>
+    <ul class="quiz" id="quiz"></ul>
+  </section>
+
+  <section id="v-town" hidden>
+    <div class="head"><h2>Town</h2><p>Jobs, food, bugs and fish, books, films and shopping.</p></div>
+    <h3>Jobs</h3>
+    <p class="lead">Take them from the notice board in the north shopping district.</p>
+    <div class="scroll"><table id="jobs"><thead><tr><th>Job</th><th>When and Where</th><th>Needs</th><th>Raises</th></tr></thead><tbody></tbody></table></div>
+    <h3>Aiya</h3>
+    <p class="lead">A meal takes the afternoon or the evening. Eight meals of any kind earn a book.</p>
+    <div class="scroll"><table id="aiya"><thead><tr><th>Dish</th><th>Days</th><th>Raises</th></tr></thead><tbody></tbody></table></div>
+    <h3>Packed Lunches</h3>
+    <p class="lead">Some evenings the fridge has enough for a lunch. A perfect one brings the friend you share it with closer, and twice as much if it is a favorite. The marked ones are on the calendar.</p>
+    <div class="scroll"><table id="lunch"><thead><tr><th>Evening</th><th>Lunch</th><th>Best Step</th><th>Favorite Of</th></tr></thead><tbody></tbody></table></div>
+    <h3>Books</h3>
+    <p class="lead">All 32 in one run earn an achievement. Reading takes one evening a chapter until you finish Hyperspeed Reading.</p>
+    <div class="scroll"><table id="books"><thead><tr><th>Book</th><th>Where It Comes From</th><th>Chapters</th><th>Raises</th></tr></thead><tbody></tbody></table></div>
+    <h3>Bugs and Fish</h3>
+    <p class="lead">Catch bugs at the shrine once a day when it is dry. Each one brings a certain fish. If the ripples look wrong, reel in before the bite and the try does not count. The Lady in White trades fish for stones, and Shiroku Pub trades stones for weapons. One bug a night at the pub, six of a kind earn a Ryugu Stone.</p>
+    <div class="scroll"><table id="fish"><thead><tr><th>Fish</th><th>Bait</th><th>Where</th><th>Stone</th></tr></thead><tbody></tbody></table></div>
+    <h3>Garden</h3>
+    <p class="lead">From May 22. Buy seeds from the housewife at Junes or outside your house. Planting and picking takes no time, but pick within a couple of days.</p>
+    <div class="scroll"><table id="seeds"><thead><tr><th>Seedling</th><th>From</th><th>Price</th><th>Days</th><th>You Get</th></tr></thead><tbody></tbody></table></div>
+    <h3>Movies</h3>
+    <p class="lead">At 30 Frame in Okina City. Take the friend whose favorite is showing for points on top.</p>
+    <div class="scroll"><table id="film"><thead><tr><th>Month</th><th>Film</th><th>Favorite Of</th></tr></thead><tbody></tbody></table></div>
+    <h3>Crane Game</h3>
+    <p class="lead">Next to the cinema for ¥100. Days that end in 0, 2 or 6 give you two tries.</p>
+    <div class="scroll"><table id="dolls"><thead><tr><th>Doll</th><th>In the Machine</th></tr></thead><tbody></tbody></table></div>
+    <h3>Croco Fur</h3>
+    <p class="lead">Outfits for the TV World, in Okina City.</p>
+    <div class="scroll"><table id="wear"><thead><tr><th>Outfit</th><th>From</th><th>Price</th><th>For</th></tr></thead><tbody></tbody></table></div>
+    <h3>Tanaka’s Offers</h3>
+    <p class="lead">Turn on the TV in your room on a Sunday, or on the two days after. Each show has two sets and you can buy one. The marked ones are on the calendar.</p>
+    <div class="scroll"><table id="tv"><thead><tr><th>Show</th><th>Set</th><th>Price</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+
+  <section id="v-rules" hidden>
+    <div class="head"><h2>Rules of the Run</h2></div>
+    <div class="prose">
+      <h3>Saving</h3>
+      <ul>
+        <li>Save before you study, fish or eat the Mega Beef Bowl, and reload if you miss the bonus. The schedule counts on it.</li>
+        <li>You have sixteen slots. Start a new one every week, so a wrong answer costs a few days instead of a run.</li>
+        <li class="spoils">Keep one save from December 2 and one from December 5. The endings split there.</li>
+        <li>Turn on Spoiler-Free to lock the days ahead. Finishing a day opens the next one, and every page only shows what you have reached.</li>
+      </ul>
+      <h3>Social Links</h3>
+      <ul>
+        <li>Carry a Persona of the same Arcana to every link day. It only has to be in your stock. If a rank does not come on its day, you were missing one, so go back to that friend’s last rank.</li>
+        <li>Join the Soccer Club and the Music Club. Ayane still meets you in the rain, which is what makes the route fit.</li>
+        <li>Friends come up to you at lunch. Turn them down, because a yes uses up the afternoon. The calendar tells you when to say yes.</li>
+        <li>Evenings with friends in the shopping district bring the next rank closer. The route counts on them.</li>
+        <li class="spoils">Marie has to reach her last rank by December 23, and Adachi rank 6 before November. Miss one and part of the story stays closed.</li>
+        <li>Dating is up to you, and either way fills the link. Choose who to date on the Social Links page, and the deciding days show what to answer.</li>
+      </ul>
+      <h3>The TV World</h3>
+      <ul>
+        <li>The route clears every dungeon in one trip. Take TaP Soda, tomatoes from the garden and a few Goho-M.</li>
+        <li>Save everyone before the fog. The last day is marked on the calendar, and missing it ends the game.</li>
+        <li>A trip leaves no evening, so finish what the town needs first.</li>
+        <li>In Shuffle Time, take the Sweep Bonus first. Give Marie one of every Skill Card.</li>
+        <li>Quest items only drop once you have taken the quest.</li>
+        <li>You can change the difficulty at any time except on PlayStation Vita. Raising only the money makes the shops easier to use.</li>
+      </ul>
+    </div>
+  </section>
+
+
+  <section id="v-save" hidden>
+    <div class="head"><h2>Progress</h2><p>Ticks are kept in this browser.</p></div>
+    <div class="prose">
+      <p>Copy the code to move your ticks to another browser.</p>
+      <div class="tools"><button id="copy">Copy Progress</button><button id="load">Load Progress</button></div>
+      <textarea id="code" rows="5" aria-label="Progress code" placeholder="Paste a progress code, then choose Load Progress"></textarea>
+      <p id="codemsg" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<div id="tip" role="status" hidden></div>
+<button id="fuse" aria-expanded="false" aria-controls="fusion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.5h12M6.8 8l4.4 8.5M17.2 8l-4.4 8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="5" cy="6.5" r="3.6"/><circle cx="19" cy="6.5" r="3.6"/><circle cx="12" cy="18.2" r="3.6"/></svg>Fusion</button>
+<aside id="fusion" aria-label="Fusion Calculator" hidden>
+  <div class="fbar"><h2>Fusion Calculator</h2><button id="fclose">Close</button></div>
+  <div class="ftabs" role="tablist"><button role="tab" data-ftab="recipes">Recipes</button><button role="tab" data-ftab="combine">Combine</button></div>
+  <div class="fopts">
+    <label><input type="checkbox" id="fmine"><span>Only Registered</span></label>
+    <label title="Leaves out Personas that still need a request or a maxed link"><input type="checkbox" id="flock" checked><span>Skip Locked</span></label>
+    <label>Up to Level<input type="number" id="flv" min="1" max="99" inputmode="numeric"></label>
+  </div>
+  <div id="fbox" tabindex="-1"></div>
+  <p class="fby">Fusion rules and data from <a href="https://github.com/aqiu384/megaten-fusion-tool" target="_blank" rel="noopener">megaten-fusion-tool</a> by aqiu384.</p>
+</aside>
+
+<footer>
+  <p>Built on the work of <a href="https://gamefaqs.gamespot.com/vita/641695-persona-4-golden/faqs/81937/introduction">TenSquare3</a> (route, answers and quests), <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=2130716409">Hurricanehaon</a> (100% walkthrough), <a href="https://psnprofiles.com/guide/8564-persona-4-golden-platinum-walkthrough">ARKphoenix</a> (achievements) and the <a href="https://megamitensei.fandom.com/wiki/Calendar/Persona_4_Golden">Megami Tensei Wiki</a> (weather, availability and class answers).</p>
+  <p>This is a fan project. Persona 4 Golden, its logo and its characters belong to Atlus.</p>
+</footer>
+<script src="../shared/glyphs.js?v=4b2d336e"></script>
+<script src="../shared/party.js?v=c55e1166"></script>
+<script src="../shared/shadows.js?v=23e6ae29"></script>
+<script src="shadow-data.js?v=64e984d1"></script>
+<script src="cast.js?v=60a02e02"></script>
+<script src="../shared/lock.js?v=f15d2a29"></script>
+<script src="game.js?v=1bc00446"></script>
+<script src="data.js?v=3f726deb"></script>
+<script src="fusion-data.js?v=38070ebc"></script>
+<script src="../shared/fusion.js?v=65db0182"></script>
+<script src="../p4/app.js?v=34e3176d"></script>
+<script src="../shared/fusion-panel.js?v=c97b4ed5"></script>
+</body>
+</html>

@@ -454,3 +454,11 @@ header nav .low[aria-current]{margin:0;background:var(--ink);font-size:13.5px}he
 @media(max-width:560px){#wall .hid{width:36px;height:36px}}
 #blind{min-height:38px;padding:0 15px 0 12px;font-size:14px}
 @media(max-width:560px){h1{grid-row:1/4}#blind{grid-column:2;justify-self:end}}
+
+/* the two versions */
+@view-transition{navigation:auto}
+.ver{display:flex;flex:none;gap:4px;padding:4px;border-radius:23px;background:var(--coal)}
+.ver a{display:grid;place-items:center;min-height:34px;padding:0 14px;border-radius:18px;color:#fff;font:700 14px/1 var(--wide);font-stretch:108%;text-decoration:none;white-space:nowrap}
+.ver a:hover{background:#000}
+.ver a[aria-current]{background:var(--orange);color:var(--ink)}
+@media(max-width:860px){.ver{grid-row:4;grid-column:1/-1;justify-self:stretch}.ver a{flex:1}h1{grid-row:1/4}#blind{grid-column:2;justify-self:end}}

@@ -144,10 +144,11 @@ function linkHtml(d, slot, l) {
   const id = `${d.k}-${slot}-${slug(l.a)}${l.r}`, name = who(l.a), ans = l.love && couple(l.a) ? l.love : l.ans;
   return `<div class="scene-link"><p class="tag">${name}</p>
     ${box('step', id, `${chip(l.a)}<b>${rankName(l.r)}</b>${l.i ? `<small>${esc(l.i)}.</small>` : ''}`, 'lk')}
-    ${ans.length ? `<div class="choice"><ol>${said(ans)}</ol><img src="ui/h-${LEAD[side].toLowerCase()}.webp" alt="" width="136" height="136"></div>` : l.r === 'ST' ? '<p class="hint">No rank today. It brings the next one closer.</p>' : l.r === 'DT' ? '<p class="hint">Accept the call. It brings the next rank closer.</p>' : ''}
+    ${ans.length ? `<div class="choice"><ol>${said(ans)}</ol>${me(d)}</div>` : l.r === 'ST' ? '<p class="hint">No rank today. It brings the next one closer.</p>' : l.r === 'DT' ? '<p class="hint">Accept the call. It brings the next rank closer.</p>' : ''}
     ${l.love ? `<div class="fork">${loveSwitch(l.a)}<small>${couple(l.a) ? 'These answers lead to a couple.' : 'These answers keep you friends.'}${l.a === 'Star' ? ' It takes the answers of June 26, July 10 and October 26.' : ''}</small></div>` : ''}
     ${l.p ? `<button class="mini" data-arcana="${l.a}">Carry a Persona of the ${l.a} Arcana</button>` : ''}</div>`;
 }
+const me = d => `<i class="me" aria-hidden="true"><img src="ui/${side}-${outfit(d, side)}.webp" alt="" width="${side === 'm' ? 606 : 540}" height="900"></i>`;
 const said = l => l.reduce((o, a) => { const e = o.at(-1); if (e && e[0] === a) e[1]++; else o.push([a, 1]); return o; }, []).map(([a, n]) => `<li>${/^Any/.test(a) ? esc(a) : `“${esc(a)}”`}${n > 1 ? ` ×${n}` : ''}</li>`).join('');
 const deal = q => `${esc(q.h)}${/[.!?”]$/.test(q.h) ? '' : '.'}`;
 function stepHtml(d, z) {
@@ -159,8 +160,8 @@ function stepHtml(d, z) {
   if (kind === 'note') return `<p class="note">${esc(t)}</p>`;
   if (kind === 'free') return `<p class="note free">${esc(t)}</p>`;
   const id = `${d.k}-${slot}-${slug(t)}`;
-  if (kind === 'class' && /“/.test(t)) { const [, a, b] = /“(.+)”\s*(.*)/.exec(t); return box('step', id, `Answer the question in class${b ? `<small>${b}</small>` : ''}`) + `<div class="choice"><ol><li>“${esc(a)}”</li></ol><img src="ui/h-${LEAD[side].toLowerCase()}.webp" alt="" width="136" height="136"></div>`; }
-  if (kind === 'exam' && /“/.test(t)) return box('step', id, 'Exam answer') + `<div class="choice"><ol><li>“${esc(/“(.+)”/.exec(t)[1])}”</li></ol><img src="ui/h-${LEAD[side].toLowerCase()}.webp" alt="" width="136" height="136"></div>`;
+  if (kind === 'class' && /“/.test(t)) { const [, a, b] = /“(.+)”\s*(.*)/.exec(t); return box('step', id, `Answer the question in class${b ? `<small>${b}</small>` : ''}`) + `<div class="choice"><ol><li>“${esc(a)}”</li></ol>${me(d)}</div>`; }
+  if (kind === 'exam' && /“/.test(t)) return box('step', id, 'Exam answer') + `<div class="choice"><ol><li>“${esc(/“(.+)”/.exec(t)[1])}”</li></ol>${me(d)}</div>`;
   return box('step', id, esc(t), kind) + (fork ? `<div class="fork">${loveSwitch(fork)}<small>${couple(fork) ? 'These answers lead to a couple.' : 'These answers keep you friends.'}</small></div>` : '');
 }
 

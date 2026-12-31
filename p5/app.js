@@ -183,7 +183,7 @@ function linkHtml(d, z, i) {
   const line = [z.r ? '' : 'No rank today, but it brings the next one closer', z.gift ? `Give the ${z.gift}` : '', gains(z.g)].filter(Boolean).join('. ');
   return `<div class="co"><label class="tick"><input type="checkbox" data-g="step" data-key="${id}" ${S.step[id] ? 'checked' : ''} aria-label="${esc(c.n)}${z.r ? ', rank ' + z.r : ''} done"></label>${top}
     <div class="note">${at || line ? `<p>${at ? esc(at) + '.' : ''}${line ? ` ${gainText(line)}.` : ''}</p>` : ''}${z.t ? `<p>${esc(z.t)}</p>` : ''}</div>${choices(z)}
-    <div class="more">${show ? `<button class="mini" data-fuse="${esc(show[1])}">Fuse ${esc(show[1])}</button>` : ''}${z.r > 1 && z.r < 10 && !show && !['Moon', 'Strength'].includes(z.a) ? `<button class="mini" data-arcana="${z.a}">Bring ${/^E/.test(z.a) ? 'an' : 'a'} ${z.a} Persona</button>` : ''}</div></div>`;
+    <div class="more">${show ? `<button class="mini" data-fuse="${esc(show[1])}">Fuse ${esc(show[1])}</button>` : ''}${z.r > 1 && z.r < 10 && !show && !['Moon', 'Sun', 'Strength'].includes(z.a) ? `<button class="mini" data-arcana="${z.a}">Bring ${/^E/.test(z.a) ? 'an' : 'a'} ${z.a} Persona</button>` : ''}</div></div>`;
 }
 function stepHtml(d, z, i) {
   if (z.k === 'conf' || z.k === 'auto') return linkHtml(d, z, i);
@@ -246,13 +246,13 @@ function drawPanel(focus) {
   $('pdone').hidden = !near(cur);
   if (!near(cur)) $('panel').innerHTML = `<div class="slab wait"><img src="ui/think.webp" alt="" width="182" height="290"><img src="ui/time.webp" alt="Take your time" width="295" height="62">${closedDay(nice(firstOpen()))}</div>`;
   else {
-    const foes = boss.filter(b => b.k === cur), fight = d.st.filter(z => z.k === 'boss'), open = spoil || shown.has('d' + cur), runs = runOf(cur), ra = raOf(cur), misses = ra.filter(x => x.g === 'miss'), rest = ra.filter(x => x.g !== 'miss');
+    const foes = boss.filter(b => b.k === cur), open = spoil || shown.has('d' + cur), runs = runOf(cur), ra = raOf(cur), misses = ra.filter(x => x.g === 'miss'), rest = ra.filter(x => x.g !== 'miss');
     const part = s => {
-      const all = d.st.filter(z => z.s === s && z.k !== 'boss'), early = s === 'd' ? all.filter(z => z.k === 'class' || z.k === 'exam' && /^Answer/.test(z.t)) : [], late = all.filter(z => !early.includes(z));
+      const all = d.st.filter(z => z.s === s), early = s === 'd' ? all.filter(z => z.k === 'class' || z.k === 'exam' && /^Answer/.test(z.t)) : [], late = all.filter(z => !early.includes(z));
       return [[early, 'At School'], [late, slotName(s, cur)]].filter(x => x[0].length).map(([l, n]) => `<section class="slab at-${s}"><h2>${n}</h2><div>${l.map((z, j) => stepHtml(d, z, j)).join('')}</div></section>`).join('');
     };
     const subs = mini.flatMap(p => p.l).filter(m => m.k === cur);
-    const bosses = fight.length || foes.length || subs.length ? `<section class="slab foes"><h2>${foes.length + (subs.length || fight.length) > 1 ? 'Bosses' : 'Boss'}</h2><div>${open ? `${foes.length || subs.length ? '' : fight.map(z => `<p>${esc(z.t)}</p>`).join('')}${subs.map(m => `<div class="foe"><h3>${esc(m.n)}</h3>${miniInfo(m)}</div>`).join('')}${foes.map(b => `<div class="foe"><h3>${esc(b.n)}</h3>${bossTag(b)}${bossInfo(b)}</div>`).join('')}` : `<button class="reveal" data-show="d${cur}">Show Boss Spoilers</button>`}${spoilSwitch()}</div></section>` : '';
+    const bosses = foes.length || subs.length ? `<section class="slab foes"><h2>${foes.length + subs.length > 1 ? 'Bosses' : 'Boss'}</h2><div>${open ? `${subs.map(m => `<div class="foe"><h3>${esc(m.n)}</h3>${miniInfo(m)}</div>`).join('')}${foes.map(b => `<div class="foe"><h3>${esc(b.n)}</h3>${bossTag(b)}${bossInfo(b)}</div>`).join('')}` : `<button class="reveal" data-show="d${cur}">Show Boss Spoilers</button>`}${spoilSwitch()}</div></section>` : '';
     $('panel').innerHTML = `
       ${misses.length ? `<div class="heed"><h2>Do Not Miss</h2>${misses.map(badge).join('')}</div>` : ''}
       ${part('d')}${bosses}
@@ -288,7 +288,7 @@ function drawConf() {
   $('clist').innerHTML = ARCANA.map(a => {
     const c = conf[a], at = c.r, keys = Object.keys(at).map(Number), start = keys.map(r => at[r]).sort((x, y) => dateOf(x) - dateOf(y))[0];
     if (!near(start)) { late++; return ''; }
-    const got = Math.max(0, ...keys.filter(r => S.day[at[r]])), when = c.d ? `${/^(Any|After|Tue to|Mon to)/.test(c.d) ? c.d : c.d.replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (?=(Mon|Tue|Wed|Thu|Fri|Sat|Sun))/g, '$1, ')}${c.sl === 'eve' ? ', evenings' : ''}` : '';
+    const got = Math.max(0, ...keys.filter(r => S.day[at[r]])), when = c.d ? `${/^(Any|After|Most)/.test(c.d) ? c.d : 'Usually ' + c.d.replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (?=(Mon|Tue|Wed|Thu|Fri|Sat|Sun))/g, '$1, ')}${c.sl === 'eve' ? ', evenings' : ''}` : '';
     return `<li id="c-${slug(a)}" class="${got === 10 ? 'max' : ''}"><span class="art"><img src="ui/c-${WHO[a]}.webp" alt="" loading="lazy"></span>
       <div class="in"><h2><img src="ui/n-${WHO[a]}.webp" alt="${esc(c.n)}" loading="lazy"></h2><p class="ar">${a}${stars(got)}</p>
       <p>${esc(c.at)}.${when ? ` ${esc(when)}.` : ''}</p>${c.need.length ? `<p class="need">${c.need.map(esc).join('. ')}.</p>` : ''}<p class="perk">${c.perk.map(esc).join('. ')}.</p></div>

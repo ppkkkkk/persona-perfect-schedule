@@ -226,7 +226,7 @@ html:has(.velvet){background:#1c0a86}
 .tarot{background-image:url(ui/arcana.webp);background-size:2300% 100%;background-position-x:calc(var(--n)*100%/22)}
 
 @container(max-width:720px){.strip{grid-template-columns:repeat(6,1fr)}.day{height:98px;padding:5px 6px;border-radius:18px}.day .t>b{font-size:21px}.day .sky{width:18px;height:18px;font-size:11px}.l,.e{font-size:15px;min-height:23px;padding:0 5px}}
-@media(max-width:1100px){.panel{padding-inline:4px}}
+@media(max-width:1340px){#v-calendar{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none;padding-inline:4px}}
 @media(max-width:860px){
   body::before{inset:0 0 auto;width:auto;height:26px;box-shadow:0 4px 0 #fff;background:linear-gradient(#c4001a 0 4px,#fff 0 6px,#7fb01c 0 10px,#c6de36 0 12px,#ffc21a 0 17px,#f2661c 0 20px,#fff 0 21px,#16a832 0 23px,#38cdf0 0)}
   header{gap:8px 10px;padding:38px 12px 0;align-items:center}
@@ -259,3 +259,7 @@ html:has(.velvet){background:#1c0a86}
 .slots b{color:#ffd21a;font:700 14px var(--text)}.slots button:hover{background:#e0152b}.slots button:hover b{color:#fff}
 .slots .got{background:#ffd21a;color:var(--ink)}.slots .got b{color:#a3001a}
 @media(max-width:560px){.slinks{grid-template-columns:1fr;padding:14px 10px 18px}}
+@container(max-width:860px){.l,.e{font-size:15px;padding-inline:6px}}
+@container(max-width:690px){.l,.e{font-size:13.5px;letter-spacing:-.03em;padding-inline:4px}.l>b,.e>b{font-size:14px}.day{padding-inline:4px}}
+@container(max-width:560px){.fogged{font-size:12px;letter-spacing:-.03em;white-space:nowrap}.day{height:auto;min-height:106px}.l:has(b),.e:has(b){flex-direction:column;gap:0;padding:3px 1px;line-height:1}.l:has(b)>b,.e:has(b)>b{margin:0;font-size:13px}.l:not(:has(b)) .gl,.e:not(:has(b)) .gl{display:none}.l>span,.e>span{max-width:100%}}
+@container(max-width:400px){.l,.e{font-size:11.5px;padding-inline:0}.day{padding-inline:2px}}

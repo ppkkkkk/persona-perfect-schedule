@@ -231,7 +231,7 @@ function drawPanel(focus) {
     <div class="clock">${d.full ? `<img src="ui/moon-${side}.webp" alt="" width="900" height="900">` : moon(d)}
       <p class="date"><b>${+cur.slice(0, 2)}/${+cur.slice(2)}</b> ${WK[wd]}</p>
       <p class="when">${d.hol || slotName(slot, d)}</p>
-      <p class="next">${d.full ? (cur === '0131' ? 'The Final Night' : 'Full Moon tonight') : d.fm > 0 ? `Full Moon in ${d.fm} ${d.fm === 1 ? 'day' : 'days'}` : 'The story is over'}</p></div>
+      <p class="next">${d.full ? (cur === '0131' ? 'The Final Night' : 'Full Moon Tonight') : d.fm > 0 ? `Full Moon in ${d.fm} ${d.fm === 1 ? 'Day' : 'Days'}` : 'The Story Is Over'}</p></div>
     <div class="pnav"><button id="pprev" ${i ? '' : 'disabled'}>Previous</button><button id="pdone" aria-pressed="${!!my('day')[cur]}">${my('day')[cur] ? 'Day Done' : blind && cur === firstOpen() ? 'Open Next Day' : 'Finish This Day'}</button><button id="pnext" ${i < days.length - 1 && open(days[i + 1].k) ? '' : 'disabled'}>Next</button></div>
     ${late.length ? `<div class="alarm"><h3>Last Day For</h3><ul>${late.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
     ${scenes(d)}
@@ -261,7 +261,7 @@ function dress(d) {
 function drawBanner() {
   const at = open(cur) ? cur : firstOpen(), d = byKey[at];
   dress(d);
-  $('banner').innerHTML = `<p class="huge">${VIEWS[view]}</p><div class="stats"><p class="by">${view === 'calendar' && at === cur ? 'By tonight' : `By ${nice(at)}`}</p>${STATS.map(([n, jp, cap, names], j) => {
+  $('banner').innerHTML = `<p class="huge">${VIEWS[view]}</p><div class="stats"><p class="by">${view === 'calendar' && at === cur ? 'By Tonight' : `By ${nice(at)}`}</p>${STATS.map(([n, jp, cap, names], j) => {
     const v = d.s[j], r = cap.filter(c => v >= c).length, set = Array.isArray(names) ? names : names[side];
     return `<div><i lang="ja">${jp}</i><b>${n}</b><span class="bar">${cap.map((c, x) => `<s style="--w:${Math.max(0, Math.min(1, (v - (cap[x - 1] || 0)) / (c - (cap[x - 1] || 0)))) * 100}%"></s>`).join('')}</span><em>${set[r]}</em></div>`;
   }).join('')}</div>`;
@@ -321,7 +321,7 @@ function drawBosses() {
   $('bscount').textContent = `${tally} of ${total} beaten.`;
   document.querySelector('.spoilbar [data-spoil]').setAttribute('aria-checked', spoil);
   $('bosslist').innerHTML = MONTHS.map(([m, n]) => { const l = allBosses.filter(b => b.k[side].startsWith(m) && open(b.k[side])); return l.length ? `<h2>${n}</h2><div class="foegrid">${l.map(b => bossCard(b, true)).join('')}</div>` : ''; }).join('')
-    + (!open('0101') ? laterLine(allBosses.filter(b => !open(b.k[side])).length + vq.length + last.length, 'bosses appear') : laterLine(allBosses.filter(b => !open(b.k[side])).length, 'bosses appear') + `<h2>Vision Quest</h2><p class="lead">Thirteen doors in the Velvet Room bring the Full Moon bosses back, stronger. This calendar takes them in January.</p><div class="foegrid">${vq.map(x => extraBoss(x, 'quest ')).join('')}</div>
+    + (!open('0101') ? laterLine(allBosses.filter(b => !open(b.k[side])).length + vq.length + last.length, 'bosses appear') : laterLine(allBosses.filter(b => !open(b.k[side])).length, 'bosses appear') + `<h2>Vision Quest</h2><p class="lead">Thirteen doors in the Velvet Room bring the Full Moon bosses back, stronger. Take them on in January, when the evenings are free.</p><div class="foegrid">${vq.map(x => extraBoss(x, 'quest ')).join('')}</div>
     <h2>The Hardest Fights</h2><div class="foegrid">${last.map(x => extraBoss(x)).join('')}</div>`);
 }
 
@@ -333,7 +333,7 @@ function drawBook() {
 }
 
 function drawExams() {
-  const T = [['May Midterms', '05', 55, 'This route has about 40 by then, so first place in May waits for a second run, where your stats carry over.'], ['July Finals', '07', 100, ''], ['October Midterms', '10', 155, ''], ['December Finals', '12', 230, 'That is the maximum.']];
+  const T = [['May Midterms', '05', 55, 'You have about 40 by then, so first place in May has to wait for a second run, where your stats carry over.'], ['July Finals', '07', 100, ''], ['October Midterms', '10', 155, ''], ['December Finals', '12', 230, 'That is the maximum.']];
   const ex = d => d.st.filter(z => z[2] === 'exam');
   const now = days.filter(d => open(d.k));
   $('terms').innerHTML = T.filter(([, m]) => now.some(d => d.k.startsWith(m) && ex(d).length)).map(([n, m, need, more]) => `<div class="say"><h2>${n}</h2><p>You need ${need} Academics. ${more}</p><dl>${now.filter(d => d.k.startsWith(m) && ex(d).length).map(d => `<dt><button data-go="${d.k}">${nice(d.k)}</button></dt><dd>${ex(d).map(z => { const a = /“.+”/.exec(z[1]); return a ? esc(a[0]) : 'Nothing to answer'; }).join('')}</dd>`).join('')}</dl></div>`).join('') + (blind ? '<p class="later">' + LOCK + 'Later answers open with their days.</p>' : '');

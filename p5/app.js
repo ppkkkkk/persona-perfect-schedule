@@ -360,7 +360,7 @@ function drawAnswers() {
 const PLACES = [...new Set(SHADOWS.map(x => x.g))], FIRST = { 'Kamoshida’s Palace': '0418', 'Madarame’s Palace': '0518', 'Kaneshiro’s Palace': '0621', 'Futaba’s Palace': '0726', 'Okumura’s Palace': '0919', 'Sae’s Palace': '1029', 'Shido’s Palace': '1124', 'Depths of Mementos': '1224', Qimranut: '0507', Aiyatsbus: '0711', Chemdah: '0711', Kaitul: '0711', Akzeriyyuth: '0906', Adyeshach: '1113', Sheriruth: '1203' };
 const shades = shadowList({ list: SHADOWS, tabs: $('shtabs'), input: $('shq'), hits, may: g => near(FIRST[g]) });
 
-const SHOPS = [['Untouchable', 'iwai', /Untouchable/, 'Iwai’s airsoft shop on Central Street. Buys your treasure and sells every weapon.'], ['Takemi’s Clinic', 'takemi', /Takemi’s clinic|from Takemi/, 'In the backstreets of Yongen-Jaya. SP Adhesive 3 opens at rank 5 and costs half from rank 7.'], ['Second-Hand Shop', 'recycle', /[Ss]econd-hand shop/, 'In Yongen-Jaya. Tool materials, a console and the odd game.'], ['Flower Shops', 'flower', /flower shop/, 'One in Shibuya’s Underground Mall, one in Shinjuku. Feed your room plant for Kindness.'], ['Bookstores', 'book', /bookstore/, 'Shibuya, Shinjuku and Jinbocho all stock different books.'], ['Akihabara Shops', 'retro', /Akihabara (machine|retro)/, 'Open from September. Machine parts for tools and the last video games.'], ['Shady Commodities', 'shady', /Shady Commodities/, 'Online, once you repair the old laptop.']];
+const SHOPS = [['Untouchable', 'iwai', /Untouchable/, 'Iwai’s airsoft shop on Central Street. Buys your treasure and sells every weapon.'], ['Takemi’s Clinic', 'takemi', /Takemi’s clinic|from Takemi/, 'In the backstreets of Yongen-Jaya. SP Adhesive 3 opens at rank 5 and costs half from rank 7.'], ['Second-Hand Shop', 'recycle', /[Ss]econd-hand shop/, 'In Yongen-Jaya. Tool materials, a console and the odd game.'], ['Flower Shops', 'flower', /^(?!Take).*flower shop/, 'One in Shibuya’s Underground Mall, one in Shinjuku. Feed your room plant for Kindness.'], ['Bookstores', 'book', /bookstore/, 'Shibuya, Shinjuku and Jinbocho all stock different books.'], ['Akihabara Shops', 'retro', /Akihabara (machine|retro)/, 'Open from September. Machine parts for tools and the last video games.'], ['Shady Commodities', 'shady', /Shady Commodities/, 'Online, once you repair the old laptop.']];
 const readOn = b => days.findLast(d => d.st.some(z => z.k === 'book' && /^Read/.test(z.t) && (z.t.includes(b.n) || z.n && z.n.includes(b.n))))?.k || b.k;
 function drawTown() {
   const known = days.filter(d => near(d.k));
@@ -378,7 +378,11 @@ function drawTown() {
   $('bye').hidden = !near('0319');
   $('leave').innerHTML = leave.map(([n, at]) => `<li>${box('item', 'l' + slug(n), `<span>${esc(n)}<small>${esc(at)}</small></span>`)}</li>`).join('');
 }
-$('demons').innerHTML = demons.map(([n, lv, w, at]) => `<li><h3>${esc(n)}</h3><p class="tag"><span>Level ${lv}</span></p>${hits('Weak To', w.split(', '), 'weak')}<p>${esc(at)}.</p></li>`).join('');
+const bare = n => {
+  const x = SHADOWS.find(z => z.p === n).x, rest = ['Phys', 'Gun', 'Fire', 'Ice', 'Elec', 'Wind', 'Psy', 'Nuclear', 'Bless', 'Curse'].filter(e => !x.includes(e));
+  return '<p>No weakness.</p>' + (rest.length > 4 ? hits('Avoid', x, 'bad') : hits('Hit With', rest, 'weak'));
+};
+$('demons').innerHTML = demons.map(([n, lv, w, at]) => `<li><h3>${esc(n)}</h3><p class="tag"><span>Level ${lv}</span></p>${w ? hits('Weak To', w.split(', '), 'weak') : bare(n)}<p>${esc(at)}.</p></li>`).join('');
 $('mood').innerHTML = mood.map(([m, y, n]) => `<tr><th>${m}</th><td>${y}</td><td>${n}</td></tr>`).join('');
 
 const DRAW = { calendar: () => { drawGrid(); drawPanel(); }, confidants: drawConf, requests: drawReq, bosses: drawBosses, shadows: shades.draw, compendium: drawBook, trophies: drawTrophies, answers: drawAnswers, town: drawTown, rules: () => {}, save: () => {} };

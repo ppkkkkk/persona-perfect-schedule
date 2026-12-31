@@ -232,8 +232,7 @@ function finish() {
 }
 
 function drawLinks() {
-  $('lknote').textContent = 'Pick a rank to open its day.';
-  let late = 0;
+    let late = 0;
   $('slinks').innerHTML = ARCANA.map(a => {
     if (!near(Object.values(links[a]).sort((x, y) => dateOf(x) - dateOf(y))[0])) { late++; return ''; }
     const at = links[a], keys = Object.keys(at).map(Number), got = keys.filter(r => S.day[at[r]]).length ? Math.max(...keys.filter(r => S.day[at[r]])) : 0;

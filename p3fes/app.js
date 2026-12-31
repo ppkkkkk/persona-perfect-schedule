@@ -147,9 +147,9 @@ function reqLine(n, open) {
   return `<li><b>#${pad(n)}</b><span>${esc(r.t)}${extra ? `<small>${extra}</small>` : ''}</span></li>`;
 }
 
-const FACES = [...Object.keys(CAST), 'hiraga'];
+const FACES = Object.keys(CAST);
 function figure(name, d) {
-  const keys = FACES.filter(k => new RegExp(`\\b${k}\\b`, 'i').test(name)).map(k => k === 'hiraga' ? 'keisuke' : k);
+  const keys = FACES.filter(k => new RegExp(`\\b${k}\\b`, 'i').test(name));
   if (!keys.length) return '';
   if (keys[0] === 'bunkichi') keys.reverse();
   const k = d.k, off = dateOf(k).getDay() === 0 || d.hol, warm = k >= '0601' && k < '1001';
@@ -164,7 +164,7 @@ function wording(t, kind) {
   const ask = /^(\w+) (question|exam): (.+?)\.(?: (Charm \+2)\.)?$/.exec(t);
   if (ask) return [`Answer “${ask[3]}”`, ask[2] === 'exam' ? `${ask[1]} exam.` : `${ask[4]}. ${ask[1]}.`];
   if (kind === 'walk') { const more = t.split('. ').slice(1).join('. '); return ['Walk Koromaru', more]; }
-  if (kind === 'night' || kind === 'free' && t.startsWith('Free evening')) { const i = t.indexOf('. '); return [t.slice(0, i), t.slice(i + 2)]; }
+  if (kind === 'night' || kind === 'free' && t.startsWith('Free evening')) { const i = t.indexOf('. '); return [t.slice(0, i), kind === 'night' ? 'Rank up, or spend time together if there is nothing new yet.' : t.slice(i + 2)]; }
   const gain = /^(.*?)\. ((?:Academics|Charm|Courage) \+\d.*)$/.exec(t);
   return gain ? [gain[1], gain[2]] : [t, ''];
 }
@@ -338,7 +338,7 @@ const reached = (a, r, k) => S.save && dateOf(k) <= dateOf(S.save.k) ? (S.save.r
 function drawLinks() {
   const at = linkDays();
   const behind = Object.keys(at).some(a => Object.keys(at[a]).some(r => late(a, +r, at[a][r])));
-  $('lknote').textContent = behind ? 'Pick a rank to open its day. Red ranks are behind the schedule in your save.' : 'Pick a rank to open its day.';
+  $('lknote').textContent = behind ? 'Red ranks should be higher by now, going by your save.' : '';
   const ranks = Array.from({ length: 10 }, (_, i) => i + 1), met = Object.keys(at).filter(a => near(at[a][1]));
   $('lklater').innerHTML = laterLine(Object.keys(at).length - met.length, 'Social Links open');
   $('ranks').innerHTML = `<thead><tr><th class="name"></th>${ranks.map(r => `<th>${r === 10 ? 'Max' : r}</th>`).join('')}</tr></thead><tbody>${met.map(a => `<tr><th class="name arc">${glyph(a)}${a}<small>${who[a]}</small>${figure(who[a], byKey[cur])}</th>${ranks.map(r => {

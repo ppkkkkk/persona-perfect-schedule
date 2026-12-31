@@ -441,3 +441,7 @@ main,footer{padding:16px 16px 34px}
 .gain{white-space:nowrap}
 @media(max-width:620px){.links li:has(.heart) h2{margin-top:30px}}
 .sl span{-webkit-text-stroke:4px #000;paint-order:stroke fill;stroke-linejoin:round}
+.mini5 .foe h3{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 14px;font-size:21px;line-height:1.25}.mini5 .foe h3 button{flex:none;background:none;padding:2px 14px 3px;border:2px solid #fff;font-size:16px;font-weight:800;color:#fff}.mini5 .foe h3 button:hover{background:#fff;color:#000}
+#mlist>.reveal{justify-self:start}.how{line-height:1.45}
+.gear td,.gear th{padding:9px 10px 9px 0;text-align:left;vertical-align:top;border-bottom:1px solid #444;font-weight:700}.gear td small,.gear td .mini{display:block;width:fit-content;margin-top:4px}.gear td small{color:#c9c9c9;font-size:15px;font-weight:600}
+@media(max-width:620px){.jump{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}.jump button{flex:none}.gear{table-layout:fixed;font-size:15.5px}.gear th:first-child{width:25%}.gear td .mini{padding-inline:9px;font-size:15px;white-space:nowrap}}

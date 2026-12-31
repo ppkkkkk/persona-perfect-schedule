@@ -6,7 +6,7 @@
 <meta name="description" content="A day-by-day calendar for Persona 5 on PS3 and PS4: every Confidant maxed in one playthrough, all 26 requests, every answer, and the trophies on their days.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="../fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=b709e542">
+<link rel="stylesheet" href="style.css?v=14a711d9">
 </head>
 <body>
 <div class="scene" aria-hidden="true"><i class="shard"></i><i class="dots"></i><i class="burst"></i><i class="wedge"></i></div>
@@ -72,9 +72,11 @@
   <section id="v-bosses" hidden>
     <div class="head"><span class="art a2"><img src="ui/p2.webp" alt="" width="768" height="604" loading="lazy"></span><h1 data-cut>Bosses</h1><p id="bcount"></p></div>
     <div class="tools duo"><a href="#bosses">Bosses</a><a href="#shadows">Shadows</a></div>
+    <nav class="jump" aria-label="Bosses"><button data-to="b-minis">Mini-Bosses</button><button data-to="depths">Floor Puzzles</button></nav>
     <div class="spoilbar"><p>Weaknesses, party and strategy.</p><button class="switch" data-spoil role="switch"><i></i>Boss Spoilers</button></div>
     <div class="foes2" id="blist"></div>
     <div id="blater"></div>
+    <div id="minis"><h2 class="sub" id="b-minis">Mini-Bosses</h2><p class="lead">The fights inside each Palace, in the order you meet them.</p><div class="foes2" id="mlist"></div></div>
     <div id="depths"><h2 class="sub">Depths of Mementos</h2><p class="lead">Press the directions in this order to open each floor puzzle.</p><ul class="puz" id="puz"></ul></div>
   </section>
 
@@ -123,7 +125,7 @@
 
   <section id="v-town" hidden>
     <div class="head"><span class="art a0"><img src="ui/p0.webp" alt="" width="768" height="561" loading="lazy"></span><h1 data-cut>Town</h1><p>What to buy, read, drink and beat, and the day it fits.</p></div>
-    <nav class="jump" aria-label="On this page"><button data-to="shops">Shops</button><button data-to="t-books">Books</button><button data-to="t-drinks">Vending Machines</button><button data-to="t-games">Video Games</button><button data-to="t-tools">Tools</button><button data-to="t-wash">Laundry</button><button data-to="t-decor">Decorations</button><button data-to="bye">Goodbyes</button></nav>
+    <nav class="jump" aria-label="On this page"><button data-to="shops">Shops</button><button data-to="t-books">Books</button><button data-to="t-drinks">Vending Machines</button><button data-to="t-games">Video Games</button><button data-to="t-tools">Tools</button><button data-to="t-wash">Laundry</button><button data-to="t-gear">Best Gear</button><button data-to="t-decor">Decorations</button><button data-to="bye">Goodbyes</button></nav>
     <div class="shops" id="shops"></div>
     <h2 class="sub" id="t-books">Books</h2><p class="lead"><span id="bookn"></span> The trophy needs every one. The school library closes to you after November 18.</p>
     <div class="scroll"><table id="booktab"><thead><tr><th>Title</th><th>What It Does</th><th>Where</th><th>From</th><th>Sittings</th><th>Read On</th></tr></thead><tbody id="books"></tbody></table></div>
@@ -135,6 +137,8 @@
     <ul class="tiles small" id="tools"></ul>
     <h2 class="sub" id="t-wash">Laundry</h2><p class="lead">Dirty gear from Palaces, Mementos and Shady Commodities turns into good armor at the laundromat. ¥200 a piece, up to four at once. Save first, since each piece can become any of its four. The number is defense.</p>
     <div class="scroll"><table class="washing"><thead><tr><th>Dirty Gear</th><th>Everyone</th><th>Men</th><th>Women</th><th>Morgana</th></tr></thead><tbody id="wash"></tbody></table></div>
+    <h2 class="sub" id="t-gear">Best Gear</h2><p class="lead">Most of it comes from the Electric Chair, one Persona a day. Weapons need a Black Kogatana, guns a Model Gun. For armor, wash Unholy Armor for Haten Robe+ and Nekomata Coat+, and Desecrated Gear for Karna’s Robe+.</p>
+    <div class="slab"><div><table class="gear"><thead><tr><th>Who</th><th>Weapon</th><th>Gun</th></tr></thead><tbody id="gear"></tbody></table></div></div>
     <h2 class="sub" id="t-decor">Room Decorations</h2><p class="lead">Souvenirs from hangouts. None of them count for a trophy, so collect them on free days or in New Game+.</p>
     <ul class="tiles small" id="decor"></ul>
     <div id="bye"><h2 class="sub">Goodbyes on March 19</h2><p class="lead">Everyone you maxed gives you a keepsake for New Game+. Talk to Morgana last.</p>
@@ -172,17 +176,17 @@
   <p class="fby">Fusion rules and data from <a href="https://github.com/aqiu384/megaten-fusion-tool" target="_blank" rel="noopener">megaten-fusion-tool</a> by aqiu384.</p>
 </aside>
 <footer>
-  <p>Built on the work of <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74735">Vaelis_RHS</a> (route), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74549">KillScottKill</a> (answers and requests), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/76146">Kazerok</a> (calendar and Mementos), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74653">Bkstunt_31</a> (walkthrough), <a href="https://docs.google.com/spreadsheets/d/1dM4MZ_CKiu_EtcSL588-I2avd040YnGfARKEk3ViBck/">YokA_sun and Finn527</a> (schedule sheet), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74802">RagingTasmanian</a> (crosswords and electric chair), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/77431">ridjenite</a> (confusion odds), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74758">P_D_N_C</a> (laundry), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/77554">nineline</a> (decorations), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/map/14069-weather-chart">Cogito</a> (weather), the <a href="https://psnprofiles.com/guide/5919-persona-5-trophy-guide">PSNProfiles trophy guide</a> and the <a href="https://megamitensei.fandom.com/wiki/Calendar/Persona_5">Megami Tensei Wiki</a>.</p>
+  <p>Built on the work of <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74735">Vaelis_RHS</a> (route), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74549">KillScottKill</a> (answers and requests), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/76146">Kazerok</a> (calendar and Mementos), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74661">Jorep</a> (bosses), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74653">Bkstunt_31</a> (walkthrough), <a href="https://docs.google.com/spreadsheets/d/1dM4MZ_CKiu_EtcSL588-I2avd040YnGfARKEk3ViBck/">YokA_sun and Finn527</a> (schedule sheet), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74802">RagingTasmanian</a> (crosswords and electric chair), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/77431">ridjenite</a> (confusion odds), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74758">P_D_N_C</a> (laundry), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/77554">nineline</a> (decorations), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/map/14069-weather-chart">Cogito</a> (weather), the <a href="https://psnprofiles.com/guide/5919-persona-5-trophy-guide">PSNProfiles trophy guide</a> and the <a href="https://megamitensei.fandom.com/wiki/Calendar/Persona_5">Megami Tensei Wiki</a>.</p>
   <p>This is a fan project. Persona 5, its logo, art and characters belong to Atlus. The graphics come from The Spriters Resource.</p>
 </footer>
 <script src="../shared/glyphs.js?v=4b2d336e"></script>
 <script src="../shared/shadows.js?v=fc0abc6f"></script>
 <script src="shadow-data.js?v=47c56b7a"></script>
 <script src="../shared/lock.js?v=f15d2a29"></script>
-<script src="data.js?v=ea1c81af"></script>
+<script src="data.js?v=c1e14c18"></script>
 <script src="fusion-data.js?v=5be661de"></script>
 <script src="fusion.js?v=986ac4fb"></script>
-<script src="app.js?v=45cefe64"></script>
+<script src="app.js?v=96c5b7f9"></script>
 <script src="../shared/fusion-panel.js?v=84eba53a"></script>
 </body>
 </html>

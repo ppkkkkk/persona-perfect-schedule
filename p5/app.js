@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const { days, ach, req, boss, conf, twins, comp, palace, books, games, drinks, tools, demons, mood, puz, leave, cross, gain, decor, wash } = DATA;
+const { days, ach, req, boss, conf, twins, comp, palace, books, games, drinks, tools, demons, mood, puz, leave, cross, gain, decor, wash, mini, gear } = DATA;
 const KEEP = 'p5', ARCANA = FUSION.arcana;
 const byKey = Object.fromEntries(days.map(d => [d.k, d]));
 const MONTHS = [['04', 'April'], ['05', 'May'], ['06', 'June'], ['07', 'July'], ['08', 'August'], ['09', 'September'], ['10', 'October'], ['11', 'November'], ['12', 'December'], ['03', 'March']];
@@ -201,6 +201,7 @@ const team = p => {
   return `<div class="team"><b>Bring</b>${l.map((n, i) => `${i && / or /.test(p.slice(at(l[i - 1]), at(n))) ? '<i>or</i>' : ''}<span class="t-${n.toLowerCase()}"><img src="ui/h-${n.toLowerCase()}.svg" alt="" loading="lazy"><em>${n}</em></span>`).join('') || `<span class="any">${esc(p[0].toUpperCase() + p.slice(1))}</span>`}</div>`;
 };
 const bossInfo = b => `${hits('Weak To', b.w, 'weak')}${hits('Avoid', b.x, 'bad')}${team(b.p)}${b.u.length ? `<div class="use"><b>Equip</b><ul>${b.u.map(([n, why]) => `<li><button class="mini" data-fuse="${esc(n)}">${esc(n)}</button><span>${esc(why[0].toUpperCase() + why.slice(1))}.</span></li>`).join('')}</ul></div>` : ''}<ol class="plan">${b.t.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
+const miniInfo = m => `${hits('Weak To', m.w, 'weak')}${hits('Avoid', m.x, 'bad')}${m.p ? team(m.p) : ''}<p>${esc(m.t)}</p>`;
 const spoilSwitch = () => `<button class="switch" data-spoil role="switch" aria-checked="${spoil}"><i></i>Boss Spoilers</button>`;
 const badge = x => `<div class="badge ${S.ra[x.id] ? 'got' : ''}">${icon(x)}<div><h4>${esc(x.n)}</h4><p><b>${esc(x.d)}</b></p>${x.tip ? `<p>${esc(x.tip)}</p>` : ''}${box('ra', x.id, 'Earned')}</div></div>`;
 
@@ -250,7 +251,8 @@ function drawPanel(focus) {
       const all = d.st.filter(z => z.s === s && z.k !== 'boss'), early = s === 'd' ? all.filter(z => z.k === 'class' || z.k === 'exam' && /^Answer/.test(z.t)) : [], late = all.filter(z => !early.includes(z));
       return [[early, 'At School'], [late, slotName(s, cur)]].filter(x => x[0].length).map(([l, n]) => `<section class="slab at-${s}"><h2>${n}</h2><div>${l.map((z, j) => stepHtml(d, z, j)).join('')}</div></section>`).join('');
     };
-    const bosses = fight.length || foes.length ? `<section class="slab foes"><h2>${foes.length + fight.length > 1 ? 'Bosses' : 'Boss'}</h2><div>${open ? `${fight.map(z => `<p>${esc(z.t)}</p>`).join('')}${foes.map(b => `<div class="foe"><h3>${esc(b.n)}</h3>${bossTag(b)}${bossInfo(b)}</div>`).join('')}` : `<button class="reveal" data-show="d${cur}">Show Boss Spoilers</button>`}${spoilSwitch()}</div></section>` : '';
+    const subs = mini.flatMap(p => p.l).filter(m => m.k === cur);
+    const bosses = fight.length || foes.length || subs.length ? `<section class="slab foes"><h2>${foes.length + (subs.length || fight.length) > 1 ? 'Bosses' : 'Boss'}</h2><div>${open ? `${foes.length || subs.length ? '' : fight.map(z => `<p>${esc(z.t)}</p>`).join('')}${subs.map(m => `<div class="foe"><h3>${esc(m.n)}</h3>${miniInfo(m)}</div>`).join('')}${foes.map(b => `<div class="foe"><h3>${esc(b.n)}</h3>${bossTag(b)}${bossInfo(b)}</div>`).join('')}` : `<button class="reveal" data-show="d${cur}">Show Boss Spoilers</button>`}${spoilSwitch()}</div></section>` : '';
     $('panel').innerHTML = `
       ${misses.length ? `<div class="heed"><h2>Do Not Miss</h2>${misses.map(badge).join('')}</div>` : ''}
       ${part('d')}${bosses}
@@ -305,7 +307,7 @@ function drawReq() {
   const list = known.filter(r => (filter === 'all' || filter === 'done' && done(r) || filter === 'open' && !done(r) || filter === 'miss' && r.miss) && `${r.t} ${r.at} ${r.h}`.toLowerCase().includes(q));
   $('rqlist').innerHTML = list.map(r => `<li class="${done(r) ? 'got' : ''}"><label class="tick"><input type="checkbox" data-g="req" data-key="${slug(r.t)}" ${done(r) ? 'checked' : ''} aria-label="Finished ${esc(r.t)}"></label><b class="no" title="Difficulty">${r.rank || ''}</b><div><h3>${esc(r.t)}</h3>
     <p>${esc(r.h)}</p><p class="tag"><span>${esc(r.at)}</span><span>Level ${r.lv}</span><span>${r.hp.toLocaleString('en-US')} HP</span>${r.miss ? '<span class="hot">Missable</span>' : ''}${r.yen ? `<span class="cash">Pulinpa for Money, ${['', 'Rarely Works', 'Often Works', 'Always Works'][r.yen]}</span>` : ''}</p>
-    ${hits('Weak To', r.w, 'weak')}${r.w2 ? hits('Partner Weak To', r.w2, 'weak') : ''}${hits('Avoid', r.x, 'bad')}${r.gift.length ? `<p>Reward: ${r.gift.map(esc).join(', ')}.</p>` : ''}
+    ${hits('Weak To', r.w, 'weak')}${r.w2 ? hits('Partner Weak To', r.w2, 'weak') : ''}${hits('Avoid', r.x, 'bad')}<p class="how">${esc(r.tip)}</p>${r.gift.length ? `<p>Reward: ${r.gift.map(esc).join(', ')}.</p>` : ''}
     <p class="go"><button data-go="${r.o}">Opens ${nice(r.o)}</button>${r.d !== r.o ? `<button data-go="${r.d}">Do It on ${nice(r.d)}</button>` : ''}</p></div></li>`).join('');
   $('rqnone').hidden = list.length > 0 || !known.length;
 }
@@ -316,6 +318,9 @@ function drawBosses() {
   const known = boss.filter(b => b.k ? near(b.k) : ended());
   $('blater').innerHTML = laterLine(boss.length - known.length, 'bosses appear');
   $('blist').innerHTML = known.map(b => `<div class="slab ${S.boss[slug(b.n)] ? 'got' : ''}"><h2>${seen(b) ? esc(b.n) : 'Story Boss'}</h2><div>${bossTag(b)}<p class="go">${b.k ? `<button data-go="${b.k}">${nice(b.k)}</button>` : ''}<label class="tick"><input type="checkbox" data-g="boss" data-key="${slug(b.n)}" ${S.boss[slug(b.n)] ? 'checked' : ''}><span>Beaten</span></label></p>${seen(b) ? bossInfo(b) : `<button class="reveal" data-show="${bossKey(b)}">Show Boss Spoilers</button>`}</div></div>`).join('');
+  const groups = mini.map(p => ({ at: p.at, l: p.l.filter(m => near(m.k)) })).filter(p => p.l.length);
+  $('minis').hidden = !groups.length;
+  $('mlist').innerHTML = spoil ? groups.map(p => `<div class="slab mini5"><h2>${esc(p.at)}</h2><div>${p.l.map(m => `<div class="foe"><h3>${esc(m.n)}<button data-go="${m.k}">${nice(m.k)}</button></h3>${miniInfo(m)}</div>`).join('')}</div></div>`).join('') : '<button class="reveal" data-spoil>Show Boss Spoilers</button>';
   $('depths').hidden = !near('1224');
   $('puz').innerHTML = puz.map(([n, t]) => `<li><b>${n}</b><span>${t.split(', then ').map(p => `<span class="dpad" aria-label="${p}">${[...p].map(c => `<i class="${c}">${{ U: '▲', D: '▼', L: '◀', R: '▶' }[c]}</i>`).join('')}</span>`).join('<em>then</em>')}</span></li>`).join('');
 }
@@ -368,6 +373,7 @@ function drawTown() {
   $('games').innerHTML = games.map(([n, c, st, at]) => `<li><h3>${esc(n)}</h3><p>${esc(at)}. Raises ${st}.</p><div class="stg">${Array.from({ length: c }, (_, i) => box('item', `g${slug(n)}${i}`, `Stage ${i + 1}`)).join('')}</div></li>`).join('');
   $('tools').innerHTML = tools.map(([n, m]) => `<li>${box('item', 't' + slug(n), `<span>${esc(n)}<small>${esc(m)}</small></span>`)}</li>`).join('');
   $('decor').innerHTML = decor.map(([n, who, at, x]) => `<li>${box('item', 'r' + slug(n), `<span>${esc(n)}<small>${who}, ${at}${x ? `. ${x}` : ''}</small></span>`)}</li>`).join('');
+  $('gear').innerHTML = gear.map(([who, w, wf, g, gf]) => `<tr><th>${who}</th>${[[w, wf], [g, gf]].map(([n, f]) => `<td>${esc(n)}${/shop/.test(f) ? `<small>${esc(f[0].toUpperCase() + f.slice(1))}</small>` : `<button class="mini" data-fuse="${esc(f)}">${esc(f)}</button>`}</td>`).join('')}</tr>`).join('');
   $('wash').innerHTML = wash.map(([n, at, ...r]) => `<tr><th>${esc(n)}<small>${esc(at)}</small></th>${r.map(x => { const m = x.match(/(.+) (\d+)$/); return `<td>${esc(m[1])}<b>${m[2]}</b></td>`; }).join('')}</tr>`).join('');
   $('bye').hidden = !near('0319');
   $('leave').innerHTML = leave.map(([n, at]) => `<li>${box('item', 'l' + slug(n), `<span>${esc(n)}<small>${esc(at)}</small></span>`)}</li>`).join('');

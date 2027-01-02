@@ -60,6 +60,8 @@ main{grid-column:2;min-width:0;overflow-x:clip;padding:22px clamp(14px,2.4vw,40p
 footer{grid-column:2;padding:20px clamp(14px,2.4vw,40px) 26px 34px;font-size:15px;background:#000;max-width:none}
 footer p{max-width:100ch}footer p+p{margin-top:6px}
 
+.sibling{align-self:flex-start;margin:10px 0 0 6px;padding:3px 20px 4px 16px;background:#fff;color:#000;font-weight:800;text-decoration:none;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.sibling:hover{background:var(--red);color:#fff}
 /* Black and white slabs */
 .slab{position:relative;isolation:isolate;margin:26px 0 0;padding:26px 24px 22px 26px;--bg:#000;--fg:#fff;--edge:#fff;--soft:#c9c9c9;color:var(--fg)}
 .slab::before,.slab::after{content:"";position:absolute;z-index:-1;inset:0;background:var(--edge);clip-path:polygon(0 13px,38% 5px,100% 0,calc(100% - 9px) 60%,calc(100% - 3px) calc(100% - 10px),52% calc(100% - 3px),12px 100%,3px 55%)}
@@ -284,6 +286,7 @@ input[type=search],input[type=text],input[type=number],select,textarea{min-heigh
 .rows{display:grid;gap:10px}
 .rows>li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:16px;align-items:start;padding:14px 20px 16px 16px;background:#000;clip-path:polygon(0 5px,100% 0,calc(100% - 8px) 100%,6px calc(100% - 3px))}
 #twins>li{grid-template-columns:auto minmax(0,1fr) auto}
+.rows li>p button{min-height:30px;padding:1px 15px;font-size:15.5px;font-weight:800;background:#fff;color:#000;white-space:nowrap;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}.rows li>p button:hover{background:var(--red);color:#fff}
 .rows h3{font-size:20px;font-weight:900;line-height:1.25}
 .rows .no{display:grid;place-items:center;min-width:46px;height:46px;background:#fff;color:#000;font-size:26px;font-weight:900;transform:rotate(-5deg)}
 .rows .got{background:#4b0006}

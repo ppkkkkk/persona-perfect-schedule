@@ -1,0 +1,81 @@
+/* Persona 5 Royal: the red and black of Persona 5, cut with gold */
+:root{--gold:#f0c566;--pale:#fff2c0;--rust:#7a2e10;--bar:linear-gradient(100deg,#7a2e10,#d99a3e 18%,#fff2c0 34%,#d99a3e 52%,#8a3a14 70%,#f0c566 88%,#fff2c0)}
+
+/* Backdrop */
+.ribs{right:0;top:0;width:min(600px,44vw);height:400px;background:url(ui/ribs.svg) right top/cover;clip-path:polygon(18% 0,100% 0,100% 100%,84% 78%,70% 88%,57% 52%,36% 58%)}
+.glint{width:120px;aspect-ratio:1;background:url(ui/glint.svg) center/contain;animation:glint 5.5s steps(9) infinite}
+.g1{right:5%;top:150px;rotate:24deg}.g2{right:30%;top:20px;width:74px;rotate:18deg;animation-delay:-1.7s}.g3{right:16%;top:300px;width:52px;rotate:30deg;animation-delay:-3.4s}
+@keyframes glint{0%,62%,100%{scale:.25;opacity:0}74%{scale:1;opacity:1}84%{scale:.72;opacity:.9}}
+.wedge{background:linear-gradient(180deg,#fff2c0,#d99a3e 22%,#8a3a14 44%,#f0c566 62%,#fff2c0 76%,#a8571e)}
+
+/* Menu */
+.logo{width:214px;margin:-4px 0 -6px}
+.home{margin-top:4px}
+#nav .cy{background:var(--red)}#nav .ma{background:var(--bar)}
+
+/* Calendar */
+.cal::before{background:var(--bar);background-size:100% 100%}
+.cal::after{inset:6px}
+.months{grid-template-columns:repeat(11,1fr)}
+.months button{font-size:16px;background-image:linear-gradient(var(--gold),var(--gold))}
+.months [aria-pressed=true]{background-color:var(--gold)}
+.monthbar button{background:var(--bar);color:#1c0702}.monthbar button:disabled{background:#3a2210;color:#8d6a3a}
+.day .e em{color:var(--gold)}
+#date::before{background:var(--bar)}
+.at-e{--edge:var(--gold)}
+#fuse{background:#120403;color:var(--pale);box-shadow:0 0 0 4px #000,0 0 0 7px var(--gold)}#fuse circle{fill:currentColor}#fuse:hover{background:var(--gold);color:#1c0702}
+
+/* Sprites with more rows */
+.tarot{background:url(ui/tarot.webp) calc(var(--x)*100%/6) calc(var(--y)*100%/3)/700% 400%}
+.head2{background:url(ui/heads.webp) calc(var(--x)*100%/6) calc(var(--y)*100%/3)/764.2857% 432.1429%}
+.tro{width:84px;height:84px;background:url(ui/trophies.webp) calc(var(--x)*100%/6) calc(var(--y)*100%/7)/700% 800%}
+#wall .hid{width:84px;height:84px}
+
+/* Page heads */
+.head::before{background:var(--bar)}
+.head::after{background:linear-gradient(104deg,#000 calc(100% - 350px),transparent calc(100% - 349px)),url(ui/ribs.svg) 100% 30%/560px auto #160504}
+.head.bare::after{background:#000}
+.head>.art{width:350px;right:5px;bottom:5px}
+.head>.art img{right:0!important;bottom:0!important;height:188px!important;filter:drop-shadow(0 0 1px #000)}
+.sub{background:#000;border-bottom:3px solid var(--gold)}
+.sub3{margin:26px 0 8px;font-size:21px;font-weight:900}
+.sub3+.lead{margin-top:0}
+.lose{margin-bottom:8px}
+
+/* Confidants */
+#clist h2>.cut,#clist h2:not(:has(img)){font-size:27px;line-height:1.1;margin-bottom:5px;min-height:0}
+.t-yoshizawa,.t-sumire{--k:#f0c566!important}
+.faces button{width:44px;height:44px}
+.ranks:has(:nth-child(11)){grid-template-columns:repeat(11,1fr)}.ranks:has(:nth-child(11)) :is(button,span){font-size:13px;letter-spacing:-.045em}
+.links h2 .cut{font-size:31px;line-height:1.02;--tile:#000;--on:#fff}
+.say .byphone .gl{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
+.say li small{display:block;font-size:14px;font-weight:700;opacity:.8}
+.t-yoshizawa img,.t-sumire img{object-fit:contain}
+
+/* Town */
+.rails{position:relative;max-width:1100px;margin:0 0 12px;border:6px solid #000;clip-path:polygon(0 8px,100% 0,calc(100% - 7px) 100%,8px calc(100% - 7px))}
+.rails img{display:block;width:100%;height:auto}
+.rails button{position:absolute;padding:0;background:none;inset:auto;translate:0 0}
+.rails .lit{background:url(ui/tokyo-on.webp) var(--x) var(--y)/var(--w) var(--h)}
+.rails button:is(:hover,[aria-pressed=true]){filter:sepia(1) saturate(3.4) hue-rotate(-8deg) brightness(1.02)}
+.ticket{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;width:fit-content;max-width:100%;padding:10px 20px 11px 16px;background:#000;font-weight:700}
+.ticket b{font-size:21px;font-weight:900;color:var(--gold)}
+.ticket button,.tiles p button,.jazz button,#movies button,#books button{min-height:30px;padding:1px 15px;font-size:15.5px;font-weight:800;background:#fff;color:#000;white-space:nowrap;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.ticket button:hover,.tiles p button:hover,.jazz button:hover{background:var(--red);color:#fff}
+#maptabs [aria-pressed=true]{color:#000}
+.streets{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(230px,1fr);gap:26px;align-items:center;max-width:980px;padding:30px 30px;background:#111 repeating-linear-gradient(117deg,transparent 0 46px,#1d1d1d 46px 48px)}
+.plan2{position:relative;justify-self:center;aspect-ratio:var(--w)/var(--h);width:min(100%,calc(600px*var(--w)/var(--h)))}
+.plan2 img{display:block;width:100%;height:100%}
+.plan2 i{position:absolute;translate:-50% -50%;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffd21f;color:#000;font:900 16px/1 var(--text);box-shadow:0 0 0 2.5px #000}
+.streets ol{display:grid;gap:5px;counter-reset:n}.streets li{counter-increment:n;display:flex;align-items:center;gap:11px;padding:3px 14px 4px 6px;background:#000;font-weight:800}
+.streets li::before{content:counter(n);display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;border:2.5px solid #ffd21f;color:#ffd21f;font-weight:900;font-size:15px;line-height:1}
+.duo2{width:100%;margin-top:12px;border-collapse:collapse}.duo2 :is(th,td){padding:6px 10px 6px 0;text-align:left;vertical-align:top;border-top:1px solid #4a4a4a}.duo2 th{white-space:nowrap;font-weight:900;width:1%;padding-right:20px}
+.jazz{margin-top:14px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));display:grid}
+.picks{display:grid;gap:6px}
+.shop .txt{font-size:31px;font-weight:900;line-height:1.1;margin-bottom:6px}
+
+@media(min-width:621px) and (max-width:1320px){.day :is(.l,.e){font-size:12.5px;padding-inline:5px;gap:2px;letter-spacing:-.04em}.day .lg{font-size:11px}}
+@media(max-width:1240px){.glint{display:none}}
+@media(max-width:900px){.streets{grid-template-columns:minmax(0,1fr);padding:20px 14px}.plan2{width:min(100%,calc(460px*var(--w)/var(--h)))}}
+@media(max-width:620px){.ranks:has(:nth-child(11)){grid-template-columns:repeat(6,1fr)}.months{grid-template-columns:repeat(6,1fr)}.head::after{background:#000}.head>.art{top:0;bottom:auto;height:101px;width:250px;right:4px}.head>.art img{height:128px!important;bottom:-6px!important}.logo{width:170px}.tro,#wall .hid{width:66px;height:66px}.plan2 i{width:24px;height:24px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.glint{animation:none}}

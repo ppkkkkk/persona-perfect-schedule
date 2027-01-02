@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Persona 5 Royal Perfect Schedule</title>
+<meta name="description" content="A day-by-day calendar for Persona 5 Royal: all 23 Confidants maxed in one playthrough, the third semester, all 33 requests, every answer and all 53 trophies.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="../fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../p5/style.css?v=f4a03d2d">
+<link rel="stylesheet" href="style.css?v=0a8d5468">
+</head>
+<body>
+<div class="scene" aria-hidden="true"><i class="shard"></i><i class="dots"></i><i class="ribs"></i><i class="glint g1"></i><i class="glint g2"></i><i class="glint g3"></i><i class="wedge"></i></div>
+<header>
+  <a class="logo" href="../index.html" title="All Games"><img src="../logos/p5r.webp" alt="Persona 5 Royal" width="1000" height="687"></a>
+  <a class="home" href="../index.html">All Games</a>
+  <nav id="nav" aria-label="Sections">
+    <a href="#calendar"><i class="cy"></i><i class="ma"></i><i class="wh"></i><b data-icon="calendar"></b><span data-cut="plain">Calendar</span></a>
+    <a href="#confidants"><i class="cy"></i><i class="ma"></i><i class="wh"></i><b data-icon="confidants"></b><span data-cut="plain">Confidants</span></a>
+    <a href="#requests"><i class="cy"></i><i class="ma"></i><i class="wh"></i><b data-icon="requests"></b><span data-cut="plain">Requests</span></a>
+    <a href="#bosses"><i class="cy"></i><i class="ma"></i><i class="wh"></i><b data-icon="bosses"></b><span data-cut="plain">Bosses</span></a>
+    <a href="#compendium"><i class="cy"></i><i class="ma"></i><i class="wh"></i><b data-icon="compendium"></b><span data-cut="plain">Personas</span></a>
+    <a href="#trophies" class="ra-only"><i class="cy"></i><i class="ma"></i><i class="wh"></i><b data-icon="trophies"></b><span data-cut="plain">Trophies</span></a>
+    <a href="#answers"><i class="cy"></i><i class="ma"></i><i class="wh"></i><b data-icon="answers"></b><span data-cut="plain">Answers</span></a>
+    <a href="#town"><i class="cy"></i><i class="ma"></i><i class="wh"></i><b data-icon="town"></b><span data-cut="plain">Town</span></a>
+    <a href="#rules"><i class="cy"></i><i class="ma"></i><i class="wh"></i><b data-icon="rules"></b><span data-cut="plain">Rules</span></a>
+    <a href="#save"><i class="cy"></i><i class="ma"></i><i class="wh"></i><b data-icon="save"></b><span data-cut="plain">Progress</span></a>
+  </nav>
+  <a class="sibling" href="../p5/index.html">Persona 5</a>
+  <div class="track">
+    <button id="blind" class="switch" role="switch" aria-checked="false"><i></i>Spoiler-Free</button>
+    <button id="raswitch" class="switch" role="switch" aria-checked="false"><i></i>Trophies</button>
+  </div>
+</header>
+<main>
+  <section id="v-calendar">
+    <h1 class="sr">Calendar</h1>
+    <div class="two">
+      <div class="cal">
+        <div class="monthbar"><button id="mprev" aria-label="Previous month">◀</button><h2 id="mname"></h2><button id="mnext" aria-label="Next month">▶</button></div>
+        <div class="months" id="months"></div>
+        <div class="week" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div class="grid" id="grid"></div>
+        <div class="under"><ul class="key" id="key"></ul><button id="resume">Go to My Day</button></div>
+      </div>
+      <div class="side1" id="hud">
+        <button id="back" hidden></button>
+        <div id="date"></div>
+        <div id="until"></div>
+        <div class="pnav"><button id="pprev">Previous</button><button id="pdone" aria-pressed="false">Finish This Day</button><button id="pnext">Next</button></div>
+        <article id="panel" tabindex="-1"></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-confidants" hidden>
+    <div class="head"><span class="art"><img src="ui/pose-kasumi.webp" alt="" width="718" height="620" loading="lazy"></span><h1 data-cut>Confidants</h1><p>All 23 reach rank 10 in one playthrough, and the team gets a third awakening in January. The weekdays are the usual ones. Rain, vacations, invitations and story events change them, and the calendar already takes that into account.</p></div>
+    <nav class="jump faces" id="faces" aria-label="Confidants"></nav>
+    <ul class="links" id="clist"></ul>
+    <div id="clater"></div>
+    <h2 class="sub">Three You Can Lose</h2>
+    <ul class="rows lose"><li><div><h3>Maruki</h3><p>Rank 9 by November 17. Without it, January never comes.</p></div></li><li><div><h3>Kasumi</h3><p>Rank 5 by December 22. Ranks 6 to 10 open in January.</p></div></li><li><div><h3>Akechi</h3><p>Rank 8 by November 17, then keep your promise to him on the night of December 3. Skip it and his last rank in February is gone.</p></div></li></ul>
+    <h2 class="sub">What the Twins Want to See</h2>
+    <p class="lead">Caroline and Justine ask for ten Personas, each with one skill. Showing them takes no time.</p>
+    <ul class="rows" id="twins"></ul>
+  </section>
+
+  <section id="v-requests" hidden>
+    <div class="head"><span class="art"><img src="ui/pose-ryuji.webp" alt="" width="732" height="620" loading="lazy"></span><h1 data-cut>Requests</h1><p id="rqcount"></p></div>
+    <div class="tools" data-tools="rq"><button data-f="all">All</button><button data-f="open">To Do</button><button data-f="miss">Missable</button><button data-f="done">Finished</button><input type="search" id="rqq" aria-label="Search Requests" placeholder="Search Requests"></div>
+    <ul class="rows" id="rqlist"></ul>
+    <div id="rqlater"></div>
+    <p class="none" id="rqnone" hidden>No requests match.</p>
+  </section>
+
+  <section id="v-bosses" hidden>
+    <div class="head"><span class="art"><img src="ui/pose-akechi.webp" alt="" width="667" height="620" loading="lazy"></span><h1 data-cut>Bosses</h1><p id="bcount"></p></div>
+    <div class="tools duo"><a href="#bosses">Bosses</a><a href="#shadows">Shadows</a></div>
+    <div class="spoilbar"><p>Weaknesses, party and strategy.</p><button class="switch" data-spoil role="switch"><i></i>Boss Spoilers</button></div>
+    <div class="foes2" id="blist"></div>
+    <div id="blater"></div>
+    <div id="minis"><h2 class="sub" id="b-minis">Mini-Bosses</h2><p class="lead">The fights inside each Palace, in the order you meet them.</p><div class="foes2" id="mlist"></div></div>
+  </section>
+
+  <section id="v-shadows" hidden>
+    <div class="head"><span class="art"><img src="ui/pose-yusuke.webp" alt="" width="788" height="620" loading="lazy"></span><h1 data-cut>Shadows</h1><p>What to hit them with, and what they block, absorb or send back.</p></div>
+    <div class="tools duo"><a href="#bosses">Bosses</a><a href="#shadows">Shadows</a></div>
+    <h2 class="sub">Talking to Them</h2>
+    <p class="lead">Knock everyone down, then pick answers that suit the mood shown under the name.</p>
+    <div class="scroll"><table class="mood"><thead><tr><th>Mood</th><th>Likes</th><th>Hates</th></tr></thead><tbody id="mood"></tbody></table></div>
+    <h2 class="sub">By Area</h2>
+    <div class="tools"><span id="shtabs"></span><input type="search" id="shq" aria-label="Search Shadows" placeholder="Search Shadows"></div>
+    <div id="shlist"></div>
+    <h2 class="sub">Treasure Demons</h2>
+    <p class="lead">Rare, quick to flee, and full of money. Knock one down on its weakness and it joins you without a question.</p>
+    <ul class="shades" id="demons"></ul>
+  </section>
+
+  <section id="v-compendium" hidden>
+    <div class="head"><span class="art"><img src="ui/pose-mask.webp" alt="" width="742" height="620" loading="lazy"></span><h1 data-cut>Personas</h1><p id="pcount"></p></div>
+    <p class="lead">Each Persona only has to be registered once. The Compendium carries over to New Game+.</p>
+    <div class="book" id="book"></div>
+  </section>
+
+  <section id="v-trophies" hidden>
+    <div class="head"><span class="art"><img src="ui/pose-haru.webp" alt="" width="665" height="620" loading="lazy"></span><h1 data-cut>Trophies</h1><p id="racount"></p></div>
+    <ul class="grades" id="grades"></ul>
+    <p class="lead">All 53 fit into one playthrough, and nothing waits for New Game+.</p>
+    <nav id="wall" aria-label="All trophies"></nav>
+    <div class="tools" id="groups"></div>
+    <div class="tools" data-tools="ra"><button data-f="all">All</button><button data-f="open">Missing</button><button data-f="done">Earned</button></div>
+    <ul class="rows achs" id="ralist"></ul>
+    <div id="ralater"></div>
+    <p class="none" id="ranone" hidden>Nothing here yet.</p>
+  </section>
+
+  <section id="v-answers" hidden>
+    <div class="head"><span class="art"><img src="ui/pose-makoto.webp" alt="" width="845" height="620" loading="lazy"></span><h1 data-cut>Answers</h1><p>First place in an exam needs every answer right and Knowledge at rank 5.</p></div>
+    <nav class="jump" aria-label="On this page"><button data-to="terms">Exams</button><button data-to="a-class">In Class</button><button data-to="a-tv">TV Quiz</button><button data-to="a-cross">Crosswords</button><button data-to="a-gain">Raise a Stat</button></nav>
+    <div id="exlater"></div>
+    <div class="terms" id="terms"></div>
+    <div class="terms"><section class="slab" id="a-class"><h2>In Class</h2><div><ul class="quiz" id="quiz"></ul></div></section>
+    <section class="slab" id="a-tv"><h2>TV Quiz</h2><div><p>On the TV downstairs at Leblanc. It takes no time, and each right answer raises Knowledge.</p><ul class="quiz" id="tvq"></ul></div></section></div>
+    <div class="terms"><section class="slab" id="a-cross"><h2>Crosswords</h2><div><p>A puzzle book lies on the booth at Leblanc on some evenings. It takes no time and raises Knowledge. Only the highlighted word counts, and the same puzzle waits until you solve it. They come in this order.</p><ol class="quiz words" id="crossw"></ol><p>Days it shows up:</p><p class="go" id="crossd"></p></div></section>
+    <section class="slab" id="a-gain"><h2>Raise a Stat</h2><div><p>For when a day goes wrong and you need the points back.</p><ul class="gain" id="gain"></ul></div></section></div>
+  </section>
+
+  <section id="v-town" hidden>
+    <div class="head"><span class="art"><img src="ui/pose-ann.webp" alt="" width="789" height="620" loading="lazy"></span><h1 data-cut>Town</h1><p>What to buy, read, drink and beat, and the day it fits.</p></div>
+    <nav class="jump" aria-label="On this page"><button data-to="t-tokyo">Tokyo</button><button data-to="t-maps">Street Maps</button><button data-to="t-kichi">Kichijoji</button><button data-to="t-jose">Jose</button><button data-to="t-shops">Shops</button><button data-to="t-books">Books</button><button data-to="t-movies">Movies</button><button data-to="t-dvds">DVDs</button><button data-to="t-games">Video Games</button><button data-to="t-tools">Tools</button><button data-to="t-decor">Decorations</button></nav>
+    <h2 class="sub" id="t-tokyo">Tokyo</h2>
+    <div id="tokyo"></div>
+    <h2 class="sub" id="t-maps">Street Maps</h2>
+    <div class="tools" id="maptabs"></div>
+    <div class="streets" id="streetmap"></div>
+    <h2 class="sub" id="t-kichi">Kichijoji</h2><p class="lead">New in Royal, and open from June 5. Each place below earns a trophy on your first visit.</p>
+    <div class="terms">
+      <section class="slab"><h2>Darts</h2><div><p>Raises the Baton Pass rank of everyone who plays. Let your partner throw last in round four and say the right thing. If they finish the game, their rank goes up by two.</p><table class="duo2"><tbody id="cheer"></tbody></table></div></section>
+      <section class="slab"><h2>Billiards</h2><div><p>Raises the team’s Technical rank. At rank 4, every Technical hit knocks the enemy down.</p><table class="duo2"><tbody id="billiards"></tbody></table></div></section>
+      <section class="slab"><h2>Jazz Jin</h2><div><p>Opens at rank 4 with Akechi. Whoever you bring gains stats, and on Sundays a skill. Futaba learns support skills on any night instead.</p><table class="duo2"><tbody id="jazzweek"></tbody></table><ul class="quiz jazz" id="jazz"></ul></div></section>
+    </div>
+    <h3 class="sub3">The Trader in the Alley</h3><p class="lead">In the evenings he swaps one item for one piece of gear. Most of these are never for sale.</p>
+    <div class="scroll"><table id="tradetab"><thead><tr><th>When</th><th>He Wants</th><th>Where to Get It</th><th>You Get</th></tr></thead><tbody id="trades"></tbody></table></div>
+    <h2 class="sub" id="t-jose">Jose</h2><p class="lead">He drives around Mementos. Flowers buy items, and they are gone when you leave. Stamps make Mementos better for good, so bring every one you see.</p>
+    <div class="terms"><section class="slab"><h2>What to Spend Stamps On</h2><div><ul class="picks" id="jose"></ul></div></section><section class="slab"><h2>Stamps per Path</h2><div><table class="duo2"><tbody id="stamps"></tbody></table></div></section></div>
+    <h2 class="sub" id="t-shops">Shops</h2>
+    <div class="shops" id="shops"></div>
+    <h2 class="sub" id="t-books">Books</h2><p class="lead"><span id="bookn"></span> None of them are needed for a trophy. The ones with a date are part of the schedule.</p>
+    <div class="scroll"><table id="booktab"><thead><tr><th>Title</th><th>What It Does</th><th>Where</th><th>Sittings</th><th>Read On</th></tr></thead><tbody id="books"></tbody></table></div>
+    <h2 class="sub" id="t-movies">Movies</h2><p class="lead">A movie only plays in its months, and only the first time raises a stat.</p>
+    <div class="scroll"><table id="movietab"><thead><tr><th>Title</th><th>Raises</th><th>Where</th><th>When</th><th>Watch On</th></tr></thead><tbody id="movies"></tbody></table></div>
+    <h2 class="sub" id="t-dvds">DVDs</h2><p class="lead">Each one raises its stat twice. Returning them has no deadline.</p>
+    <ul class="tiles" id="dvds"></ul>
+    <h2 class="sub" id="t-games">Video Games</h2><p class="lead">Save before every stage and reload when you lose.</p>
+    <ul class="tiles" id="games"></ul>
+    <h3 class="sub3">Crane Game</h3><p class="lead">In the Akihabara arcade. One win is a trophy, and no time passes.</p>
+    <ul class="tiles small" id="crane"></ul>
+    <h2 class="sub" id="t-tools">Infiltration Tools</h2><p class="lead">You can make several kinds in one evening.</p>
+    <ul class="tiles small" id="tools"></ul>
+    <h2 class="sub" id="t-decor">Room Decorations</h2><p class="lead">Souvenirs from hangouts, each on its day.</p>
+    <ul class="tiles small" id="decor"></ul>
+  </section>
+
+  <section id="v-rules" hidden>
+    <div class="head bare"><h1 data-cut>Rules</h1></div>
+    <div class="prose">
+      <section class="slab"><h2>Ranking Up</h2><div><p>Carry a Persona of the same Arcana whenever you meet a Confidant. Only Mishima, Yoshida and the twins do not need it.</p><p>More music notes mean a bigger boost. Answers with a phone come as a message afterward, so reply before you go to bed.</p></div></section>
+      <section class="slab"><h2>Evenings</h2><div><p>Royal lets you go out on far more evenings than the original. Kawakami’s rank 10 massage gives back the evening after a Palace or Mementos.</p><p>Crosswords, TV quizzes, class answers, plant food, readings with Chihaya and the drink stand take no time.</p></div></section>
+      <section class="slab"><h2>Palaces</h2><div><p>Each has three Will Seeds. They restore SP, and together they become an accessory that Jose can improve.</p><p>Ammo refills after every fight. Your grappling hook reaches the seeds and, from Kasumi’s rank 4 on, enemies.</p><p>Miss a deadline and the game is over.</p></div></section>
+      <section class="slab"><h2>The Third Semester</h2><div><p>January only happens with Maruki at rank 9 by November 17. Turn down every deal: Sae’s on November 20, Igor’s on December 24, and Maruki’s on January 9 and February 2.</p></div></section>
+      <section class="slab"><h2>Money</h2><div><p>From rank 7 with Ryuji, driving into weak Shadows beats them at once. One trip through Mementos pays for everything.</p></div></section>
+      <section class="slab"><h2>Romance</h2><div><p>Ten Confidants can become your girlfriend at rank 9. Any other answer keeps you friends, and every rank works either way.</p><p>Pick Friends or Dating under each of them, and the answers change with it.</p></div></section>
+      <section class="slab"><h2>Save Files</h2><div><p>Keep a save from the start of each month. Save before exams, work shifts, video games and the crane game.</p><p>The left and right arrow keys change the day.</p></div></section>
+    </div>
+  </section>
+
+  <section id="v-save" hidden>
+    <div class="head bare"><h1 data-cut>Progress</h1><p>Saved in this browser. A code moves it to another one.</p></div>
+    <div class="slab saver"><h2>Move Your Progress</h2><div><textarea id="code" aria-label="Progress code" spellcheck="false" placeholder="Paste a code here"></textarea><p class="go"><button id="copy">Copy My Progress</button><button id="load">Load This Code</button></p><p id="codemsg" role="status"></p></div></div>
+  </section>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<button id="fuse" aria-expanded="false" aria-controls="fusion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.5h12M6.8 8l4.4 8.5M17.2 8l-4.4 8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="5" cy="6.5" r="3.6"/><circle cx="19" cy="6.5" r="3.6"/><circle cx="12" cy="18.2" r="3.6"/></svg>Fusion</button>
+<aside id="fusion" aria-label="Fusion Calculator" hidden>
+  <div class="fbar"><h2>Fusion Calculator</h2><button id="fclose">Close</button></div>
+  <div class="ftabs" role="tablist"><button role="tab" data-ftab="recipes">Recipes</button><button role="tab" data-ftab="combine">Combine</button></div>
+  <div class="fopts">
+    <label><input type="checkbox" id="fmine"><span>Only Registered</span></label>
+    <label title="Leaves out Personas that still need a request or a maxed Confidant"><input type="checkbox" id="flock" checked><span>Skip Locked</span></label>
+    <label>Up to Level<input type="number" id="flv" min="1" max="99" inputmode="numeric"></label>
+  </div>
+  <div id="fbox" tabindex="-1"></div>
+  <p class="fby">Fusion rules and data from <a href="https://github.com/aqiu384/megaten-fusion-tool" target="_blank" rel="noopener">megaten-fusion-tool</a> by aqiu384.</p>
+</aside>
+<footer>
+  <p>Built on the work of <a href="https://aqiu384.github.io/megaten-database/p5r/ace-walkthrough">aqiu384 and marendarade</a> (route, answers and points), <a href="https://psnprofiles.com/guide/11946-persona-5-royal-100-perfect-schedule">Montyzu</a> (Palaces, requests and bosses), <a href="https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/82271">Lukaight</a>, <a href="https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/79923">sdarkpaladin</a>, <a href="https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/78629">Hurricanehaon</a> and <a href="https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/78256">Bkstunt_31 and Haeravon</a> (walkthroughs, and the Kichijoji map), <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=2877808380">Alyookid</a>, the <a href="https://wikiwiki.jp/persona5r/allchart">Japanese Persona 5 Royal wiki</a>, <a href="https://samurai-gamers.com/persona-5/confidants-list-schedule-guide/">Samurai Gamers</a> and the <a href="https://psnprofiles.com/guides/10572-persona-5-royal">PSNProfiles trophy guide</a>.</p>
+  <p>This is a fan project. Persona 5 Royal, its logo, art and characters belong to Atlus. The graphics come from The Spriters Resource.</p>
+</footer>
+<script src="../shared/glyphs.js?v=4b2d336e"></script>
+<script src="../shared/shadows.js?v=fc0abc6f"></script>
+<script src="shadow-data.js?v=71230e9d"></script>
+<script src="../shared/lock.js?v=f15d2a29"></script>
+<script src="data.js?v=a807cef7"></script>
+<script src="fusion-data.js?v=a3f6b82f"></script>
+<script src="../p5/fusion.js?v=986ac4fb"></script>
+<script src="game.js?v=774f023b"></script>
+<script src="../p5/app.js?v=1d610137"></script>
+<script src="../shared/fusion-panel.js?v=84eba53a"></script>
+</body>
+</html>

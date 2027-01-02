@@ -122,30 +122,44 @@ h2 img{display:block;height:auto}
 .p4r{--b:#fff301;--c:#2a1a00;position:relative;overflow:hidden;min-height:224px;padding-block:18px}
 .p4r img{display:block;width:auto;height:188px}.p4r h2,.p4r span{position:relative;z-index:1}
 .p4r i{position:absolute;inset:0 var(--end,190px) 0 auto;width:140px;transform:skewX(-5deg);background:linear-gradient(90deg,#0ff 0 25%,#0f0 25% 50%,#f0f 50% 75%,red 75%)}
-.row:has(.p5){grid-auto-flow:row;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)}
-.p5{container-type:inline-size;--b:#e60012;--c:#fff;position:relative;isolation:isolate;overflow:hidden;flex-wrap:nowrap;justify-content:flex-start;gap:clamp(18px,4cqw,46px);min-height:340px;padding-block:22px}
-.p5::before{content:"";position:absolute;z-index:-3;inset:0 0 0 48%;background:url(p5/ui/stars.svg) right top/cover;clip-path:polygon(30% 0,100% 0,100% 100%,10% 100%,24% 58%,14% 52%)}
-.p5::after{content:"";position:absolute;z-index:-2;left:0;bottom:0;width:62%;height:100%;background:#000;clip-path:polygon(0 0,50% 0,45% 34%,52% 42%,46% 100%,0 100%)}
-.logo5{flex:none;display:block;transition:rotate .1s steps(2)}.logo5 img{display:block;width:clamp(170px,27cqw,290px);height:auto}
+.five{container-type:inline-size;position:relative;isolation:isolate;overflow:hidden;display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;min-height:500px;background:#e60012}
+.five .bg{position:absolute;inset:0;z-index:-5}
+.five i.stars5{background:url(p5/ui/stars.svg) 0 0/56cqw auto;clip-path:polygon(25% 0,60% 0,57% 34%,63% 48%,55% 100%,20% 100%,23% 62%,17.5% 48%)}
+.five i.ribs5{background:#160504 url(p5r/ui/ribs.svg) 62% 50%/66cqw auto;clip-path:polygon(53% 0,100% 0,100% 100%,47% 100%,51% 63%,45% 46%,52% 36%)}
+.five i.left5{background:#000;clip-path:polygon(0 0,15% 0,13.4% 34%,16.6% 44%,12% 100%,0 100%);z-index:-4}
+.five i.edge5{z-index:-2;background:linear-gradient(170deg,#7a2e10,#f0c566 25%,#fff2c0 44%,#c98532 60%,#7a2e10 74%,#fff2c0);clip-path:polygon(80.4% 0,100% 0,100% 100%,75.4% 100%,79.4% 60%,76% 46%,81.4% 34%)}
+.five i.right5{z-index:-2;background:#0b0303;clip-path:polygon(81% 0,100% 0,100% 100%,76% 100%,80% 60.5%,76.7% 46.5%,82% 33.5%)}
+.p5,.p5r{--b:transparent;--c:#fff;position:static;flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:16px;padding-block:24px}
+.p5{align-items:flex-start}.p5r{align-items:flex-start;justify-self:end;width:21cqw;padding-left:0;padding-right:0}
+.logo5{flex:none;display:block;transition:rotate .1s steps(2)}.logo5 img{display:block;width:clamp(150px,15.6cqw,250px);height:auto}.logor img{width:clamp(170px,17.4cqw,280px)}
 .logo5:hover{rotate:-3deg}.logo5:focus-visible{outline:4px solid #00d9e8;outline-offset:6px}
-.ransom{display:grid;justify-items:start;gap:7px;margin-left:clamp(0px,1.4cqw,16px)}
-.ransom a{position:relative;isolation:isolate;padding:2px 20px 3px 14px;color:#fff;text-decoration:none;font-size:clamp(24px,3.7cqw,38px);line-height:1.04;white-space:nowrap;filter:drop-shadow(2px 0 var(--o)) drop-shadow(-2px 0 var(--o)) drop-shadow(0 2px var(--o)) drop-shadow(0 -2px var(--o));--t:#fff;--o:#000}
+.ransom{display:grid;justify-items:start;gap:7px;margin-left:0}
+.ransom a{position:relative;isolation:isolate;padding:2px 20px 3px 14px;color:#fff;text-decoration:none;font-size:clamp(23px,2.45cqw,37px);line-height:1.04;white-space:nowrap;filter:drop-shadow(2px 0 var(--o)) drop-shadow(-2px 0 var(--o)) drop-shadow(0 2px var(--o)) drop-shadow(0 -2px var(--o));--t:#fff;--o:#000}
 .ransom a::before{content:"";position:absolute;z-index:-1;inset:-3px -18px -3px -24px;background:#fff;clip-path:polygon(0 48%,13% 34%,9% 12%,100% 0,90% 38%,97% 100%,16% 92%,17% 70%);transform:scaleX(0);transform-origin:0 50%;transition:transform .12s steps(3)}
 .ransom:not(:has(:hover,:focus-visible)) a:first-child,.ransom a:is(:hover,:focus-visible){color:#000;--t:#000;--o:#fff;outline:0}
 .ransom:not(:has(:hover,:focus-visible)) a:first-child::before,.ransom a:is(:hover,:focus-visible)::before{transform:none}
 .ransom i{display:inline-block;font-style:normal;font-size:calc(1em*var(--z));transform:rotate(var(--r));margin-right:.025em}
 .ransom .a{font-family:Anton}.ransom .b{font-family:Slab}.ransom .c{font-family:Didone}.ransom .d{font-family:Franklin;font-weight:900}
 .ransom .x{background:var(--t);color:var(--o);padding:0 .09em .04em;margin:0 .06em 0 .03em}
-.joker{position:absolute;z-index:-1;right:2cqw;bottom:-7%;height:min(104%,39cqw);width:auto}
-.next5{position:absolute;right:16px;bottom:16px;padding:9px 20px 10px 24px;background:#000;color:#fff;font:800 17px/1.2 Franklin,sans-serif;text-align:right;transform:rotate(-3deg);clip-path:polygon(4% 8%,100% 0,97% 100%,0 92%)}
-.next5 b{display:block;font-size:44px;font-weight:900;font-style:oblique 10deg;letter-spacing:-.05em;line-height:.95}
-@container(max-width:760px){.joker{right:-7cqw;height:min(80%,48cqw)}.next5{display:none}.ransom{align-self:start;margin-top:8px}.logo5{align-self:start;margin-top:26px}}
-@container(max-width:460px){.logo5{margin-top:14px}.logo5 img{width:142px}.ransom a{font-size:25px;padding-left:10px}.ransom a:nth-child(n){margin-left:0}.ransom a::before{inset-inline:-10px -8px}.joker{height:44cqw;right:-4cqw}}
-@media(max-width:820px){.row:has(.p5){grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.p5{min-height:400px}.p5::before{inset:58% 0 0 0;clip-path:polygon(0 40%,46% 22%,50% 0,100% 8%,100% 100%,0 100%)}.p5::after{width:86%}}
+.joker,.kasumi{position:absolute;z-index:-3;bottom:0;width:auto;pointer-events:none}
+.joker{left:24cqw;height:min(94%,34cqw);bottom:-5%}
+.kasumi{right:14.5cqw;height:min(97%,36cqw)}
+.royal a::before{background:linear-gradient(100deg,#d99a3e,#fff2c0 40%,#f0c566 70%,#c98532)}
+.next5{position:absolute;padding:8px 20px 9px 24px;background:#000;color:#fff;font:800 16px/1.2 Franklin,sans-serif;text-align:right;transform:rotate(-3deg);clip-path:polygon(4% 8%,100% 0,97% 100%,0 92%)}
+#next5{left:17.5cqw;bottom:18px}#nextr{right:25.5cqw;bottom:18px;color:#fff2c0;rotate:5deg}
+.next5 b{display:block;font-size:40px;font-weight:900;font-style:oblique 10deg;letter-spacing:-.05em;line-height:.95}
+@container(max-width:1150px){.next5{display:none}}
+@media(max-width:960px){
+.row.five{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr;min-height:800px}
+.five i.stars5{inset:0 0 42% 0;background:url(p5/ui/stars.svg) 100% 0/90cqw auto;clip-path:polygon(52% 0,100% 0,100% 100%,60% 92%,38% 100%,48% 56%,42% 48%)}
+.five i.ribs5{inset:46% 0 0 0;background:#160504 url(p5r/ui/ribs.svg) 100% 0/cover;clip-path:polygon(0 14%,30% 6%,44% 14%,72% 0,100% 9%,100% 100%,0 100%)}
+.five i.left5{inset:0 0 50% 0;clip-path:polygon(0 0,34% 0,29% 40%,36% 50%,26% 100%,0 86%)}
+.five i.edge5{display:none}.five i.right5{inset:50% 0 0 0;z-index:-4;clip-path:polygon(0 10%,24% 2.5%,33% 5.5%,37% 44%,31% 54%,34% 100%,0 100%)}
+.p5,.p5r{padding:22px var(--pad);width:auto;justify-self:stretch;align-items:flex-start}
+.five .joker{left:auto;right:-5cqw;height:min(330px,56cqw);bottom:50%}.five .kasumi{right:0;height:min(370px,66cqw);bottom:0}
+.ransom a{font-size:clamp(24px,5cqw,34px)}}
+@media(max-width:460px){.five .ransom a{padding-left:10px}.five .ransom a::before{inset-inline:-10px -8px}}
 @media(prefers-reduced-motion:reduce){.logo5,.ransom a::before{transition:none}}
-.p5r{--b:#0a0a0a;--c:#fff}
-.p5r h2{font-stretch:68%;font-style:italic;font-weight:900}
 .meta{--b:#123f45;--c:#f3d9a2}.meta h2{font-stretch:88%;font-weight:700;letter-spacing:-.01em}
 footer{padding:14px var(--pad);font-size:14px;color:#03293f}
 @media(max-width:820px){.p4g{--join:180deg}.p4r{--end:120px;min-height:180px}.p4r img{height:140px}.p4r i{width:90px}.row{grid-auto-flow:row}main{grid-template-rows:none}.game{padding-block:18px}}
@@ -161,6 +175,7 @@ footer{padding:14px var(--pad);font-size:14px;color:#03293f}
     <a href="p4/index.html" title="Persona 4"><img src="logos/p4-icon.png" alt="Persona 4" width="132" height="132"></a>
     <a href="p4g/index.html" title="Persona 4 Golden"><img src="logos/p4g-icon.png" alt="Persona 4 Golden" width="132" height="132"></a>
     <a href="p5/index.html" title="Persona 5"><img src="logos/p5-icon.svg" alt="Persona 5" width="132" height="132"></a>
+    <a href="p5r/index.html" title="Persona 5 Royal"><img src="logos/p5r-r.webp" alt="Persona 5 Royal" width="495" height="455"></a>
   </nav>
 </header>
 <main>
@@ -232,7 +247,8 @@ footer{padding:14px var(--pad);font-size:14px;color:#03293f}
   <div class="row">
     <div class="game p4r"><h2><img src="logos/p4r.webp" alt="Persona 4 Revival" width="900" height="589"></h2><i aria-hidden="true"></i><span>Planned</span></div>
   </div>
-  <div class="row">
+  <div class="row five">
+    <i class="bg stars5"></i><i class="bg ribs5"></i><i class="bg left5"></i><i class="bg edge5"></i><i class="bg right5"></i>
     <div class="game p5">
       <h2><a class="logo5" href="p5/index.html"><img src="p5/logo.svg" alt="Persona 5" width="437" height="247"></a></h2>
       <nav class="ransom" aria-label="Persona 5">
@@ -245,7 +261,18 @@ footer{padding:14px var(--pad);font-size:14px;color:#03293f}
       <img class="joker" src="p5/ui/p11.webp" alt="" width="667" height="586">
       <div class="next5" id="next5"></div>
     </div>
-    <div class="game p5r"><h2>Persona 5 Royal</h2><span>Planned</span></div>
+    <div class="game p5r">
+      <h2><a class="logo5 logor" href="p5r/index.html"><img src="logos/p5r.webp" alt="Persona 5 Royal" width="1000" height="687"></a></h2>
+      <nav class="ransom royal" aria-label="Persona 5 Royal">
+        <a href="p5r/index.html#calendar">Calendar</a>
+        <a href="p5r/index.html#confidants">Confidants</a>
+        <a href="p5r/index.html#requests">Requests</a>
+        <a href="p5r/index.html#bosses">Bosses</a>
+        <a href="p5r/index.html#compendium">Personas</a>
+      </nav>
+      <img class="kasumi" src="p5r/ui/pose-kasumi.webp" alt="" width="718" height="620">
+      <div class="next5" id="nextr"></div>
+    </div>
   </div>
   <div class="row">
     <div class="game meta"><h2>Metaphor: ReFantazio</h2><span>Planned</span></div>
@@ -280,13 +307,15 @@ function inaba(key, box, end, total) {
 inaba('p4-schedule', 'next4', '1225', 260);
 inaba('p4g-schedule', 'nextg', '0215', 313);
 const at5 = k => new Date(+k.slice(0, 2) < 4 ? 2017 : 2016, +k.slice(0, 2) - 1, +k.slice(2));
-{
+for (const [key, box, end, total] of [['p5-schedule', 'next5', '1224', 261], ['p5r-schedule', 'nextr', '0202', 301]]) {
   let done = [];
-  try { done = Object.keys(JSON.parse(localStorage.getItem('p5-schedule')).day).filter(k => /^\d{4}$/.test(k)).sort((a, b) => at5(a) - at5(b)); } catch (e) {}
+  try { done = Object.keys(JSON.parse(localStorage.getItem(key)).day).filter(k => /^\d{4}$/.test(k)).sort((a, b) => at5(a) - at5(b)); } catch (e) {}
   const day = done.length ? at5(done.at(-1)) : at5('0408');
   day.setDate(day.getDate() + 1);
-  if (day > at5('1224')) day.setTime(at5('0319').getTime());
-  document.getElementById('next5').innerHTML = `<b>${day.getMonth() + 1}/${day.getDate()}</b>${WEEK[day.getDay()]}${done.length ? `<br>${done.length} of 261 Days Done` : ''}`;
+  if (day > at5(end)) day.setTime(at5(key[2] === 'r' ? '0203' : '0319').getTime());
+  document.getElementById(box).innerHTML = `<b>${day.getMonth() + 1}/${day.getDate()}</b>${WEEK[day.getDay()]}${done.length ? `<br>${done.length} of ${total} Days Done` : ''}`;
+}
+{
   for (const a of document.querySelectorAll('.ransom a')) {
     const word = a.textContent, pick = { Requests: 3, Bosses: 1 }[word];
     let h = [...word].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7), last = '';

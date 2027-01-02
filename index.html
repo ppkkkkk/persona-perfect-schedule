@@ -50,7 +50,9 @@ h2 img{display:block;height:auto}
 .today span{display:block;margin-top:8px;font-weight:750;font-size:15px;color:#cfeaff}
 @container(max-width:860px){.today{display:none}}
 @container(max-width:620px){.fesin{padding-right:0}.cmd{flex-direction:column;align-items:start;gap:16px}.cmd::before{right:-34px;top:calc(50% - 620px)}.logo img{width:196px}.menu{margin-left:58px}.menu a{min-height:46px}}
-.p3r{--b:#1236c4;--c:#7fe9ff}.p3r h2{font-stretch:75%;font-size:clamp(28px,3.8vw,66px);color:#fff}
+.p3r{--b:#0a2cae;--c:#fff;container-type:inline-size;position:relative;isolation:isolate;overflow:hidden;display:block;padding:0;min-height:320px;background:#0a2cae url(logos/p3r-water.webp) 50% 50%/100% 100%}
+.p3r img{position:absolute;right:9cqw;top:50%;translate:0 -58%;display:block;width:min(47cqw,460px);height:auto}
+.p3r span{position:absolute;left:4cqw;bottom:clamp(20px,4cqw,34px);font-size:clamp(30px,8cqw,68px);font-weight:900;font-stretch:88%;font-style:italic;line-height:.9;letter-spacing:-.05em}
 @property --cut{syntax:"<length-percentage>";inherits:true;initial-value:50%}
 .p3p{--pw:clamp(270px,23vw,400px);--cut:calc(50% + var(--pw)/2);--tall:470px;position:relative;isolation:isolate;display:block;padding:0;min-height:400px;overflow:hidden;transition:--cut .4s cubic-bezier(.3,0,.1,1)}
 .p3p:has(.mk:hover,.mk :focus-visible){--cut:calc(50% + var(--pw)/2 + 5%)}
@@ -196,7 +198,7 @@ footer{padding:14px var(--pad);font-size:14px;color:#03293f}
         <div class="today" id="today"></div>
       </div>
     </div>
-    <div class="game p3r"><h2>Persona 3 Reload</h2><span>Planned</span></div>
+    <div class="game p3r"><h2><img src="logos/p3r.webp" alt="Persona 3 Reload" width="1060" height="758"></h2><span>Planned</span></div>
   </div>
   <div class="row">
     <div class="game p3p">

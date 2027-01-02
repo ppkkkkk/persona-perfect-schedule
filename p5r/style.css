@@ -23,7 +23,7 @@
 .day .e em{color:var(--gold)}
 #date::before{background:var(--bar)}
 .at-e{--edge:var(--gold)}
-#fuse{background:#120403;color:var(--pale);box-shadow:0 0 0 4px #000,0 0 0 7px var(--gold)}#fuse circle{fill:currentColor}#fuse:hover{background:var(--gold);color:#1c0702}
+#fuse .rim{fill:var(--gold)}#fuse .chain{fill:#1c0d02;stroke:var(--gold)}
 
 /* Sprites with more rows */
 .tarot{background:url(ui/tarot.webp) calc(var(--x)*100%/6) calc(var(--y)*100%/3)/700% 400%}

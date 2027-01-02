@@ -156,7 +156,6 @@ function bust(z, k) {
   const mine = G.bust && G.bust(z, k);
   if (mine) return mine;
   const w = WHO[z.a], warm = k >= '0601' && k < '1001', n = free(k) ? warm ? 2 : 3 : warm ? 0 : 1;
-  if (z.a === 'Tower') return 'c-shinya';
   if (z.a === 'Fool') return `b-igor-${z.r > 5 ? 1 : 0}`;
   return `b-${WEAR[w] ? w + WEAR[w][n] : z.a === 'Strength' ? 'caroline' : z.a === 'Temperance' && z.how ? 'kawakamiM' : w}-${MOOD[z.r % 11 || 0]}`;
 }

@@ -124,8 +124,8 @@ input[type=checkbox]:checked{background:var(--red) linear-gradient(135deg,transp
 .at-e .co::before{background:#fff}
 .art{position:absolute;z-index:-1;overflow:hidden;pointer-events:none}
 .art img{position:absolute;bottom:-5px;max-width:none}
-.pose{position:relative;display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;min-height:164px;align-items:start}
-.pose .art{z-index:-1;right:-9px;bottom:0;top:-40px;left:0}.pose .art img{right:-16px;bottom:-6px;height:186px;width:auto}.pose .ink img{bottom:-8px}
+.pose{position:relative;display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;min-height:178px;align-items:start}
+.pose .art{z-index:-1;right:-3px;bottom:0;top:-9px;left:0}.pose .art img{right:-2px;bottom:0;width:184px;height:172px;object-fit:contain;object-position:62% 100%;filter:drop-shadow(-7px 0 0 #6b0008)}
 .note{position:relative;isolation:isolate;margin:-10px -4px 0;padding:12px 20px 13px;font-weight:700;font-size:16.5px;line-height:1.4;min-height:20px}
 .note::before,.note::after{content:"";position:absolute;z-index:-1;inset:0;background:#fff;clip-path:polygon(0 5px,38% 0,100% 4px,calc(100% - 7px) 100%,55% calc(100% - 4px),6px 100%)}.note::after{inset:3px 4px;background:#000}
 .note p+p{margin-top:4px;color:#dcdcdc;font-weight:600}
@@ -364,8 +364,15 @@ td button{min-height:32px;padding:1px 15px;font-size:15.5px;font-weight:800;back
 .saver{max-width:760px}textarea{min-height:130px;resize:vertical;font-weight:500}
 
 /* Fusion */
-#fuse{position:fixed;z-index:40;right:22px;bottom:20px;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 26px 7px 18px;background:#1236ff;color:#fff;font-weight:900;font-size:19px;box-shadow:0 0 0 4px #000,0 0 0 7px #fff}
-#fuse svg{width:26px;height:26px}#fuse:hover{background:#fff;color:#1236ff}
+#fuse{position:fixed;z-index:40;right:10px;bottom:8px;width:192px;padding:0;background:none;color:#fff;transition:transform .14s cubic-bezier(.2,.9,.3,1.3)}
+#fuse svg{display:block;width:100%;height:auto;overflow:visible}
+#fuse .rim{fill:#fff}#fuse .lit{fill:#3447c8}#fuse .chain{fill:#05060f;stroke:#c9d0ff;stroke-width:1.3;fill-rule:evenodd;transition:translate .16s}
+#fuse .v1{stop-color:#4a63ff}#fuse .v2{stop-color:#1a2cc4}#fuse .v3{stop-color:#070b3d}#fuse stop{transition:stop-color .14s}
+#fuse :is(.doorl,.doorr){transition:translate .2s cubic-bezier(.2,.9,.3,1)}
+#fuse text{font:900 25px Franklin,sans-serif;letter-spacing:-.03em;fill:#fff;stroke:#000;stroke-width:9px;stroke-linejoin:round;paint-order:stroke fill}#fuse .big{font-size:49px;letter-spacing:-.05em;stroke-width:12px}
+#fuse:is(:hover,:focus-visible,[aria-expanded=true]){transform:rotate(-3deg) scale(1.05)}
+#fuse:is(:hover,:focus-visible,[aria-expanded=true]) .v1{stop-color:#ff3a46}#fuse:is(:hover,:focus-visible,[aria-expanded=true]) .v2{stop-color:#e60012}#fuse:is(:hover,:focus-visible,[aria-expanded=true]) .v3{stop-color:#7a0009}
+#fuse:is(:hover,:focus-visible,[aria-expanded=true]) .doorl{translate:-62px 0}#fuse:is(:hover,:focus-visible,[aria-expanded=true]) .doorr{translate:66px 0}#fuse:is(:hover,:focus-visible,[aria-expanded=true]) .chain{translate:0 9px}
 #fusion{position:fixed;z-index:50;right:0;top:0;bottom:0;width:min(470px,100vw);display:flex;flex-direction:column;background:#04104a;box-shadow:0 0 0 5px #000,0 0 0 9px #fff}
 .fbar{display:flex;align-items:center;padding:14px 16px;background:#000}.fbar h2{margin-right:auto;font-size:24px;font-weight:900}
 .fbar button,.fact{min-height:38px;padding:2px 18px;background:#fff;color:#000;font-weight:800}.fbar button:hover,.fact:hover{background:#5f8bff}
@@ -396,10 +403,11 @@ td button{min-height:32px;padding:1px 15px;font-size:15.5px;font-weight:800;back
 @keyframes cutin{0%{clip-path:polygon(0 0,0 0,-14% 100%,-14% 100%)}100%{clip-path:polygon(0 -10%,120% -10%,106% 110%,-14% 110%)}}
 @keyframes slide{from{transform:translateX(70px)}}
 @keyframes rise{from{translate:26px 0}}
+@keyframes enter{from{translate:210px 0}}
 .slam{animation:slam .24s steps(6)}.drop{animation:drop .22s steps(5)}
 .deal .slab{animation:cutin .26s cubic-bezier(.2,.8,.2,1)}
 .deal .say li{animation:slide .2s cubic-bezier(.2,.9,.3,1.2) .1s backwards}.deal .say li:nth-child(2){animation-delay:.15s}.deal .say li:nth-child(3){animation-delay:.2s}
-.deal .co .art img{animation:rise .2s steps(4) .06s backwards}
+.deal .co .art img{animation:enter .34s cubic-bezier(.16,.84,.3,1) .08s backwards}
 section:not([hidden])>.head h1{animation:shake .22s steps(3)}section:not([hidden])>.head .art img{animation:rise .2s steps(4)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -420,7 +428,7 @@ main,footer{padding:16px 16px 34px}
 .head{padding:44px 16px 24px 18px;min-height:206px}.head::before{inset:96px 0 0}.head::after{inset:101px 5px 5px 4px;background:#000}
 .head>.art{top:0;bottom:auto;height:98px;right:8px;width:240px}.head>.art img,.head>.a12 img{height:128px;bottom:-34px;right:0}.head>.a12 img{height:104px;bottom:-6px}
 .head h1{font-size:clamp(38px,12vw,58px)}
-.slab{padding:26px 14px 18px 16px}.co{padding:14px 12px}.pose{grid-template-columns:50px minmax(0,1fr)}.pose .tarot{width:50px}.pose .art img{height:174px}
+.slab{padding:26px 14px 18px 16px}.co{padding:14px 12px}.pose{grid-template-columns:50px minmax(0,1fr)}.pose .tarot{width:50px}.pose .art img{right:-4px;width:166px;height:164px}
 .say li{min-width:0}
 .cal{padding:14px 11px 16px}.monthbar{min-height:52px;gap:8px}.monthbar h2{font-size:40px}.months{grid-template-columns:repeat(5,1fr)}.months button{min-height:32px;font-size:15px}
 .week{font-size:14px}.grid{gap:3px}.day{min-height:96px}.top{padding:4px 3px 0 5px;min-height:44px}.day .n{font-size:22px}.head2{width:min(88%,44px);right:50%;translate:50% 0}.day .l{display:none}.day.raid .l,.day.exam .l{display:none}.does{right:50%;translate:50% 0;width:24px;height:24px}
@@ -432,7 +440,7 @@ main,footer{padding:16px 16px 34px}
 .rows>li{gap:10px;padding:12px 16px 14px 12px}.rows .no{min-width:36px;height:36px;font-size:20px}#twins>li{grid-template-columns:auto minmax(0,1fr)}#twins>li>p{grid-column:2}
 .tro{width:62px;height:62px}#wall .hid{width:62px;height:62px}
 .keeper{right:4px}
-#fuse{right:14px;bottom:12px;min-height:42px;padding:3px 18px 4px 12px;font-size:16px;gap:7px}#fuse svg{width:20px;height:20px}
+#fuse{right:6px;bottom:6px;width:124px;min-height:0}
 }
 @media(min-width:621px){.day .lg.xl{font-size:clamp(11.5px,.82vw,14px);letter-spacing:-.05em}}
 @media(min-width:621px) and (max-width:1500px){.day .lg{letter-spacing:-.06em}.day .head2{width:min(46%,42px)}.side1{padding-bottom:84px}}

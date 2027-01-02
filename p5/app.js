@@ -358,7 +358,7 @@ function drawAnswers() {
   const here = days.filter(d => near(d.k)), line = (d, z) => `<li><button data-go="${d.k}">${nice(d.k)}</button><span>${esc(z.t.replace(/^Answer |^TV quiz: /, ''))}</span></li>`, pick = f => here.flatMap(d => d.st.filter(z => f(z, d)).map(z => line(d, z))).join('');
   $('exlater').innerHTML = blind && !ended() ? `<p class="later">${LOCK}Later answers open with their days.</p>` : '';
   $('terms').innerHTML = TERMS.filter(t => near(t[1])).map(([n, a, b]) => `<section class="slab"><h2>${n}</h2><div><ul class="quiz">${pick((z, d) => z.k === 'exam' && d.k >= a && d.k <= b)}</ul></div></section>`).join('');
-  $('quiz').innerHTML = pick(z => z.k === 'class');
+  $('quiz').innerHTML = pick(z => z.k === 'class' && !/chalk/i.test(z.t));
   $('crossd').innerHTML = MONTHS.map(([m]) => [m, cross[0].filter(k => k.startsWith(m) && near(k))]).filter(x => x[1].length).map(([, l]) => l.map(k => `<button data-go="${k}">${nice(k)}</button>`).join('')).join('');
   $('crossw').innerHTML = cross[1].map(w => `<li><span>${esc(w)}</span></li>`).join('');
   $('gain').innerHTML = STATS.map(n => `<li><h3>${n}</h3>${gain[n].map(t => `<p>${esc(t)}.</p>`).join('')}</li>`).join('');

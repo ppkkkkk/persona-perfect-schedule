@@ -58,7 +58,7 @@ const GAME = (() => {
     breaks: [['0409', '0410'], ['0609', '0610'], ['0721', '0831'], ['0907', '0912'], ['1025', '1026'], ['1119', '1123'], ['1224', '1231'], ['0101', '0110']],
     who: { Faith: 'kasumi', Councillor: 'maruki' }, wear: { kasumi: '1236', akechi: '1233' }, tags: { Faith: 'Kasumi Yoshizawa', Councillor: 'Takuto Maruki' },
     bust: (z, k) => z.a === 'Councillor' ? `b-maruki-${[1, 0, 1, 0, 2, 0, 1, 3, 0, 3, 1][z.r || 0]}` : z.a === 'Faith' && k < '0401' ? `b-sumire-${[1, 0, 0, 0, 0, 0, 2, 0, 1, 0, 1, 0][z.r || 0]}` : null,
-    faces: { Yoshizawa: 'ui/h-sumire.svg', Sumire: 'ui/h-sumire.svg' },
+    faces: { Kasumi: 'ui/h-kasumi.svg' },
     first: { 'Kamoshida’s Palace': '0417', 'Madarame’s Palace': '0516', 'Kaneshiro’s Palace': '0620', 'Futaba’s Palace': '0725', 'Okumura’s Palace': '0915', 'Sae’s Palace': '1029', 'Shido’s Palace': '1124', 'Depths of Mementos': '1224', 'Maruki’s Palace': '0112', Mementos: '0507' }
   };
 })();

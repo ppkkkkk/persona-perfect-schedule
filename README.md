@@ -82,6 +82,7 @@ Tick things off as you play. The site remembers your progress in your browser, c
 - The best gear for each party member, and when to buy it
 - Weaknesses of every Shadow and Treasure Demon, and how to talk Shadows into joining
 - All 34 books, 26 drinks, 6 video games and 15 infiltration tools as checklists
+- Floor maps of every Palace, shown on the days you need them
 - A checklist of all 192 Personas and a fusion calculator with Persona 5's own rules
 
 ## Persona 5 Royal
@@ -96,7 +97,8 @@ Tick things off as you play. The site remembers your progress in your browser, c
 - Exam, classroom, TV quiz and crossword answers
 - A plan for every Palace boss and mini-boss, hidden until you ask
 - Books, movies, DVDs, video games and infiltration tools as checklists
-- Weaknesses of every Shadow, a checklist of all 207 Personas and a fusion calculator with Royal's own rules
+- Floor maps of the original seven Palaces and the Depths of Mementos, shown on the days you need them
+- Weaknesses of every Shadow, a checklist of all 207 Personas and a fusion calculator with Royal's own rules, traits and a switch for the 25 DLC Personas
 
 ## Credits
 
@@ -110,6 +112,6 @@ The Persona 4 Golden schedule is based on the guide by [TenSquare3](https://game
 
 The Persona 5 schedule is based on the guide by [Vaelis_RHS](https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74735), checked against [KillScottKill](https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74549), [Kazerok](https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/76146), [the schedule sheet](https://docs.google.com/spreadsheets/d/1dM4MZ_CKiu_EtcSL588-I2avd040YnGfARKEk3ViBck/) by YokA_sun and Finn527, the [trophy guide](https://psnprofiles.com/guide/5919-persona-5-trophy-guide) on PSNProfiles, the calendar of the [Megami Tensei Wiki](https://megamitensei.fandom.com/wiki/Calendar/Persona_5) and the other guides on [GameFAQs](https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs) by Bkstunt_31, Jorep, RagingTasmanian, zanderb23, ridjenite, P_D_N_C, nineline, Eevee-Trainer, xNinjaOfChaosx and Cogito. The portraits, tarot cards, trophy icons and interface graphics come from The Spriters Resource, with shop signs ripped by Lukewarnut.
 
-The Persona 5 Royal route, answers and points follow the [ACE walkthrough](https://aqiu384.github.io/megaten-database/p5r/ace-walkthrough) by aqiu384 and marendarade, with Palace, request and boss advice from [Montyzu](https://psnprofiles.com/guide/11946-persona-5-royal-100-perfect-schedule). It was compared with [Alyookid](https://steamcommunity.com/sharedfiles/filedetails/?id=2877808380), [Lukaight](https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/82271), [sdarkpaladin](https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/79923), [Hurricanehaon](https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/78629), [Bkstunt_31 and Haeravon](https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/78256), the [Japanese wiki](https://wikiwiki.jp/persona5r/allchart), [Samurai Gamers](https://samurai-gamers.com/persona-5/confidants-list-schedule-guide/) and the [trophy guide](https://psnprofiles.com/guides/10572-persona-5-royal) on PSNProfiles. The Kichijoji map follows the one by Haeravon, and the graphics come from The Spriters Resource.
+The Persona 5 Royal route, answers and points follow the [ACE walkthrough](https://aqiu384.github.io/megaten-database/p5r/ace-walkthrough) by aqiu384 and marendarade, with Palace, request and boss advice from [Montyzu](https://psnprofiles.com/guide/11946-persona-5-royal-100-perfect-schedule). It was compared with [Alyookid](https://steamcommunity.com/sharedfiles/filedetails/?id=2877808380), [Lukaight](https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/82271), [sdarkpaladin](https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/79923), [Hurricanehaon](https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/78629), [Bkstunt_31 and Haeravon](https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/78256), the [Japanese wiki](https://wikiwiki.jp/persona5r/allchart), the calendar of the [Megami Tensei Wiki](https://megatenwiki.com/wiki/Calendar_in_Persona_5_Royal), [Samurai Gamers](https://samurai-gamers.com/persona-5/confidants-list-schedule-guide/) and the [trophy guide](https://psnprofiles.com/guides/10572-persona-5-royal) on PSNProfiles. The Palace area names come from [Kamigame](https://kamigame.jp/P5R/), the Kichijoji map follows the one by Haeravon, and the graphics come from The Spriters Resource.
 
 Persona and Metaphor, their logos and the menu icons, portraits, backgrounds, arcana cards and Tartarus art used here belong to Atlus. This is a fan project.

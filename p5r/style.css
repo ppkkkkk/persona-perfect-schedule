@@ -44,13 +44,13 @@
 
 /* Confidants */
 #clist h2>.cut,#clist h2:not(:has(img)){font-size:27px;line-height:1.1;margin-bottom:5px;min-height:0}
-.t-yoshizawa,.t-sumire{--k:#f0c566!important}
+.t-kasumi{--k:#f0c566!important}
 .faces button{width:44px;height:44px}
 .ranks:has(:nth-child(11)){grid-template-columns:repeat(11,1fr)}.ranks:has(:nth-child(11)) :is(button,span){font-size:13px;letter-spacing:-.045em}
 .links h2 .cut{font-size:31px;line-height:1.02;--tile:#000;--on:#fff}
 .say .byphone .gl{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
 .say li small{display:block;font-size:14px;font-weight:700;opacity:.8}
-.t-yoshizawa img,.t-sumire img{object-fit:contain}
+.t-kasumi img{object-fit:contain}
 
 /* Town */
 .rails{position:relative;max-width:1100px;margin:0 0 12px;border:6px solid #000;clip-path:polygon(0 8px,100% 0,calc(100% - 7px) 100%,8px calc(100% - 7px))}

@@ -6,8 +6,8 @@
 <meta name="description" content="A day-by-day calendar for Persona 5 Royal: all 23 Confidants maxed in one playthrough, the third semester, all 33 requests, every answer and all 53 trophies.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="../fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../p5/style.css?v=57ee22bb">
-<link rel="stylesheet" href="style.css?v=ea8f9b83">
+<link rel="stylesheet" href="../p5/style.css?v=b38c4ef9">
+<link rel="stylesheet" href="style.css?v=d330828a">
 </head>
 <body>
 <div class="scene" aria-hidden="true"><i class="shard"></i><i class="dots"></i><i class="ribs"></i><i class="glint g1"></i><i class="glint g2"></i><i class="glint g3"></i><i class="wedge"></i></div>
@@ -77,6 +77,7 @@
     <div class="head"><span class="art"><img src="ui/pose-akechi.webp" alt="" width="667" height="620" loading="lazy"></span><h1 data-cut>Bosses</h1><p id="bcount"></p></div>
     <div class="tools duo"><a href="#bosses">Bosses</a><a href="#shadows">Shadows</a></div>
     <div class="spoilbar"><p>Weaknesses, party and strategy.</p><button class="switch" data-spoil role="switch"><i></i>Boss Spoilers</button></div>
+    <div class="atlasrow" id="atlasrow"></div>
     <div class="foes2" id="blist"></div>
     <div id="blater"></div>
     <div id="minis"><h2 class="sub" id="b-minis">Mini-Bosses</h2><p class="lead">The fights inside each Palace, in the order you meet them.</p><div class="foes2" id="mlist"></div></div>
@@ -187,24 +188,26 @@
   <div class="fopts">
     <label><input type="checkbox" id="fmine"><span>Only Registered</span></label>
     <label title="Leaves out Personas that still need a request or a maxed Confidant"><input type="checkbox" id="flock" checked><span>Skip Locked</span></label>
+    <label title="Adds the 25 Personas sold as DLC"><input type="checkbox" id="fdlc"><span>DLC Personas</span></label>
     <label>Up to Level<input type="number" id="flv" min="1" max="99" inputmode="numeric"></label>
   </div>
   <div id="fbox" tabindex="-1"></div>
   <p class="fby">Fusion rules and data from <a href="https://github.com/aqiu384/megaten-fusion-tool" target="_blank" rel="noopener">megaten-fusion-tool</a> by aqiu384.</p>
 </aside>
 <footer>
-  <p>Built on the work of <a href="https://aqiu384.github.io/megaten-database/p5r/ace-walkthrough">aqiu384 and marendarade</a> (route, answers and points), <a href="https://psnprofiles.com/guide/11946-persona-5-royal-100-perfect-schedule">Montyzu</a> (Palaces, requests and bosses), <a href="https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/82271">Lukaight</a>, <a href="https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/79923">sdarkpaladin</a>, <a href="https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/78629">Hurricanehaon</a> and <a href="https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/78256">Bkstunt_31 and Haeravon</a> (walkthroughs, and the Kichijoji map), <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=2877808380">Alyookid</a>, the <a href="https://wikiwiki.jp/persona5r/allchart">Japanese Persona 5 Royal wiki</a>, <a href="https://samurai-gamers.com/persona-5/confidants-list-schedule-guide/">Samurai Gamers</a> and the <a href="https://psnprofiles.com/guides/10572-persona-5-royal">PSNProfiles trophy guide</a>.</p>
+  <p>Built on the work of <a href="https://aqiu384.github.io/megaten-database/p5r/ace-walkthrough">aqiu384 and marendarade</a> (route, answers and points), <a href="https://psnprofiles.com/guide/11946-persona-5-royal-100-perfect-schedule">Montyzu</a> (Palaces, requests and bosses), <a href="https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/82271">Lukaight</a>, <a href="https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/79923">sdarkpaladin</a>, <a href="https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/78629">Hurricanehaon</a> and <a href="https://gamefaqs.gamespot.com/ps4/260936-persona-5-royal/faqs/78256">Bkstunt_31 and Haeravon</a> (walkthroughs, and the Kichijoji map), <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=2877808380">Alyookid</a>, the <a href="https://wikiwiki.jp/persona5r/allchart">Japanese Persona 5 Royal wiki</a>, the <a href="https://megatenwiki.com/wiki/Calendar_in_Persona_5_Royal">Megami Tensei Wiki</a> (calendar), <a href="https://kamigame.jp/P5R/">Kamigame</a> (Palace areas), <a href="https://samurai-gamers.com/persona-5/confidants-list-schedule-guide/">Samurai Gamers</a> and the <a href="https://psnprofiles.com/guides/10572-persona-5-royal">PSNProfiles trophy guide</a>.</p>
   <p>This is a fan project. Persona 5 Royal, its logo, art and characters belong to Atlus. The graphics come from The Spriters Resource.</p>
 </footer>
 <script src="../shared/glyphs.js?v=4b2d336e"></script>
 <script src="../shared/shadows.js?v=fc0abc6f"></script>
 <script src="shadow-data.js?v=71230e9d"></script>
 <script src="../shared/lock.js?v=f15d2a29"></script>
-<script src="data.js?v=a807cef7"></script>
-<script src="fusion-data.js?v=a3f6b82f"></script>
-<script src="../p5/fusion.js?v=986ac4fb"></script>
-<script src="game.js?v=774f023b"></script>
-<script src="../p5/app.js?v=5adbfd9d"></script>
-<script src="../shared/fusion-panel.js?v=84eba53a"></script>
+<script src="data.js?v=834c50e8"></script>
+<script src="fusion-data.js?v=5c64f197"></script>
+<script src="../p5/fusion.js?v=8f7d579a"></script>
+<script src="game.js?v=ff78f017"></script>
+<script src="../p5/maps.js?v=8dc6ef1a"></script>
+<script src="../p5/app.js?v=7556b71e"></script>
+<script src="../shared/fusion-panel.js?v=033b3156"></script>
 </body>
 </html>

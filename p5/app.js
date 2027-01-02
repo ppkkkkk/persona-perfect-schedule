@@ -200,7 +200,7 @@ const bossKey = b => 'b' + (b.k || 'x') + slug(b.n);
 const seen = b => spoil || !b.k || shown.has(bossKey(b)) || shown.has('d' + b.k);
 const bossTag = b => `<p class="tag"><span>${esc(b.at)}</span>${b.lv ? `<span>Level ${b.lv}</span>` : ''}${b.hp ? `<span>${esc(b.hp)}</span>` : ''}</p>`;
 const team = p => {
-  const at = n => p.indexOf(n), l = ['Ryuji', 'Morgana', 'Ann', 'Yusuke', 'Makoto', 'Haru', 'Akechi', 'Yoshizawa', 'Sumire'].filter(n => at(n) >= 0).sort((x, y) => at(x) - at(y));
+  const at = n => p.indexOf(n), l = ['Ryuji', 'Morgana', 'Ann', 'Yusuke', 'Makoto', 'Haru', 'Akechi', 'Kasumi'].filter(n => at(n) >= 0).sort((x, y) => at(x) - at(y));
   return `<div class="team"><b>Bring</b>${l.map((n, i) => `${i && / or /.test(p.slice(at(l[i - 1]), at(n))) ? '<i>or</i>' : ''}<span class="t-${n.toLowerCase()}"><img src="${G.faces && G.faces[n] || `${G.art || 'ui/'}h-${n.toLowerCase()}.svg`}" alt="" loading="lazy"><em>${n}</em></span>`).join('') || `<span class="any">${esc(p[0].toUpperCase() + p.slice(1))}</span>`}</div>`;
 };
 const bossInfo = b => `${hits('Weak To', b.w, 'weak')}${hits('Avoid', b.x, 'bad')}${team(b.p)}${b.u.length ? `<div class="use"><b>Equip</b><ul>${b.u.map(([n, why]) => `<li><button class="mini" data-fuse="${esc(n)}">${esc(n)}</button><span>${esc(why[0].toUpperCase() + why.slice(1))}.</span></li>`).join('')}</ul></div>` : ''}<ol class="plan">${b.t.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
@@ -258,7 +258,7 @@ function drawPanel(focus) {
     const bosses = foes.length || subs.length ? `<section class="slab foes"><h2>${foes.length + subs.length > 1 ? 'Bosses' : 'Boss'}</h2><div>${open ? `${subs.map(m => `<div class="foe"><h3>${esc(m.n)}</h3>${miniInfo(m)}</div>`).join('')}${foes.map(b => `<div class="foe"><h3>${esc(b.n)}</h3>${bossTag(b)}${bossInfo(b)}</div>`).join('')}` : `<button class="reveal" data-show="d${cur}">Show Boss Spoilers</button>`}${spoilSwitch()}</div></section>` : '';
     $('panel').innerHTML = `
       ${misses.length ? `<div class="heed"><h2>Do Not Miss</h2>${misses.map(badge).join('')}</div>` : ''}
-      ${part('d')}${bosses}
+      ${part('d')}${atlas().slab()}${bosses}
       ${runs.length ? `<section class="slab"><h2>Requests Today</h2><div>${runs.map(r => box('req', slug(r.t), `${glyph('quest')}<span>${esc(r.t)}<small>${esc(r.at)}.${r.lv ? ` Level ${r.lv}.` : ''}${r.w.length ? ` Weak to ${r.w.join(' and ')}.` : ' No weakness.'}</small></span>`)).join('')}</div></section>` : ''}
       ${part('e')}
       ${rest.length ? `<section class="slab"><h2>Trophies Today</h2><div>${rest.map(badge).join('')}</div></section>` : ''}
@@ -320,6 +320,8 @@ function drawBosses() {
   document.querySelector('#v-bosses .spoilbar [data-spoil]').setAttribute('aria-checked', spoil);
   const known = boss.filter(b => b.k ? near(b.k) : ended());
   $('blater').innerHTML = laterLine(boss.length - known.length, 'bosses appear');
+  $('atlasrow').innerHTML = atlas().row();
+  $('atlasrow').hidden = !$('atlasrow').innerHTML;
   $('blist').innerHTML = known.map(b => `<div class="slab ${S.boss[slug(b.n)] ? 'got' : ''}"><h2>${seen(b) ? esc(b.n) : 'Story Boss'}</h2><div>${bossTag(b)}<p class="go">${b.k ? `<button data-go="${b.k}">${nice(b.k)}</button>` : ''}<label class="tick"><input type="checkbox" data-g="boss" data-key="${slug(b.n)}" ${S.boss[slug(b.n)] ? 'checked' : ''}><span>Beaten</span></label></p>${seen(b) ? bossInfo(b) : `<button class="reveal" data-show="${bossKey(b)}">Show Boss Spoilers</button>`}</div></div>`).join('');
   const groups = mini.map(p => ({ at: p.at, l: p.l.filter(m => near(m.k)) })).filter(p => p.l.length);
   $('minis').hidden = !groups.length;

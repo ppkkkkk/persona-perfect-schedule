@@ -116,6 +116,23 @@ input[type=checkbox]:checked{background:var(--red) linear-gradient(135deg,transp
 .step:has(:checked)>span{opacity:.55;text-decoration:line-through;text-decoration-thickness:2px}
 .k-tip .gl,.k-key .gl{background:var(--red);color:#fff}
 
+/* Palace maps */
+.mapbar{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:8px;align-items:center;text-align:center}
+.mapbar p{font-size:17px;line-height:1.25;font-weight:900}.mapbar small{display:block;font-size:14px;font-weight:600}
+.mapbar button,.afoot>button{min-height:36px;padding:0;background:var(--red);color:#fff;font-size:15px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.mapview{display:block;width:100%;margin-top:10px;padding:14px;background:#111 repeating-linear-gradient(117deg,transparent 0 34px,#1b1b1b 34px 36px);clip-path:polygon(0 4px,100% 0,calc(100% - 5px) 100%,4px calc(100% - 4px));cursor:zoom-in}
+.mapview img{display:block;width:100%;height:250px;object-fit:contain}.mapview:hover img{filter:brightness(1.15)}
+.mapn{margin-top:6px;text-align:center;font-size:14.5px;font-weight:700}
+.atlasrow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;width:fit-content;margin:0 0 22px;padding:9px 14px 10px;background:#000;font-weight:900}.atlasrow[hidden]{display:none}
+.atlasrow b{margin-right:8px}.atlasrow button,#atlas nav button,#atlas [data-shut]{min-height:34px;padding:2px 16px;background:#fff;color:#000;font-size:15.5px;font-weight:800;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+:is(.atlasrow,#atlas nav) button:is(:hover,[aria-pressed=true]),#atlas [data-shut]:hover{background:var(--red);color:#fff}
+#atlas{width:min(1180px,100vw - 28px);height:min(860px,100dvh - 28px);max-width:none;max-height:none;margin:auto;padding:20px 24px 18px;border:0;background:#000;color:#fff;box-shadow:0 0 0 4px #fff,0 0 0 9px var(--red)}
+#atlas[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px}#atlas::backdrop{background:#000b}
+.atop{display:flex;justify-content:space-between;align-items:center}.atop h2{font-size:30px;font-weight:900}#atlas nav{display:flex;flex-wrap:wrap;gap:6px}
+.abig{min-height:0;padding:16px;background:#111 repeating-linear-gradient(117deg,transparent 0 46px,#1b1b1b 46px 48px)}.abig img{display:block;width:100%;height:100%;object-fit:contain}
+.afoot{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center;text-align:center;font-size:19px}.afoot b{font-weight:900}.afoot small{font-weight:600;font-size:15px}.anote{grid-column:1/-1;color:#d6d6d6}
+:is(.mapbar,.afoot) button:disabled{opacity:.3}
+
 /* Confidants on a day */
 .co{position:relative;isolation:isolate;margin:14px 0 18px;padding:14px 14px 16px 14px;color:#fff}
 
@@ -424,7 +441,7 @@ header{position:static;width:auto;pointer-events:auto;height:auto;padding:12px 1
 main,footer{padding:16px 16px 34px}
 }
 @media(max-width:960px){.two{display:block}.cal{position:relative;top:0}.side1{margin-top:26px}.day{min-height:104px}}
-@media(max-width:620px){
+@media(max-width:620px){#atlas{padding:14px 12px}#atlas nav button{min-height:32px;padding:1px 11px;font-size:14px}.atop h2{font-size:24px}.abig{padding:8px}
 .head{padding:44px 16px 24px 18px;min-height:206px}.head::before{inset:96px 0 0}.head::after{inset:101px 5px 5px 4px;background:#000}
 .head>.art{top:0;bottom:auto;height:98px;right:8px;width:240px}.head>.art img,.head>.a12 img{height:128px;bottom:-34px;right:0}.head>.a12 img{height:104px;bottom:-6px}
 .head h1{font-size:clamp(38px,12vw,58px)}

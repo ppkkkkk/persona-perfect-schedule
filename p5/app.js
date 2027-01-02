@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const { days, ach, req, boss, conf, twins, comp, palace, books, games, drinks, tools, demons, mood, puz, leave, cross, gain, decor, wash, mini, gear, movies, dvds, trades, jazz, jazzn, crane } = DATA;
+const { days, ach, req, boss, conf, twins, comp, palace, books, games, drinks, tools, demons, mood, puz, leave, cross, gain, decor, wash, mini, gear, movies, dvds, trades, jazz, jazzn, crane, stops, maps, areas } = DATA;
 const G = typeof GAME === 'undefined' ? {} : GAME, KEEP = G.keep || 'p5', ARCANA = FUSION.arcana;
 const byKey = Object.fromEntries(days.map(d => [d.k, d]));
 const MONTHS = G.months || [['04', 'April'], ['05', 'May'], ['06', 'June'], ['07', 'July'], ['08', 'August'], ['09', 'September'], ['10', 'October'], ['11', 'November'], ['12', 'December'], ['03', 'March']];
@@ -370,9 +370,12 @@ const shades = shadowList({ list: SHADOWS, tabs: $('shtabs'), input: $('shq'), h
 
 const SHOPS = [['Untouchable', 'iwai', /Untouchable/, 'Iwai’s airsoft shop on Central Street. Buys your treasure and sells every weapon.'], ['Takemi’s Clinic', 'takemi', /Takemi’s clinic|from Takemi/, 'In the backstreets of Yongen-Jaya. SP Adhesive 3 opens at rank 5 and costs half from rank 7.'], ['Second-Hand Shop', 'recycle', /[Ss]econd-hand shop/, 'In Yongen-Jaya. Tool materials, a console and the odd game.'], ['Flower Shops', 'flower', /^(?!Take).*flower shop/, 'One in Shibuya’s Underground Mall, one in Shinjuku. Feed your room plant for Kindness.'], ['Bookstores', 'book', /bookstore/, 'Shibuya, Shinjuku and Jinbocho all stock different books.'], ['Akihabara Shops', 'retro', /Akihabara (machine|retro)/, 'Open from September. Machine parts for tools and the last video games.'], ['Shady Commodities', 'shady', /Shady Commodities/, 'Online, once you repair the old laptop.']];
 const readOn = b => days.findLast(d => d.st.some(z => z.k === 'book' && /^Read/.test(z.t) && (z.t.includes(b.n) || z.n && z.n.includes(b.n))))?.k || b.k;
+const drawTokyo = stops && tokyoMaps({ stops, maps, areas, path: a => `ui/map-${a}.svg`, size: [1700, 1096] });
 function drawTown() {
   if (G.town) return G.town();
   const known = days.filter(d => near(d.k));
+  drawTokyo();
+  $('movies').innerHTML = movies.map(([n, st, at, when, k]) => `<tr><td>${box('item', 'm' + slug(n), esc(n))}</td><td>${st}</td><td>${at}</td><td>${when}</td><td>${k && near(k) ? `<button data-go="${k}">${nice(k)}</button>` : ''}</td></tr>`).join('');
   $('shops').innerHTML = SHOPS.map(([n, c, re, t]) => { const l = known.flatMap(d => d.st.filter(z => (z.k === 'buy' || z.k === 'talk') && re.test(z.t)).map(z => [d.k, z.t])); return `<section class="shop ${c}">${/iwai|takemi/.test(c) ? `<h2>${n}</h2><img class="keeper" src="ui/shop-${c}.webp" alt="" loading="lazy">` : `<h2><img src="ui/s-${c}.webp" alt="${n}" loading="lazy"></h2>`}<p>${t}</p><ul>${l.map(([k, x]) => `<li><button data-go="${k}">${nice(k)}</button><span>${esc(x)}</span></li>`).join('') || '<li>Nothing to buy yet.</li>'}</ul></section>`; }).join('');
   $('books').innerHTML = books.filter(b => near(b.k)).map(b => `<tr><td>${box('item', 'b' + slug(b.n), esc(b.n))}</td><td>${esc(b.r)}</td><td>${esc(b.at)}</td><td>${nice(b.k)}</td><td>${b.p}</td><td><button data-go="${readOn(b)}">${nice(readOn(b))}</button></td></tr>`).join('');
   $('bookn').textContent = `${books.filter(b => S.item['b' + slug(b.n)]).length} of ${books.length} read.`;
@@ -542,7 +545,23 @@ $('rqq').addEventListener('input', drawReq);
 const MENU = { calendar: 'calendar', confidants: 'Lovers', requests: 'quest', bosses: 'spike', compendium: 'mask', trophies: 'Star', answers: 'school', town: 'bag', rules: 'book', save: 'disk' };
 for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = glyph(MENU[el.dataset.icon]);
 for (const el of document.querySelectorAll('[data-cut]')) el.innerHTML = cut(el.textContent, el.dataset.cut);
-$('key').innerHTML = [['mask', 'Palace, Mementos or Boss', 'raid'], ['quest', 'New Request'], ['bang', 'Palace Deadline', 'due']].map(([g, t, c = '']) => `<li class="${c}">${glyph(g)}${t}</li>`).join('') + '<li class="ra-only"><i class="cupm hard"></i>Missable Trophy</li><li class="ra-only"><i class="cupm"></i>Other Trophy</li>';
+const frame = document.querySelector('.cal');
+new ResizeObserver(() => frame.style.setProperty('--calh', frame.offsetHeight + 'px')).observe(frame);
+$('key').innerHTML = [
+  ['<span class="l"><b>Ann</b><em>6</em></span>', 'Daytime, and the Rank You Reach'],
+  ['<span class="e"><b>Yoshida</b><em>3</em></span>', 'Evening, and the Rank You Reach'],
+  ['<span class="l"><b>Ann</b></span>', 'No Number: No Rank Yet, but Closer to It'],
+  [`<i class="sq raid">${glyph('mask')}</i>`, 'Palace, Mementos or Boss'],
+  [`<i class="sq exam">${glyph('exam')}</i>`, 'Exam'],
+  [glyph('quest'), 'New Request'],
+  [glyph('bang', 'due'), 'Palace Deadline'],
+  ['<i class="cupm hard"></i>', 'Missable Trophy', 'ra-only'],
+  ['<i class="cupm"></i>', 'Other Trophy', 'ra-only'],
+  ['<b class="d sun">12</b>', 'Sunday or Holiday'],
+  ['<b class="d sat">18</b>', 'Saturday'],
+  ['<i class="sq done"></i>', 'Finished Day'],
+  [`<i class="sq locked">${LOCK}</i>`, 'Opens When You Finish the Day Before', 'when-blind']
+].map(([x, t, c = '']) => `<li class="${c}"><span class="eg">${x}</span>${t}</li>`).join('');
 
 addEventListener('hashchange', route);
 pressed();

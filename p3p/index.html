@@ -5,7 +5,7 @@
 <title>Persona 3 Portable Perfect Schedule</title>
 <meta name="description" content="Two day-by-day calendars for Persona 3 Portable, one for Makoto and one for Kotone: every Social Link maxed, all 80 requests, every missing person, and both achievement lists on their days.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=c290887b">
+<link rel="stylesheet" href="style.css?v=8858d2a4">
 <script>try{const s=/[?&]side=(makoto|kotone)/.exec(location.search);document.documentElement.dataset.side=s?(s[1]==='kotone'?'f':'m'):localStorage.getItem('p3p-side')==='f'?'f':'m'}catch(e){}</script>
 </head>
 <body>
@@ -52,14 +52,24 @@
       <div class="week" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
       <div class="grid" id="grid"></div>
       <p class="blindnote">Later days are locked. Finish a day to open the next one.</p>
-      <ul class="key">
-        <li><i class="k-day"></i>Afternoon</li>
-        <li><i class="k-eve"></i>Evening</li>
-        <li><i class="k-tar"></i>Tartarus or Full Moon</li>
-        <li><i class="k-new"></i>New Requests</li>
-        <li><i class="k-due"></i>Requests Expire</li>
-        <li class="ra-only"><i class="k-ach"></i>Achievement</li>
-      </ul>
+      <details class="legend" open><summary>Legend</summary><ul class="key">
+        <li><span class="eg"><i class="two"></i></span>Top Line: Daytime</li>
+        <li><span class="eg"><i class="two low"></i></span>Bottom Line: Evening</li>
+        <li><span class="eg"><span class="l link"><span>Chariot</span><b>8</b></span></span>Social Link, and the Rank You Reach</li>
+        <li><span class="eg"><span class="e link"><span>Tower</span><b>3</b></span></span>The Same in the Evening</li>
+        <li><span class="eg"><span class="l link"><span>Moon</span></span></span>No Number: No Rank Yet, but Closer to It</li>
+        <li><span class="eg"><span class="l"><span>Study</span></span></span>Anything Else</li>
+        <li><span class="eg"><span class="e tar"><span>Arqa</span></span></span>Tartarus, and the Block to Reach</li>
+        <li><span class="eg"><span class="e full"><span>Full Moon</span></span></span>Full Moon Boss</li>
+        <li><span class="eg"><em class="new">2</em></span>How Many New Requests You Can Take</li>
+        <li><span class="eg"><em class="due">Due</em></span>Last Day for a Request or a Missing Person</li>
+        <li class="ra-only"><span class="eg"><i class="k-ach"></i></span>Achievement. The Small Number Counts Them</li>
+        <li class="ra-only"><span class="eg"><i class="k-ach got"></i></span>Earned Achievement</li>
+        <li><span class="eg"><b class="d off">12</b></span>Sunday or Holiday</li>
+        <li><span class="eg"><b class="d sat">18</b></span>Saturday</li>
+        <li><span class="eg"><i class="sq past"></i></span>Finished Day</li>
+        <li class="when-blind"><span class="eg"><i class="sq" id="klock"></i></span>Opens When You Finish the Day Before</li>
+      </ul></details>
     </div>
     <article class="panel" id="panel" tabindex="-1"></article>
   </section>
@@ -223,11 +233,11 @@
 <script src="../shared/shadows.js?v=fc0abc6f"></script>
 <script src="shadow-data.js?v=1292b44e"></script>
 <script src="../shared/cast3.js?v=23d02510"></script>
-<script src="../shared/lock.js?v=f15d2a29"></script>
+<script src="../shared/lock.js?v=de6591fc"></script>
 <script src="data.js?v=30416816"></script>
 <script src="fusion-data.js?v=37f84147"></script>
 <script src="../shared/fusion.js?v=65db0182"></script>
-<script src="app.js?v=2c2c363e"></script>
-<script src="../shared/fusion-panel.js?v=033b3156"></script>
+<script src="app.js?v=061d7a3b"></script>
+<script src="../shared/fusion-panel.js?v=26d5cea5"></script>
 </body>
 </html>

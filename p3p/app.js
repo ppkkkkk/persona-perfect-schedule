@@ -605,5 +605,6 @@ function startSync() {
 
 if (location.search) { write('p3p-side', side); history.replaceState(null, '', location.pathname + location.hash); }
 addEventListener('hashchange', () => { route(); if (opened && innerWidth <= 1250) $('panel').scrollIntoView({ block: 'start' }); else scrollTo(0, 0); opened = false; });
+$('klock').innerHTML = LOCK;
 pressed(); pickTrack(!!track); drawLeads(); route();
 startSync();

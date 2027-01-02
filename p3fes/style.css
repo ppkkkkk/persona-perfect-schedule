@@ -128,9 +128,12 @@ section>h3,#v-town div>h3{font-size:24px;letter-spacing:-.03em;margin:32px 0 10p
 .day[aria-pressed=true] .t{border-color:var(--sky)}
 .day .e:empty{visibility:hidden}
 .day .s{display:none}
-.key{display:flex;flex-wrap:wrap;gap:5px 18px;margin-top:12px;font-weight:700;font-size:16px;background:var(--panel);border-radius:5px;padding:8px 14px}
-.key li{display:flex;align-items:center;gap:7px}
-.key i{width:16px;height:12px;background:#d3edff}
+.legend{margin-top:12px}.legend .key{margin-top:0}.legend summary{width:fit-content;margin-bottom:6px;padding:4px 14px;border-radius:5px;background:var(--navy);color:#fff;font-weight:800;cursor:pointer}
+.key{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:7px 16px;margin-top:12px;font-weight:700;font-size:16px;line-height:1.15;background:var(--panel);border-radius:5px;padding:11px 14px 12px}
+.key li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:9px;align-items:center}.eg{display:flex;justify-content:flex-end;align-items:center}
+.key i{width:30px;height:20px;background:#d3edff}.eg .smp{width:86px;padding:3px 6px;background:#d3edff;white-space:nowrap;font-size:14.5px}.eg .smp b,.eg .d{font:italic 800 17px/1 var(--wide);font-stretch:112%}.eg .d{min-width:30px;padding:2px 4px;background:#d3edff;color:var(--red);text-align:center}
+.eg .k-past{display:grid;place-items:center;background:#4c9fe6;font:800 15px/1 var(--wide)}.eg svg{display:block;width:20px;height:20px}
+.when-blind{display:none!important}.blind .when-blind{display:grid!important}
 .key .k-night{background:var(--navy)}.key .k-tar{background:var(--dark)}.key .k-full{background:linear-gradient(200deg,#4fc07c,#0c6a48)}.key .k-ra{background:var(--navy);outline:2px solid var(--peach)}.key .k-any{width:11px;height:9px;background:var(--navy)}.key .k-open{background:#8b3fe0;height:4px}.key .k-due{background:var(--red);height:4px}
 
 .panel{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--navy) transparent;border-radius:8px;background:var(--navy);color:var(--navy)}

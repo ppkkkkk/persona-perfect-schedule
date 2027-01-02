@@ -500,6 +500,7 @@ function setBlind(on) {
   if (on && !near(cur)) { cur = firstOpen(); month = cur.slice(0, 2); }
   DRAW[view]();
 }
+$('klock').innerHTML = LOCK; $('kmoon').innerHTML = moon(.35);
 shade();
 $('blind').setAttribute('aria-checked', blind);
 function showRa(on) {

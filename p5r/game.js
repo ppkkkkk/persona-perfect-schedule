@@ -8,29 +8,12 @@ const GAME = (() => {
   const JOSE = [['Items', '30 stamps', 'More from every object you search'], ['Money', 'About 50 stamps', 'Up to twice the money from battles'], ['Experience', 'About 85 stamps', 'Up to twice the experience']];
   const STAMPS = [['Qimranut', 2], ['Aiyatsbus', 8], ['Chemdah', 10], ['Kaitul', 20], ['Akzeriyyuth', 25], ['Adyeshach', 30], ['Sheriruth', 30], ['Da’at', 40]];
   const SHOPS = [['Untouchable', 'iwai', /Untouchable/, 'Iwai’s airsoft shop on Central Street. Buys your treasure, sells weapons and customizes guns.'], ['Takemi’s Clinic', 'takemi', /Takemi’s clinic|from Takemi/, 'In the backstreets of Yongen-Jaya. Half price from rank 7.'], ['Second-Hand Shop', 'recycle', /[Ss]econd-hand shop/, 'In Yongen-Jaya. The DVD player, the console and tool materials.'], ['Flower Shops', 'flower', /flower shop/, 'One in Shibuya’s Underground Mall, one in Shinjuku. Feed your room plant for Kindness.'], ['Bookstores', 'book', /bookstore/, 'Shibuya, Shinjuku and Jinbocho all stock different books.'], ['Akihabara Shops', 'retro', /Akihabara|machine parts/, 'Open from September. Aluminum Sheet twice a month, and the last video games.'], ['Movies and DVDs', 'theater', /DVD shop|cinema/, 'Rentals on Central Street are free once you join.'], ['Everything Else', 'vending', /sports shop|Castella|lottery|Lotto|TV$/, 'The sports shop, the sweets in the mall and the lottery.']];
-  let town = '0', area = 'central';
+  const drawTokyo = tokyoMaps({ stops: TOKYO, maps: MAPS, areas: AREAS, path: a => a === 'kichijoji' ? 'ui/map-kichijoji.svg' : `../p5/ui/map-${a}.svg`, size: [1700, 1357] });
   const day = k => `<button data-go="${k}">${nice(k)}</button>`;
-  function drawTokyo() {
-    const t = TOKYO.find(x => x[0] === town), lit = TOKYO.filter(x => !past(x[1], cur)), next = TOKYO.find(x => past(x[1], cur));
-    $('tokyo').innerHTML = `<p class="lead">The bright districts are open on ${nice(cur)}.${next && near(next[1]) ? ` Next is ${next[0]} on ${nice(next[1])}.` : ''}</p><div class="rails"><img src="ui/tokyo.webp" alt="Train map of Tokyo" width="1700" height="1357">${TOKYO.map(([n, k, h, x, y, w, t]) => `<button data-town="${esc(n)}" class="${past(k, cur) ? '' : 'lit'}" aria-pressed="${n === town}" aria-label="${esc(n)}${past(k, cur) ? ', closed' : ''}" style="left:${x}%;top:${y}%;width:${w}%;height:${t}%;--x:${(x / (100 - w) * 100).toFixed(2)}%;--y:${(y / (100 - t) * 100).toFixed(2)}%;--w:${(1e4 / w).toFixed(1)}%;--h:${(1e4 / t).toFixed(1)}%"></button>`).join('')}</div>
-      <p class="ticket" aria-live="polite">${!t ? '<span>Pick a district to see when and how it opens.</span>' : near(t[1]) ? `<b>${esc(t[0])}</b><span>${esc(t[2])}</span>${day(t[1])}` : `<b>${esc(t[0])}</b><span>Not open yet.</span>`}</p>`;
-  }
-  function drawMap() {
-    const list = AREAS.filter(a => near(a[2])), m = MAPS[area];
-    $('maptabs').innerHTML = list.map(([k, n]) => `<button data-area="${k}" aria-pressed="${k === area}">${n}</button>`).join('');
-    $('streetmap').innerHTML = `<div class="plan2" style="--w:${m.w};--h:${m.h}"><img src="ui/map-${area}.svg" alt="Map of ${AREAS.find(a => a[0] === area)[1]}" width="${m.w}" height="${m.h}">${m.p.map(([n, x, y], i) => `<i style="left:${x}%;top:${y}%" aria-hidden="true">${i + 1}</i>`).join('')}</div><ol>${m.p.map(([n]) => `<li>${esc(n)}</li>`).join('')}</ol>`;
-  }
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-town],[data-area]');
-    if (!b) return;
-    const key = b.dataset.town ? 'town' : 'area', v = b.dataset[key];
-    if (key === 'town') { town = v; drawTokyo(); } else { area = v; drawMap(); }
-    document.querySelector(`[data-${key}="${v}"]`).focus({ preventScroll: true });
-  });
   const rows = (id, l) => { $(id).innerHTML = l.join(''); };
   function drawTown() {
     const known = days.filter(d => near(d.k)), did = re => known.find(d => d.st.some(z => re.test(z.t || '')))?.k;
-    drawTokyo(); drawMap();
+    drawTokyo();
     rows('shops', SHOPS.map(([n, c, re, t]) => { const l = known.flatMap(d => d.st.filter(z => z.k === 'buy' && re.test(z.t)).map(z => [d.k, z.t])); return `<section class="shop ${c}">${/iwai|takemi/.test(c) ? `<h2>${n}</h2><img class="keeper" src="../p5/ui/shop-${c}.webp" alt="" loading="lazy">` : c === 'vending' ? `<h2 class="txt">${n}</h2>` : `<h2><img src="../p5/ui/s-${c}.webp" alt="${n}" loading="lazy"></h2>`}<p>${t}</p>${l.length ? `<ul>${l.map(([k, x]) => `<li>${day(k)}<span>${esc(x)}</span></li>`).join('')}</ul>` : ''}</section>`; }));
     rows('books', books.map(b => `<tr><td>${box('item', 'b' + slug(b.n), esc(b.n))}</td><td>${esc(b.r)}</td><td>${esc(b.at)}</td><td>${b.p}</td><td>${b.k && near(b.k) ? day(b.k) : ''}</td></tr>`));
     $('bookn').textContent = `${books.filter(b => S.item['b' + slug(b.n)]).length} of ${books.length} read.`;

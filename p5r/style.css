@@ -53,29 +53,15 @@
 .t-kasumi img{object-fit:contain}
 
 /* Town */
-.rails{position:relative;max-width:1100px;margin:0 0 12px;border:6px solid #000;clip-path:polygon(0 8px,100% 0,calc(100% - 7px) 100%,8px calc(100% - 7px))}
-.rails img{display:block;width:100%;height:auto}
-.rails button{position:absolute;padding:0;background:none;inset:auto;translate:0 0}
-.rails .lit{background:url(ui/tokyo-on.webp) var(--x) var(--y)/var(--w) var(--h)}
-.rails button:is(:hover,[aria-pressed=true]){filter:sepia(1) saturate(3.4) hue-rotate(-8deg) brightness(1.02)}
-.ticket{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;width:fit-content;max-width:100%;padding:10px 20px 11px 16px;background:#000;font-weight:700}
-.ticket b{font-size:21px;font-weight:900;color:var(--gold)}
-.ticket button,.tiles p button,.jazz button,#movies button,#books button{min-height:30px;padding:1px 15px;font-size:15.5px;font-weight:800;background:#fff;color:#000;white-space:nowrap;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
-.ticket button:hover,.tiles p button:hover,.jazz button:hover{background:var(--red);color:#fff}
-#maptabs [aria-pressed=true]{color:#000}
-.streets{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(230px,1fr);gap:26px;align-items:center;max-width:980px;padding:30px 30px;background:#111 repeating-linear-gradient(117deg,transparent 0 46px,#1d1d1d 46px 48px)}
-.plan2{position:relative;justify-self:center;aspect-ratio:var(--w)/var(--h);width:min(100%,calc(600px*var(--w)/var(--h)))}
-.plan2 img{display:block;width:100%;height:100%}
-.plan2 i{position:absolute;translate:-50% -50%;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffd21f;color:#000;font:900 16px/1 var(--text);box-shadow:0 0 0 2.5px #000}
-.streets ol{display:grid;gap:5px;counter-reset:n}.streets li{counter-increment:n;display:flex;align-items:center;gap:11px;padding:3px 14px 4px 6px;background:#000;font-weight:800}
-.streets li::before{content:counter(n);display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;border:2.5px solid #ffd21f;color:#ffd21f;font-weight:900;font-size:15px;line-height:1}
+.rails .lit{background-image:url(ui/tokyo-on.webp)}
 .duo2{width:100%;margin-top:12px;border-collapse:collapse}.duo2 :is(th,td){padding:6px 10px 6px 0;text-align:left;vertical-align:top;border-top:1px solid #4a4a4a}.duo2 th{white-space:nowrap;font-weight:900;width:1%;padding-right:20px}
+.tiles p button,.jazz button,#books button{min-height:30px;padding:1px 15px;font-size:15.5px;font-weight:800;background:#fff;color:#000;white-space:nowrap;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.tiles p button:hover,.jazz button:hover{background:var(--red);color:#fff}
 .jazz{margin-top:14px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));display:grid}
 .picks{display:grid;gap:6px}
 .shop .txt{font-size:31px;font-weight:900;line-height:1.1;margin-bottom:6px}
 
 @media(min-width:621px) and (max-width:1320px){.day :is(.l,.e){font-size:12.5px;padding-inline:5px;gap:2px;letter-spacing:-.04em}.day .lg{font-size:11px}}
 @media(max-width:1240px){.glint{display:none}}
-@media(max-width:900px){.streets{grid-template-columns:minmax(0,1fr);padding:20px 14px}.plan2{width:min(100%,calc(460px*var(--w)/var(--h)))}}
 @media(max-width:620px){.ranks:has(:nth-child(11)){grid-template-columns:repeat(6,1fr)}.months{grid-template-columns:repeat(6,1fr)}.head::after{background:#000}.head>.art{top:0;bottom:auto;height:101px;width:250px;right:4px}.head>.art img{height:128px!important;bottom:-6px!important}.logo{width:170px}.tro,#wall .hid{width:66px;height:66px}.plan2 i{width:24px;height:24px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){.glint{animation:none}}

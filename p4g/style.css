@@ -75,7 +75,7 @@ main>section>h3{font:700 29px var(--wide);-webkit-text-stroke:7px #fff;paint-ord
 .day[aria-pressed=true] .sky{background:var(--yellow)}
 .day[aria-pressed=true] .e{background:var(--yellow)}
 .day.shut{background:#fff6}
-.key .gl{color:var(--ink)}
+.eg .l,.eg .e{font-size:15px}.eg .sky{background:var(--yellow);color:var(--ink);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--orange);width:22px;height:22px;margin:3px 4px 3px 0;font-size:13px}.eg .sq{background:#ffd83a}.eg .d{letter-spacing:-.02em}
 
 /* the clock in the corner */
 .phead{height:122px;grid-template-columns:1fr 128px;overflow:visible}

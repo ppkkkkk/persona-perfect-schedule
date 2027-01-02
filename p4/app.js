@@ -445,7 +445,22 @@ document.addEventListener('keydown', e => {
 });
 const pressed = () => { for (const t of document.querySelectorAll('[data-tools]')) for (const b of t.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.f === (t.dataset.tools === 'ra' ? raFilter : filter)); };
 $('qq').addEventListener('input', drawQuests);
-$('key').innerHTML = [['Magician', 'Social Link'], ['tv', 'TV World', 'red'], ['fog', 'Last Day Before the Fog', 'fogk'], ['quest', 'New Quests', 'em']].map(([g, t, c = '']) => `<li class="${c}">${glyph(g)}${t}</li>`).join('') + '<li class="ra-only"><i class="dot hard"></i>Missable Achievement</li><li class="ra-only"><i class="dot"></i>Other Achievement</li>';
+$('key').innerHTML = [
+  ['<span class="link"><span class="l"><span>Chariot</span><b>4</b></span></span>', 'Social Link, and the Rank You Reach'],
+  ['<span class="auto"><span class="l"><span>Fool</span><b>4</b></span></span>', 'Ranks Up by Itself'],
+  ['<span class="e"><span>Hermit</span><b>2</b></span>', 'Anything Dark Is for the Evening'],
+  [`<span class="link"><span class="l">${glyph('Sun')}<span>Sun</span></span></span>`, 'No Number: No Rank Yet, but Closer to It'],
+  [`<span class="dungeon"><span class="l">${glyph('tv')}<span>TV World</span></span></span>`, 'A Day Inside the TV'],
+  ['<span class="fogged">Last Day</span>', 'Last Day to Clear the Dungeon Before the Fog'],
+  ['<em>2</em>', 'How Many New Quests You Can Take'],
+  ...[...new Set(days.flatMap(d => d.w))].sort((a, b) => Object.keys(WEATHER).indexOf(a) - Object.keys(WEATHER).indexOf(b)).map(w => [`<span class="sky">${sky(w)}</span>`, WEATHER[w]]),
+  ['<i class="dot hard"></i>', 'Missable Achievement', 'ra-only'],
+  ['<i class="dot"></i>', 'Other Achievement', 'ra-only'],
+  ['<b class="d sun">12</b>', 'Sunday or Holiday'],
+  ['<b class="d sat">18</b>', 'Saturday'],
+  ['<i class="sq done"></i>', 'Finished Day'],
+  [`<i class="sq locked">${LOCK}</i>`, 'Opens When You Finish the Day Before', 'when-blind']
+].map(([x, t, c = '']) => `<li class="${c}"><span class="eg">${x}</span>${t}</li>`).join('');
 const same = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 const dayIn = text => {
   const m = text.match(/\b(\d{1,2})\/(\d{1,2})\b/), w = text.match(/\b(jan|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})\b/i);

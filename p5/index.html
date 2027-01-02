@@ -6,7 +6,7 @@
 <meta name="description" content="A day-by-day calendar for Persona 5 on PS3 and PS4: every Confidant maxed in one playthrough, all 26 requests, every answer, and the trophies on their days.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="../fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=b38c4ef9">
+<link rel="stylesheet" href="style.css?v=400c19c9">
 </head>
 <body>
 <div class="scene" aria-hidden="true"><i class="shard"></i><i class="dots"></i><i class="burst"></i><i class="wedge"></i></div>
@@ -40,7 +40,8 @@
         <div class="months" id="months"></div>
         <div class="week" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
         <div class="grid" id="grid"></div>
-        <div class="under"><ul class="key" id="key"></ul><button id="resume">Go to My Day</button></div>
+        <div class="under"><button id="resume">Go to My Day</button></div>
+        <details class="legend" open><summary>Legend</summary><ul class="key" id="key"></ul></details>
       </div>
       <div class="side1" id="hud">
         <button id="back" hidden></button>
@@ -127,10 +128,18 @@
 
   <section id="v-town" hidden>
     <div class="head"><span class="art a0"><img src="ui/p0.webp" alt="" width="768" height="561" loading="lazy"></span><h1 data-cut>Town</h1><p>What to buy, read, drink and beat, and the day it fits.</p></div>
-    <nav class="jump" aria-label="On this page"><button data-to="shops">Shops</button><button data-to="t-books">Books</button><button data-to="t-drinks">Vending Machines</button><button data-to="t-games">Video Games</button><button data-to="t-tools">Tools</button><button data-to="t-wash">Laundry</button><button data-to="t-gear">Best Gear</button><button data-to="t-decor">Decorations</button><button data-to="bye">Goodbyes</button></nav>
+    <nav class="jump" aria-label="On this page"><button data-to="t-tokyo">Tokyo</button><button data-to="t-maps">Street Maps</button><button data-to="t-shops">Shops</button><button data-to="t-books">Books</button><button data-to="t-movies">Movies</button><button data-to="t-drinks">Vending Machines</button><button data-to="t-games">Video Games</button><button data-to="t-tools">Tools</button><button data-to="t-wash">Laundry</button><button data-to="t-gear">Best Gear</button><button data-to="t-decor">Decorations</button><button data-to="bye">Goodbyes</button></nav>
+    <h2 class="sub" id="t-tokyo">Tokyo</h2>
+    <div id="tokyo"></div>
+    <h2 class="sub" id="t-maps">Street Maps</h2>
+    <div class="tools" id="maptabs"></div>
+    <div class="streets" id="streetmap"></div>
+    <h2 class="sub" id="t-shops">Shops</h2>
     <div class="shops" id="shops"></div>
     <h2 class="sub" id="t-books">Books</h2><p class="lead"><span id="bookn"></span> The trophy needs every one. You cannot use the school library after November 18.</p>
     <div class="scroll"><table id="booktab"><thead><tr><th>Title</th><th>What It Does</th><th>Where</th><th>From</th><th>Sittings</th><th>Read On</th></tr></thead><tbody id="books"></tbody></table></div>
+    <h2 class="sub" id="t-movies">Movies</h2><p class="lead">A ticket costs ¥1,500 and the movie takes your afternoon or evening. The first time raises its stat by 3, a second time only by 1. Cinema Treasures adds one more point. The cinema in Yongen-Jaya opens once you finish Who’s Muscling in Yongen-Jaya?</p>
+    <div class="scroll"><table id="movietab"><thead><tr><th>Title</th><th>Raises</th><th>Where</th><th>When</th><th>Watch On</th></tr></thead><tbody id="movies"></tbody></table></div>
     <h2 class="sub" id="t-drinks">Vending Machines</h2><p class="lead"><span id="drinkn"></span> Buying one of each is enough, and one afternoon covers all of them. <button data-go="1109">Nov 9</button></p>
     <ul class="tiles" id="drinks"></ul>
     <h2 class="sub" id="t-games">Video Games</h2><p class="lead">Save before every stage and reload when you lose.</p>
@@ -172,24 +181,26 @@
   <div class="fopts">
     <label><input type="checkbox" id="fmine"><span>Only Registered</span></label>
     <label title="Leaves out Personas that still need a request or a maxed Confidant"><input type="checkbox" id="flock" checked><span>Skip Locked</span></label>
+    <label title="Adds the 18 Personas sold as DLC"><input type="checkbox" id="fdlc"><span>DLC Personas</span></label>
     <label>Up to Level<input type="number" id="flv" min="1" max="99" inputmode="numeric"></label>
   </div>
   <div id="fbox" tabindex="-1"></div>
   <p class="fby">Fusion rules and data from <a href="https://github.com/aqiu384/megaten-fusion-tool" target="_blank" rel="noopener">megaten-fusion-tool</a> by aqiu384.</p>
 </aside>
 <footer>
-  <p>Built on the work of <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74735">Vaelis_RHS</a> (route), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74549">KillScottKill</a> (answers and requests), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/76146">Kazerok</a> (calendar and Mementos), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74661">Jorep</a> (bosses), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74653">Bkstunt_31</a> (walkthrough), <a href="https://docs.google.com/spreadsheets/d/1dM4MZ_CKiu_EtcSL588-I2avd040YnGfARKEk3ViBck/">YokA_sun and Finn527</a> (schedule sheet), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74802">RagingTasmanian</a> (crosswords and electric chair), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/77431">ridjenite</a> (confusion odds), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74758">P_D_N_C</a> (laundry), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/77554">nineline</a> (decorations), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/map/14069-weather-chart">Cogito</a> (weather), the <a href="https://psnprofiles.com/guide/5919-persona-5-trophy-guide">PSNProfiles trophy guide</a> and the <a href="https://megamitensei.fandom.com/wiki/Calendar/Persona_5">Megami Tensei Wiki</a>.</p>
-  <p>This is a fan project. Persona 5, its logo, art and characters belong to Atlus. The graphics come from The Spriters Resource.</p>
+  <p>Built on the work of <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74735">Vaelis_RHS</a> (route), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74549">KillScottKill</a> (answers and requests), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/76146">Kazerok</a> (calendar and Mementos), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74661">Jorep</a> (bosses), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74653">Bkstunt_31</a> (walkthrough), <a href="https://docs.google.com/spreadsheets/d/1dM4MZ_CKiu_EtcSL588-I2avd040YnGfARKEk3ViBck/">YokA_sun and Finn527</a> (schedule sheet), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74802">RagingTasmanian</a> (crosswords and electric chair), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/77431">ridjenite</a> (confusion odds), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/74758">P_D_N_C</a> (laundry), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs/77554">nineline</a> (decorations), <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/map/14069-weather-chart">Cogito</a> (weather), the <a href="https://psnprofiles.com/guide/5919-persona-5-trophy-guide">PSNProfiles trophy guide</a> and the <a href="https://megamitensei.fandom.com/wiki/Calendar/Persona_5">Megami Tensei Wiki</a> (calendar and <a href="https://megamitensei.fandom.com/wiki/Movie_Theater">movies</a>). Checked against the <a href="https://gamefaqs.gamespot.com/ps4/835628-persona-5/faqs">GameFAQs guides</a> by zanderb23, Eevee-Trainer and xNinjaOfChaosx. Palace area names from <a href="https://kamigame.jp/P5R/">Kamigame</a>.</p>
+  <p>This is a fan project. Persona 5, its logo, art and characters belong to Atlus. The graphics come from The Spriters Resource, with shop signs ripped by Lukewarnut.</p>
 </footer>
 <script src="../shared/glyphs.js?v=4b2d336e"></script>
 <script src="../shared/shadows.js?v=fc0abc6f"></script>
 <script src="shadow-data.js?v=47c56b7a"></script>
-<script src="../shared/lock.js?v=f15d2a29"></script>
-<script src="data.js?v=f028e424"></script>
-<script src="fusion-data.js?v=5be661de"></script>
+<script src="../shared/lock.js?v=de6591fc"></script>
+<script src="data.js?v=ef8c899c"></script>
+<script src="fusion-data.js?v=b59205e7"></script>
 <script src="fusion.js?v=8f7d579a"></script>
 <script src="maps.js?v=8dc6ef1a"></script>
-<script src="app.js?v=f7d7f06e"></script>
-<script src="../shared/fusion-panel.js?v=033b3156"></script>
+<script src="town.js?v=8c44cca1"></script>
+<script src="app.js?v=95a56bcf"></script>
+<script src="../shared/fusion-panel.js?v=26d5cea5"></script>
 </body>
 </html>

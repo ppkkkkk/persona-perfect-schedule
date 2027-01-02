@@ -29,7 +29,7 @@
     const list = trios || [];
     return `<div class="fcard"><button class="fact" data-fback>Back</button>
       <h3>${esc(name)}<small>${p.a}, Level ${p.lv}${has(name) ? ', Registered' : ''}</small></h3>
-      ${p.dlc ? '<p><b>DLC Persona.</b> Its trait stays with it and cannot be passed on.</p>' : ''}${notes[name] ? `<p><b>${esc(notes[name])}.</b></p>` : ''}
+      ${p.dlc ? '<p><b>DLC Persona.</b>' + (p.tr ? ' Its trait stays with it and cannot be passed on.' : '') + '</p>' : ''}${notes[name] ? `<p><b>${esc(notes[name])}.</b></p>` : ''}
       <div class="fst">${STATS.map((s, i) => `<span>${s}<b>${p.st[i]}</b></span>`).join('')}</div>
       <p>${Object.entries(p.rs).map(([k, v]) => `<b>${k}:</b> ${v.map(x => (book.icon ? book.icon(x) : '') + x).join(', ')}`).join('. ') || 'No resistances or weaknesses'}.</p>
       ${p.tr ? `<h4>Trait</h4><p class="ftr"><b>${esc(p.tr)}</b>${book.traits?.[p.tr] ? ` ${esc(book.traits[p.tr])}` : ''}</p>` : ''}
